@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1c1917" />
+  <meta name="theme-color" content="#120f0d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -31,33 +31,70 @@
     };
   </script>
   <style>
-    :root { --bg-base: #0b0908; }
+    :root { --bg-base: #090807; }
     body {
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.16), transparent 65%),
-        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06), transparent 45%),
-        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px;
+        radial-gradient(ellipse 90% 45% at 50% -12%, rgba(245, 158, 11, 0.22), transparent 62%),
+        radial-gradient(ellipse 65% 40% at 92% 18%, rgba(234, 88, 12, 0.12), transparent 60%),
+        radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.09), transparent 48%),
+        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
       background-attachment: fixed;
     }
     .ambient-orb {
-      position: fixed; border-radius: 9999px; filter: blur(110px);
+      position: fixed; border-radius: 9999px; filter: blur(120px);
       pointer-events: none; z-index: 0; opacity: 0.55;
       animation: orbFloat 18s ease-in-out infinite alternate;
     }
     @keyframes orbFloat {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(18px, -22px, 0) scale(1.06); }
+      100% { transform: translate3d(20px, -24px, 0) scale(1.08); }
     }
     .surface {
-      background: linear-gradient(165deg, rgba(32, 28, 25, 0.88), rgba(16, 14, 13, 0.92));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 16px 36px -26px rgba(0, 0, 0, 0.9);
+      background: linear-gradient(160deg, rgba(36, 31, 27, 0.88), rgba(14, 12, 11, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -26px rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(16px);
     }
-    .menu-card { transition: transform 0.18s ease, border-color 0.18s ease; }
-    .menu-card:hover { transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.35); }
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 65%, #ea580c 100%);
+      color: #0c0a09;
+      font-weight: 800;
+      box-shadow: 0 8px 20px -8px rgba(245, 158, 11, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-primary:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: #052e16;
+      font-weight: 800;
+      box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-emerald:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    .btn-ghost {
+      background: rgba(28, 25, 23, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #f5f5f4;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(41, 37, 36, 0.95);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .btn-ghost:active:not(:disabled) { transform: scale(0.98); }
+
+    .menu-card { transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.38);
+      box-shadow: 0 18px 34px -24px rgba(245, 158, 11, 0.35);
+    }
     #mapPicker { height: 290px; width: 100%; border-radius: 16px; z-index: 1; }
     #introSplash { transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
     #introSplash.splash-hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
@@ -76,24 +113,25 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-stone-100 pb-28 antialiased relative">
+<body class="text-stone-100 pb-28 antialiased relative selection:bg-amber-400/30 selection:text-amber-200">
 
-  <div class="ambient-orb w-80 h-80 -top-24 -left-24 bg-amber-500/15"></div>
-  <div class="ambient-orb w-80 h-80 bottom-10 -right-24 bg-emerald-500/10" style="animation-delay: -9s;"></div>
+  <div class="ambient-orb w-96 h-96 -top-28 -left-28 bg-amber-500/20"></div>
+  <div class="ambient-orb w-80 h-80 top-1/3 -right-24 bg-orange-600/15" style="animation-delay: -5s;"></div>
+  <div class="ambient-orb w-96 h-96 bottom-0 left-1/4 bg-emerald-500/10" style="animation-delay: -10s;"></div>
 
   <!-- Intro Splash Screen -->
   <div id="introSplash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center bg-[#090807] overflow-hidden">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,158,11,0.24),transparent_58%)]"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(rgba(251,191,36,0.1)_1px,transparent_1px)] [background-size:28px_28px] opacity-50"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(245,158,11,0.26),transparent_58%)]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(rgba(251,191,36,0.12)_1px,transparent_1px)] [background-size:28px_28px] opacity-50"></div>
 
-    <button onclick="dismissSplash(true)" class="relative z-10 self-end mb-auto mt-2 text-xs font-mono uppercase tracking-wider text-stone-400 hover:text-amber-300 bg-stone-900/80 border border-white/10 px-3.5 py-1.5 rounded-full">
+    <button onclick="dismissSplash(true)" class="relative z-10 self-end mb-auto mt-2 text-xs font-mono uppercase tracking-wider text-stone-300 hover:text-amber-300 btn-ghost px-3.5 py-1.5 rounded-full">
       Skip →
     </button>
 
     <div class="relative z-10 max-w-md w-full flex flex-col items-center space-y-5 my-auto">
       <div class="relative flex items-center justify-center">
         <div class="splash-ring absolute w-32 h-32 rounded-full border border-amber-400/40 bg-amber-500/10"></div>
-        <div class="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 text-stone-950 flex items-center justify-center shadow-2xl shadow-amber-500/30 border border-amber-200/40">
+        <div class="relative w-24 h-24 rounded-3xl btn-primary flex items-center justify-center shadow-2xl border border-amber-200/40">
           <span class="font-display text-4xl font-black tracking-tight">K</span>
         </div>
       </div>
@@ -126,7 +164,7 @@
           <h2 class="font-display text-2xl font-extrabold text-white mt-0.5">Sign In &amp; Save Info</h2>
           <p class="text-xs text-stone-400 mt-1">Save your details once for faster ordering, or sign in with your staff email to unlock Staff access automatically.</p>
         </div>
-        <button onclick="continueAsGuest()" class="text-xs text-stone-400 hover:text-white bg-stone-900 border border-white/10 px-2.5 py-1 rounded-lg shrink-0">Skip</button>
+        <button onclick="continueAsGuest()" class="text-xs text-stone-300 hover:text-white btn-ghost px-2.5 py-1 rounded-lg shrink-0">Skip</button>
       </div>
 
       <div class="bg-stone-950/90 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
@@ -134,14 +172,14 @@
           <span class="text-xs font-bold text-amber-300">Saved Ordering Info</span>
           <span id="savedProfileBadge" class="text-[10px] font-mono text-stone-400">Not saved</span>
         </div>
-        <input id="startupName" type="text" autocomplete="name" placeholder="Your Name" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm" />
-        <input id="startupPhone" type="tel" autocomplete="tel" placeholder="Mobile Number (e.g. 9876543210)" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm font-mono" />
-        <input id="startupAddress" type="text" autocomplete="street-address" placeholder="House / Gate / Landmark (optional)" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm" />
+        <input id="startupName" type="text" autocomplete="name" placeholder="Your Name" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <input id="startupPhone" type="tel" autocomplete="tel" placeholder="Mobile Number (e.g. 9876543210)" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <input id="startupAddress" type="text" autocomplete="street-address" placeholder="House / Gate / Landmark (optional)" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
         <select id="startupPayment" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-sm">
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
-        <button onclick="saveStartupProfileAndEnter()" class="w-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold py-2.5 rounded-xl text-sm">
+        <button onclick="saveStartupProfileAndEnter()" class="w-full btn-primary py-2.5 rounded-xl text-sm">
           Save &amp; Continue to Menu
         </button>
       </div>
@@ -154,13 +192,13 @@
         <div class="space-y-2">
           <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Staff email (e.g. staff@kulathinkara.in)"
             onkeydown="if(event.key==='Enter') signInStaffEmail()"
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password"
             onkeydown="if(event.key==='Enter') signInStaffEmail()"
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           <div class="flex gap-2">
-            <button id="staffEmailSignInBtn" onclick="signInStaffEmail()" class="flex-1 bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">Sign In</button>
-            <button type="button" onclick="sendStaffPasswordReset()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 shrink-0">Reset Password</button>
+            <button id="staffEmailSignInBtn" onclick="signInStaffEmail()" class="flex-1 btn-emerald text-xs px-3.5 py-2 rounded-xl">Sign In</button>
+            <button type="button" onclick="sendStaffPasswordReset()" class="btn-ghost text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl shrink-0">Reset Password</button>
           </div>
         </div>
       </div>
@@ -173,9 +211,9 @@
   </div>
 
   <!-- Toast Host -->
-  <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
 
-  <!-- Staff Alert Banner (Silence only — never auto-accepts, never turns sound off permanently) -->
+  <!-- Staff Alert Banner -->
   <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
@@ -204,15 +242,17 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-2.5 py-2 rounded-xl border border-white/10 whitespace-nowrap">
+        <button onclick="openStartupLoginModal()" id="accountBtn" class="btn-ghost text-amber-200 text-xs font-semibold px-2.5 py-2 rounded-xl whitespace-nowrap">
           Account
         </button>
-        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="hidden bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-bold px-2 sm:px-2.5 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
+        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="hidden btn-ghost text-emerald-300 text-xs font-bold px-2 sm:px-2.5 py-2 rounded-xl border-emerald-500/30" title="Toggle voice reader">
           🔊 <span class="hidden sm:inline">Voice</span>
         </button>
-        <button id="installAppBtn" onclick="installPWA()" class="hidden bg-emerald-400 text-stone-950 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl">Install</button>
-        <button id="toggleAdminBtn" onclick="toggleView()" class="hidden bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap">Staff</button>
-        <button onclick="openCart()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
+        <button id="installAppBtn" onclick="installPWA()" class="btn-emerald text-xs px-2.5 sm:px-3 py-2 rounded-xl whitespace-nowrap" title="Install Kulathinkara app">
+          ⬇ <span class="hidden sm:inline">Install</span>
+        </button>
+        <button id="toggleAdminBtn" onclick="toggleView()" class="hidden btn-ghost text-amber-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl whitespace-nowrap">Staff</button>
+        <button onclick="openCart()" class="btn-primary text-xs sm:text-sm px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
           <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -228,8 +268,8 @@
         <span id="offerStripBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold"></span>
       </div>
       <div class="flex items-center gap-2">
-        <a id="callStaffBtn" href="#" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold px-2.5 py-1 rounded-lg">📞 Call</a>
-        <a id="waStaffBtn" target="_blank" rel="noopener" href="#" class="bg-green-500/20 border border-green-400/50 text-green-200 font-bold px-2.5 py-1 rounded-lg">💬 WhatsApp</a>
+        <a id="callStaffBtn" href="#" class="btn-ghost border-emerald-400/40 text-emerald-200 font-bold px-2.5 py-1 rounded-lg">📞 Call</a>
+        <a id="waStaffBtn" target="_blank" rel="noopener" href="#" class="btn-ghost border-green-400/40 text-green-200 font-bold px-2.5 py-1 rounded-lg">💬 WhatsApp</a>
         <span id="istClock" class="font-mono text-amber-300"></span>
       </div>
     </section>
@@ -238,7 +278,7 @@
       <div class="flex items-center justify-between gap-2">
         <span id="trackerLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Live Order Timeline</span>
         <div class="flex items-center gap-2">
-          <button onclick="copyTrackerId()" class="font-mono text-[11px] text-emerald-200 bg-stone-950/80 border border-white/10 px-2 py-0.5 rounded-lg">Copy ID</button>
+          <button onclick="copyTrackerId()" class="font-mono text-[11px] text-emerald-200 btn-ghost px-2 py-0.5 rounded-lg">Copy ID</button>
           <span id="trackerOrderId" class="font-mono text-xs text-amber-300 bg-stone-950 px-2.5 py-0.5 rounded-lg"></span>
         </div>
       </div>
@@ -250,16 +290,16 @@
       <div id="trackerSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
     </section>
 
-    <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/20 via-stone-900/90 to-stone-950 p-6 sm:p-8 shadow-2xl">
-      <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+    <section class="relative overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/20 via-stone-900/90 to-stone-950 p-6 sm:p-8 shadow-2xl">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
       <p id="bannerMeta" class="font-mono text-[11px] uppercase tracking-wider text-amber-300 font-bold"></p>
       <h2 id="bannerTitle" class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1.5"></h2>
       <p id="bannerSub" class="text-sm text-stone-200 mt-2 max-w-2xl"></p>
       <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
         <div id="bannerDots" class="flex gap-1.5"></div>
         <div class="flex items-center gap-2">
-          <button onclick="openMapPicker()" class="text-xs font-bold bg-stone-900/90 hover:bg-stone-800 text-amber-200 border border-amber-400/30 px-3.5 py-2 rounded-xl">Pin Location</button>
-          <button onclick="openCart()" class="text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-stone-950 px-4 py-2 rounded-xl">Order Now →</button>
+          <button onclick="openMapPicker()" class="text-xs font-bold btn-ghost text-amber-200 border-amber-400/35 px-3.5 py-2.5 rounded-xl">📍 Pin Location</button>
+          <button onclick="openCart()" class="text-xs btn-primary px-4 py-2.5 rounded-xl">Order Now →</button>
         </div>
       </div>
     </section>
@@ -277,7 +317,7 @@
           <option value="price-desc">Price: High → Low</option>
           <option value="fav">Favorites</option>
         </select>
-        <button id="inStockToggleBtn" onclick="toggleInStockOnly()" class="rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap">
+        <button id="inStockToggleBtn" onclick="toggleInStockOnly()" class="rounded-xl btn-ghost px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap">
           In Stock Only
         </button>
       </div>
@@ -300,7 +340,7 @@
 
   <!-- Mobile Bottom Cart Dock -->
   <div id="floatingCartBar" class="hidden sm:hidden fixed inset-x-3 bottom-3 z-30">
-    <button onclick="openCart()" class="w-full bg-amber-400 text-stone-950 font-extrabold px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between text-sm">
+    <button onclick="openCart()" class="w-full btn-primary px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between text-sm">
       <span><span id="floatCartCount" class="font-mono bg-stone-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span>View Order</span>
       <span id="floatCartSubtotal" class="font-mono">₹0</span>
     </button>
@@ -315,8 +355,8 @@
           <p id="authStatus" class="text-xs text-stone-400">Staff access active.</p>
         </div>
         <div class="flex gap-2">
-          <button id="copyUidBtn" onclick="copyCurrentUid()" class="text-xs font-mono bg-stone-800 px-3 py-1.5 rounded-xl border border-white/10 text-amber-200">Copy UID</button>
-          <button id="logoutBtn" onclick="logoutStaff()" class="text-xs font-semibold bg-stone-800 px-3 py-1.5 rounded-xl">Logout</button>
+          <button id="copyUidBtn" onclick="copyCurrentUid()" class="text-xs font-mono btn-ghost px-3 py-1.5 rounded-xl text-amber-200">Copy UID</button>
+          <button id="logoutBtn" onclick="logoutStaff()" class="text-xs font-semibold btn-ghost px-3 py-1.5 rounded-xl">Logout</button>
         </div>
       </div>
     </section>
@@ -330,9 +370,9 @@
           <span id="deliveryOverrideText" class="text-xs text-stone-400 font-mono"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">Start Work</button>
-          <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-white/10">End Work</button>
-          <button onclick="toggleStockInfoPanel()" class="bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 text-xs font-bold px-3.5 py-2 rounded-xl">Stock Summary</button>
+          <button id="startWorkBtn" onclick="setStaffShift(true)" class="btn-emerald text-xs px-3.5 py-2 rounded-xl">Start Work</button>
+          <button id="endWorkBtn" onclick="setStaffShift(false)" class="btn-ghost text-stone-200 text-xs font-bold px-3.5 py-2 rounded-xl">End Work</button>
+          <button onclick="toggleStockInfoPanel()" class="btn-ghost text-amber-200 border-amber-400/35 text-xs font-bold px-3.5 py-2 rounded-xl">Stock Summary</button>
         </div>
       </div>
 
@@ -364,9 +404,9 @@
           <p id="shopLocationDisplay" class="text-[11px] font-mono text-stone-400"></p>
         </div>
         <div class="flex gap-2">
-          <button onclick="dismissSplash(false)" class="bg-amber-400/20 text-amber-200 border border-amber-400/40 text-xs font-bold px-3 py-1.5 rounded-xl">Replay Intro</button>
+          <button onclick="dismissSplash(false)" class="btn-ghost text-amber-200 border-amber-400/35 text-xs font-bold px-3 py-1.5 rounded-xl">Replay Intro</button>
           <button onclick="setShopLocationFromGPS()" class="bg-sky-400 text-stone-950 text-xs font-bold px-3 py-1.5 rounded-xl">Use My GPS</button>
-          <button onclick="executeCommand('/help')" class="bg-stone-800 text-emerald-300 text-xs font-mono px-3 py-1.5 rounded-xl border border-white/10">/help</button>
+          <button onclick="executeCommand('/help')" class="btn-ghost text-emerald-300 font-mono text-xs px-3 py-1.5 rounded-xl">/help</button>
         </div>
       </div>
 
@@ -378,7 +418,7 @@
             <label class="space-y-1"><span class="text-stone-400">BBQ/Del</span><input id="cfgBbqHour" type="number" min="0" max="23" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
             <label class="space-y-1"><span class="text-stone-400">Close</span><input id="cfgCloseHour" type="number" min="0" max="23" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
           </div>
-          <button onclick="saveHoursButtons()" class="w-full bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">Apply Hours Everywhere</button>
+          <button onclick="saveHoursButtons()" class="w-full btn-emerald py-1.5 rounded-lg">Apply Hours Everywhere</button>
         </div>
 
         <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2">
@@ -391,7 +431,7 @@
           </div>
           <div class="flex gap-2">
             <input id="cfgMaxKm" type="number" placeholder="Max km" class="w-24 bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" />
-            <button onclick="savePricingButtons()" class="flex-1 bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">Apply Rules &amp; Offers</button>
+            <button onclick="savePricingButtons()" class="flex-1 btn-emerald py-1.5 rounded-lg">Apply Rules &amp; Offers</button>
           </div>
         </div>
 
@@ -401,7 +441,7 @@
             <input id="cfgStaffPhone" type="tel" placeholder="Call # (e.g. 919876543210)" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
             <input id="cfgStaffWa" type="tel" placeholder="WhatsApp # (e.g. 919876543210)" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
           </div>
-          <button onclick="saveContactButtons()" class="w-full bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">Save Call / WhatsApp</button>
+          <button onclick="saveContactButtons()" class="w-full btn-emerald py-1.5 rounded-lg">Save Call / WhatsApp</button>
         </div>
 
         <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2">
@@ -410,7 +450,7 @@
             <input id="cfgAllowStaffEmail" type="email" placeholder="e.g. staff@kulathinkara.in"
               onkeydown="if(event.key==='Enter') addStaffEmailButton()"
               class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-            <button onclick="addStaffEmailButton()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Add Staff</button>
+            <button onclick="addStaffEmailButton()" class="btn-emerald px-3 py-1.5 rounded-lg">Add Staff</button>
           </div>
           <div id="staffAllowlistChips" class="flex flex-wrap gap-1.5 pt-1"></div>
         </div>
@@ -420,14 +460,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="flex gap-2">
               <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-              <button onclick="savePromoButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Banner</button>
+              <button onclick="savePromoButtons()" class="btn-emerald px-3 py-1.5 rounded-lg">Banner</button>
             </div>
             <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
           </div>
           <div class="flex gap-2">
             <input id="cfgCouponCode" type="text" placeholder="CODE" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono uppercase" />
             <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-24 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
-            <button onclick="saveCouponButtons()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-lg">Save</button>
+            <button onclick="saveCouponButtons()" class="btn-emerald px-3 py-1.5 rounded-lg">Save</button>
             <button onclick="clearCouponsButton()" class="bg-rose-950 border border-rose-700 text-rose-200 font-bold px-3 py-1.5 rounded-lg">Clear</button>
           </div>
         </div>
@@ -437,7 +477,7 @@
         <input id="devCmdInput" type="text" placeholder="Command e.g. /addstaff staff@example.com, /removestaff staff@example.com, /liststaff..."
           onkeydown="if(event.key==='Enter') executeCommand()"
           class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs font-mono text-emerald-300" />
-        <button onclick="executeCommand()" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold text-xs px-4 py-2 rounded-xl border border-white/10">Run</button>
+        <button onclick="executeCommand()" class="btn-ghost text-emerald-300 font-bold text-xs px-4 py-2 rounded-xl">Run</button>
       </div>
       <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-3 h-28 overflow-y-auto font-mono text-[11px] text-emerald-300"></pre>
     </section>
@@ -460,10 +500,10 @@
           class="bg-stone-950 border border-white/10 text-xs text-emerald-200 rounded-xl px-2.5 py-2 max-w-[210px]">
           <option value="">Auto Best Voice</option>
         </select>
-        <button onclick="testVoiceReader()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test Voice</button>
-        <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl">Sound ON</button>
+        <button onclick="testVoiceReader()" class="btn-ghost text-xs font-semibold px-3 py-2 rounded-xl">Test Voice</button>
+        <button id="enableSoundBtn" onclick="enableSound()" class="btn-emerald text-xs px-3.5 py-2 rounded-xl">Sound ON</button>
         <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 text-xs font-bold px-3.5 py-2 rounded-xl">Sound Off</button>
-        <button onclick="playFiveSecondBurst()" class="bg-stone-800 border border-white/10 text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
+        <button onclick="playFiveSecondBurst()" class="btn-ghost text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
       </div>
     </section>
 
@@ -474,10 +514,10 @@
           <span id="liveBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-300">Connecting...</span>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="setOrderFilter('all')" data-filter="all" class="order-filter-btn px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">All</button>
-          <button onclick="setOrderFilter('Pending')" data-filter="Pending" class="order-filter-btn px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Pending</button>
-          <button onclick="setOrderFilter('active')" data-filter="active" class="order-filter-btn px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Active</button>
-          <button onclick="setOrderFilter('Cancelled')" data-filter="Cancelled" class="order-filter-btn px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300">Cancelled</button>
+          <button onclick="setOrderFilter('all')" data-filter="all" class="order-filter-btn px-2.5 py-1 rounded-lg btn-primary">All</button>
+          <button onclick="setOrderFilter('Pending')" data-filter="Pending" class="order-filter-btn px-2.5 py-1 rounded-lg btn-ghost text-stone-300">Pending</button>
+          <button onclick="setOrderFilter('active')" data-filter="active" class="order-filter-btn px-2.5 py-1 rounded-lg btn-ghost text-stone-300">Active</button>
+          <button onclick="setOrderFilter('Cancelled')" data-filter="Cancelled" class="order-filter-btn px-2.5 py-1 rounded-lg btn-ghost text-stone-300">Cancelled</button>
           <button onclick="exportOrdersCSV()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">CSV</button>
         </div>
       </div>
@@ -485,9 +525,9 @@
         class="w-full rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs" />
       <div id="adminOrderList" class="space-y-3"></div>
       <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-2 text-xs">
-        <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="bg-stone-800 hover:bg-stone-700 disabled:opacity-40 px-3 py-1.5 rounded-xl border border-white/10 font-bold">Prev</button>
+        <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="btn-ghost disabled:opacity-40 px-3 py-1.5 rounded-xl font-bold">Prev</button>
         <span id="orderPageInfo" class="font-mono text-stone-400">Page 1 of 1</span>
-        <button id="nextOrderPageBtn" onclick="nextOrderPage()" class="bg-stone-800 hover:bg-stone-700 disabled:opacity-40 px-3 py-1.5 rounded-xl border border-white/10 font-bold">Next</button>
+        <button id="nextOrderPageBtn" onclick="nextOrderPage()" class="btn-ghost disabled:opacity-40 px-3 py-1.5 rounded-xl font-bold">Next</button>
       </div>
     </section>
 
@@ -503,7 +543,7 @@
         <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
         <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm font-mono" />
         <input id="newProdCat" type="text" placeholder="Category" class="rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-sm" />
-        <button onclick="addProduct()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm rounded-xl py-2">+ Add Item</button>
+        <button onclick="addProduct()" class="btn-primary text-sm rounded-xl py-2">+ Add Item</button>
       </div>
       <div id="adminProductList" class="space-y-2"></div>
     </section>
@@ -524,7 +564,7 @@
         <span id="mapPickedCoords" class="font-mono text-amber-300"></span>
         <div class="flex gap-2">
           <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 text-stone-950 font-bold px-3 py-1.5 rounded-xl">My GPS</button>
-          <button type="button" onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl">Confirm Pin</button>
+          <button type="button" onclick="confirmMapLocation()" class="btn-emerald px-4 py-1.5 rounded-xl">Confirm Pin</button>
         </div>
       </div>
     </div>
@@ -539,8 +579,8 @@
       </div>
       <input id="priceModalInput" type="number" min="1" class="w-full rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2.5 font-mono text-amber-300" />
       <div class="flex justify-end gap-2">
-        <button onclick="closePriceModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs font-semibold">Cancel</button>
-        <button onclick="confirmEditPrice()" class="px-4 py-2 rounded-xl bg-amber-400 text-stone-950 text-xs font-extrabold">Save</button>
+        <button onclick="closePriceModal()" class="px-4 py-2 rounded-xl btn-ghost text-xs font-semibold">Cancel</button>
+        <button onclick="confirmEditPrice()" class="px-4 py-2 rounded-xl btn-primary text-xs">Save</button>
       </div>
     </div>
   </div>
@@ -551,8 +591,8 @@
       <h3 class="font-bold text-base text-rose-300">Cancel Order</h3>
       <p id="cancelModalOrderLabel" class="text-xs font-mono text-stone-400"></p>
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="setCancelPreset('Stock finished just before preparation')" class="text-[11px] bg-stone-800 px-2.5 py-1 rounded-lg">Just ran out</button>
-        <button type="button" onclick="setCancelPreset('Last portion sold at the counter')" class="text-[11px] bg-stone-800 px-2.5 py-1 rounded-lg">Sold out</button>
+        <button type="button" onclick="setCancelPreset('Stock finished just before preparation')" class="text-[11px] btn-ghost px-2.5 py-1 rounded-lg">Just ran out</button>
+        <button type="button" onclick="setCancelPreset('Last portion sold at the counter')" class="text-[11px] btn-ghost px-2.5 py-1 rounded-lg">Sold out</button>
       </div>
       <textarea id="cancelReasonInput" rows="3" class="w-full rounded-xl bg-stone-950 border border-white/10 p-3 text-sm"></textarea>
       <label class="flex items-center gap-2 text-xs text-stone-200">
@@ -560,7 +600,7 @@
         <span>Mark ordered items as Sold Out</span>
       </label>
       <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeCancelModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs font-semibold">Keep</button>
+        <button onclick="closeCancelModal()" class="px-4 py-2 rounded-xl btn-ghost text-xs font-semibold">Keep</button>
         <button onclick="confirmCancelOrder()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Send Cancellation</button>
       </div>
     </div>
@@ -592,7 +632,7 @@
           <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-xs font-semibold text-amber-300"></span>
             <div class="flex gap-1.5">
-              <button onclick="openMapPicker()" type="button" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Pick on Map</button>
+              <button onclick="openMapPicker()" type="button" class="btn-primary text-[11px] px-2.5 py-1 rounded-lg">Pick on Map</button>
               <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-stone-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">GPS</button>
             </div>
           </div>
@@ -602,7 +642,7 @@
 
         <div class="flex gap-2">
           <input id="promoInput" type="text" placeholder="Promo code" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs font-mono uppercase" />
-          <button onclick="applyPromoCode()" type="button" class="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold px-3.5 py-1.5 rounded-xl">Apply</button>
+          <button onclick="applyPromoCode()" type="button" class="btn-ghost border-amber-400/40 text-amber-300 text-xs font-bold px-3.5 py-1.5 rounded-xl">Apply</button>
         </div>
 
         <div class="text-xs space-y-1">
@@ -619,9 +659,9 @@
 
         <div class="bg-stone-950 border border-white/10 rounded-xl p-2.5 space-y-2">
           <div class="flex flex-wrap gap-1">
-            <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Call on arrival</button>
-            <button type="button" onclick="appendNoteChip('Leave at gate')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Leave at gate</button>
-            <button type="button" onclick="appendNoteChip('Extra sauce')" class="text-[10px] bg-stone-900 hover:bg-stone-800 border border-white/10 text-amber-200 px-2 py-0.5 rounded-md">Extra sauce</button>
+            <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-[10px] btn-ghost text-amber-200 px-2 py-0.5 rounded-md">Call on arrival</button>
+            <button type="button" onclick="appendNoteChip('Leave at gate')" class="text-[10px] btn-ghost text-amber-200 px-2 py-0.5 rounded-md">Leave at gate</button>
+            <button type="button" onclick="appendNoteChip('Extra sauce')" class="text-[10px] btn-ghost text-amber-200 px-2 py-0.5 rounded-md">Extra sauce</button>
           </div>
           <input id="custNotes" type="text" placeholder="Text note for rider (e.g. blue gate, call on arrival)" class="w-full rounded-lg bg-stone-900 border border-white/10 px-3 py-1.5 text-xs" />
           <div class="flex items-center justify-between gap-2">
@@ -629,7 +669,7 @@
               <button id="recordVoiceBtn" type="button" onclick="toggleVoiceRecording()" class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
                 🎙️ <span id="recordVoiceLabel">Record Voice Note</span>
               </button>
-              <button id="clearVoiceBtn" type="button" onclick="clearVoiceNote()" class="hidden bg-stone-800 text-stone-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg">✕</button>
+              <button id="clearVoiceBtn" type="button" onclick="clearVoiceNote()" class="hidden btn-ghost text-stone-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg">✕</button>
             </div>
             <span id="voiceNoteStatus" class="text-[11px] text-stone-400 font-mono">No voice note</span>
           </div>
@@ -640,17 +680,17 @@
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
-        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold py-2.5 rounded-xl">Place Order</button>
+        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full btn-emerald py-2.5 rounded-xl disabled:opacity-45">Place Order</button>
 
         <div class="flex justify-center gap-2 pt-1 text-xs">
-          <a id="cartCallStaffBtn" href="#" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-bold px-3 py-1.5 rounded-lg">📞 Call Shop</a>
-          <a id="cartWaStaffBtn" target="_blank" rel="noopener" href="#" class="bg-green-500/20 border border-green-400/50 text-green-200 font-bold px-3 py-1.5 rounded-lg">💬 WhatsApp</a>
+          <a id="cartCallStaffBtn" href="#" class="btn-ghost border-emerald-400/40 text-emerald-200 font-bold px-3 py-1.5 rounded-lg">📞 Call Shop</a>
+          <a id="cartWaStaffBtn" target="_blank" rel="noopener" href="#" class="btn-ghost border-green-400/40 text-green-200 font-bold px-3 py-1.5 rounded-lg">💬 WhatsApp</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Firebase v10 Compat (Spark-friendly: Auth + Firestore + Analytics) -->
+  <!-- Firebase v10 Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -793,17 +833,48 @@
     function showToast(msg, tone = "amber") {
       const host = document.getElementById("toastHost"); if (!host) return;
       const el = document.createElement("div");
-      const map = { amber: "bg-stone-900 border-amber-400/50 text-amber-200", emerald: "bg-emerald-950 border-emerald-400/50 text-emerald-200", rose: "bg-rose-950 border-rose-400/50 text-rose-200" };
-      el.className = `pointer-events-auto border rounded-xl px-4 py-2.5 text-xs font-semibold shadow-2xl ${map[tone] || map.amber}`;
+      const map = { amber: "bg-stone-900/95 border-amber-400/50 text-amber-200", emerald: "bg-emerald-950/95 border-emerald-400/50 text-emerald-200", rose: "bg-rose-950/95 border-rose-400/50 text-rose-200" };
+      el.className = `pointer-events-auto border backdrop-blur-md rounded-xl px-4 py-2.5 text-xs font-semibold shadow-2xl ${map[tone] || map.amber}`;
       el.textContent = msg;
       host.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      setTimeout(() => el.remove(), 3400);
     }
 
-    // PWA
+    // PWA Install
     let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
-    async function installPWA() { if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen."); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; document.getElementById("installAppBtn")?.classList.add("hidden"); }
+    const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    function syncInstallButton() {
+      const btn = document.getElementById("installAppBtn");
+      if (!btn) return;
+      if (isStandalone()) {
+        btn.textContent = "✓ Installed";
+        btn.classList.add("opacity-70");
+      } else {
+        btn.innerHTML = `⬇ <span class="hidden sm:inline">${deferredInstallPrompt ? "Install App" : "Install"}</span>`;
+        btn.classList.remove("opacity-70");
+      }
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallButton();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      syncInstallButton();
+      showToast("Kulathinkara installed!", "emerald");
+    });
+    async function installPWA() {
+      if (isStandalone()) return showToast("Already installed on your device.", "emerald");
+      if (!deferredInstallPrompt) {
+        return showToast("Tap browser menu → Add to Home Screen (iOS: Share → Add to Home Screen).", "amber");
+      }
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      syncInstallButton();
+      if (res?.outcome === "accepted") showToast("Installing Kulathinkara...", "emerald");
+    }
 
     // Firebase
     const firebaseConfig = {
@@ -1080,7 +1151,6 @@
         syncSoundUI();
         await ensureAudioReady();
       } else {
-        // Ending work turns sound off cleanly
         turnOffSoundCompletely(false);
       }
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
@@ -1185,7 +1255,6 @@
     }
 
     // ======= PERSISTENT ALWAYS-ON SOUND =======
-    // Defaults to true. Only becomes false when staff explicitly taps "Sound Off" or "End Work".
     let audioCtx = null;
     let soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
     let retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
@@ -1196,8 +1265,8 @@
       if (btn) {
         btn.textContent = soundEnabled ? "Sound ON" : "Enable Sound";
         btn.className = soundEnabled
-          ? "bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl"
-          : "bg-stone-800 border border-amber-400/50 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl";
+          ? "btn-emerald text-xs px-3.5 py-2 rounded-xl"
+          : "btn-ghost border-amber-400/50 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl";
       }
       if (status) {
         status.textContent = soundEnabled
@@ -1216,7 +1285,6 @@
       return audioCtx;
     }
 
-    // Automatically unlock AudioContext on the first user interaction while soundEnabled is ON
     function autoUnlockAudioOnGesture() {
       if (!soundEnabled || !currentUser?.isStaff) return;
       ensureAudioReady();
@@ -1358,9 +1426,7 @@
         renderCategories();
         renderProducts();
         if (isAdmin && currentUser?.isStaff) renderAdmin();
-      }, err => {
-        console.warn("Menu snapshot fallback (Firestore rules):", err?.code || err?.message);
-      });
+      }, err => { console.warn("Menu snapshot fallback:", err?.code || err?.message); });
     }
 
     function toggleInStockOnly() {
@@ -1368,7 +1434,7 @@
       const btn = document.getElementById("inStockToggleBtn");
       btn.className = inStockOnly
         ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-2.5 text-xs font-bold text-emerald-200 whitespace-nowrap"
-        : "rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap";
+        : "rounded-xl btn-ghost px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap";
       renderProducts();
     }
     function clearSearch() { searchInput.value = ""; renderProducts(); }
@@ -1393,7 +1459,7 @@
       if (!cats.includes(activeCategory)) activeCategory = "All";
       categoryBar.innerHTML = cats.map(c => {
         const count = c === "All" ? products.length : products.filter(p => (p.category || "Special Additions") === c).length;
-        return `<button type="button" data-category="${escapeHtml(c)}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${escapeHtml(c)} <span class="opacity-70 font-mono">${count}</span></button>`;
+        return `<button type="button" data-category="${escapeHtml(c)}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'btn-primary' : 'surface text-stone-300'}">${escapeHtml(c)} <span class="opacity-70 font-mono">${count}</span></button>`;
       }).join("");
       categoryBar.querySelectorAll(".cat-pill").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1422,8 +1488,8 @@
         const actionHtml = !canAdd
           ? `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-xl shrink-0">${badge}</span>`
           : inCart
-            ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold text-sm">-</button><span class="font-mono text-xs font-bold w-5 text-center text-amber-300">${inCart.qty}</span><button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold text-sm">+</button></div>`
-            : `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">+ Add</button>`;
+            ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg btn-ghost font-bold text-sm">-</button><span class="font-mono text-xs font-bold w-5 text-center text-amber-300">${inCart.qty}</span><button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg btn-primary font-bold text-sm">+</button></div>`
+            : `<button onclick="addToCart(${p.id})" class="btn-primary text-xs px-3.5 py-2 rounded-xl shrink-0">+ Add</button>`;
         return `<div class="surface menu-card rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No matching items.</p>`;
     }
@@ -1444,7 +1510,7 @@
         cartEtaEstimate.textContent = ""; placeOrderBtn.disabled = true; return;
       }
       let sub = 0;
-      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${escapeHtml(i.name)}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold">+</button></div></div>`; }).join("");
+      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${escapeHtml(i.name)}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg btn-ghost font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg btn-primary font-bold">+</button></div></div>`; }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const pct = Math.min(100, Math.round((dSub / Math.max(1, freeMin)) * 100));
       freeDeliveryBar.style.width = `${pct}%`; freeDeliveryPct.textContent = `${pct}%`;
@@ -1470,8 +1536,8 @@
         <div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-3 py-2 gap-2">
           <div><span class="font-mono text-amber-300 font-bold">${escapeHtml(h.orderId)}</span> • <span class="font-mono">₹${escapeHtml(h.total)}</span></div>
           <div class="flex gap-1.5">
-            <button onclick="copyHistorySummary(${idx})" class="bg-stone-800 text-stone-200 font-semibold px-2.5 py-1 rounded-lg">Receipt</button>
-            <button onclick="reorderHistoryIndex(${idx})" class="bg-amber-400 text-stone-950 font-bold px-2.5 py-1 rounded-lg">Reorder</button>
+            <button onclick="copyHistorySummary(${idx})" class="btn-ghost text-stone-200 font-semibold px-2.5 py-1 rounded-lg">Receipt</button>
+            <button onclick="reorderHistoryIndex(${idx})" class="btn-primary px-2.5 py-1 rounded-lg">Reorder</button>
           </div>
         </div>
       `).join("") || `<p class="text-stone-500">No recent orders.</p>`;
@@ -1531,7 +1597,7 @@
     }
 
     // Admin
-    function setOrderFilter(f) { orderFilter = f; orderPage = 1; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "bg-amber-400 text-stone-950 font-bold" : "bg-stone-800 text-stone-300"}`); renderOrdersList(); }
+    function setOrderFilter(f) { orderFilter = f; orderPage = 1; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "btn-primary" : "btn-ghost text-stone-300"}`); renderOrdersList(); }
     function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
     function nextOrderPage() { orderPage++; renderOrdersList(); }
     function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-xs px-2.5 py-0.5 rounded-full font-bold ${c}`; }
@@ -1646,7 +1712,7 @@
           <div class="flex justify-between items-center gap-2 font-bold">
             <span>${escapeHtml(o.orderId)} • ${escapeHtml(o.name)}</span>
             <div class="flex items-center gap-2">
-              <button onclick="copyOrderTicket('${escapeHtml(o.docId)}')" class="bg-stone-800 border border-white/10 text-stone-200 text-xs px-2 py-1 rounded-lg">Ticket</button>
+              <button onclick="copyOrderTicket('${escapeHtml(o.docId)}')" class="btn-ghost text-stone-200 text-xs px-2 py-1 rounded-lg">Ticket</button>
               <button onclick="speakOrderById('${escapeHtml(o.docId)}')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
               <span class="font-mono text-amber-300">₹${o.total}</span>
             </div>
@@ -1660,7 +1726,7 @@
             ${telHref ? `<a href="${telHref}" class="text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2 py-1 rounded-lg font-bold">📞 Call</a>` : ""}
             ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="text-xs bg-green-500/20 border border-green-400/40 text-green-200 px-2 py-1 rounded-lg font-bold">💬 WA</a>` : ""}
             <input id="eta-${escapeHtml(o.docId)}" value="${escapeHtml(o.eta || "")}" placeholder="ETA" class="text-xs font-mono bg-stone-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
-            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Preparing')" class="text-xs bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold px-3 py-1 rounded-lg">Accept</button>` : ""}
+            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Preparing')" class="text-xs btn-emerald px-3 py-1 rounded-lg">Accept</button>` : ""}
             <select onchange="updateOrderStatus('${escapeHtml(o.docId)}', this.value)" class="text-xs bg-stone-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
             ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${escapeHtml(o.docId)}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
             <button onclick="deleteOrder('${escapeHtml(o.docId)}', '${escapeHtml(o.orderId)}')" class="text-xs bg-stone-900 hover:bg-rose-950 border border-rose-700/60 text-rose-300 px-2.5 py-1 rounded-lg">Delete</button>
@@ -1683,7 +1749,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncSoundUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    syncInstallButton(); syncSoundUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
     splashTimer = setTimeout(() => dismissSplash(false), 1850);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
