@@ -155,7 +155,7 @@
     <div class="mb-auto"></div>
   </div>
 
-  <!-- Startup Login & Saved Profile Modal -->
+  <!-- Startup Login & Saved Profile Modal (still reachable via ?view=admin or first-time onboarding) -->
   <div id="startupLoginModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="surface rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-amber-400/30 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -229,7 +229,7 @@
     </div>
   </div>
 
-  <!-- Top Bar -->
+  <!-- Top Bar (Install button replaces Account/login button) -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
@@ -242,14 +242,11 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openStartupLoginModal()" id="accountBtn" class="btn-ghost text-amber-200 text-xs font-semibold px-2.5 py-2 rounded-xl whitespace-nowrap">
-          Account
+        <button id="installAppBtn" onclick="installPWA()" class="btn-emerald text-xs px-3 sm:px-3.5 py-2 rounded-xl whitespace-nowrap" title="Install Kulathinkara app">
+          ⬇ Install
         </button>
         <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="hidden btn-ghost text-emerald-300 text-xs font-bold px-2 sm:px-2.5 py-2 rounded-xl border-emerald-500/30" title="Toggle voice reader">
           🔊 <span class="hidden sm:inline">Voice</span>
-        </button>
-        <button id="installAppBtn" onclick="installPWA()" class="btn-emerald text-xs px-2.5 sm:px-3 py-2 rounded-xl whitespace-nowrap" title="Install Kulathinkara app">
-          ⬇ <span class="hidden sm:inline">Install</span>
         </button>
         <button id="toggleAdminBtn" onclick="toggleView()" class="hidden btn-ghost text-amber-200 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl whitespace-nowrap">Staff</button>
         <button onclick="openCart()" class="btn-primary text-xs sm:text-sm px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
@@ -850,7 +847,7 @@
         btn.textContent = "✓ Installed";
         btn.classList.add("opacity-70");
       } else {
-        btn.innerHTML = `⬇ <span class="hidden sm:inline">${deferredInstallPrompt ? "Install App" : "Install"}</span>`;
+        btn.textContent = deferredInstallPrompt ? "⬇ Install App" : "⬇ Install";
         btn.classList.remove("opacity-70");
       }
     }
