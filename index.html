@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0d12" />
+  <meta name="theme-color" content="#090b0f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -31,176 +31,187 @@
     };
   </script>
   <style>
-    :root { --bg-base: #07090d; }
+    :root {
+      --bg-base: #07090d;
+      --ui-scale: 1;
+    }
+    html {
+      font-size: calc(16px * var(--ui-scale));
+    }
     body {
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 85% 42% at 50% -10%, rgba(245, 158, 11, 0.16), transparent 60%),
-        radial-gradient(ellipse 60% 45% at 88% 12%, rgba(16, 185, 129, 0.11), transparent 58%),
-        radial-gradient(circle at 14% 86%, rgba(56, 189, 248, 0.07), transparent 48%);
+        radial-gradient(ellipse 85% 40% at 50% -10%, rgba(251, 191, 36, 0.16), transparent 60%),
+        radial-gradient(ellipse 60% 42% at 90% 10%, rgba(16, 185, 129, 0.11), transparent 58%);
       background-attachment: fixed;
     }
-    .glass {
-      background: linear-gradient(165deg, rgba(22, 26, 34, 0.9), rgba(11, 13, 18, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -28px rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(18px);
+    .panel {
+      background: linear-gradient(170deg, rgba(24, 28, 36, 0.96), rgba(11, 14, 19, 0.98));
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 36px -26px rgba(0, 0, 0, 0.95);
     }
     .btn-amber {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
       color: #090a0d;
       font-weight: 800;
-      transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-mint {
       background: linear-gradient(135deg, #34d399 0%, #059669 100%);
       color: #041d14;
       font-weight: 800;
-      transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .btn-mint:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-slate {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      color: #f1f5f9;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-weight: 700;
     }
-    .btn-slate:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); border-color: rgba(251, 191, 36, 0.35); }
-    .card-hover { transition: transform 0.16s ease, border-color 0.16s ease; }
-    .card-hover:hover { transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.35); }
+    .btn-slate:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
     #mapPicker { height: 280px; width: 100%; border-radius: 16px; z-index: 1; }
-    #introSplash { transition: opacity 0.45s ease, transform 0.55s ease; }
+    #introSplash { transition: opacity 0.4s ease, transform 0.5s ease; }
     #introSplash.splash-hide { opacity: 0; transform: scale(1.03); pointer-events: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-100 pb-28 antialiased selection:bg-amber-400/30 selection:text-amber-100">
+<body class="text-slate-50 pb-28 antialiased selection:bg-amber-400/30 selection:text-amber-100">
 
   <!-- Intro Splash -->
   <div id="introSplash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center bg-[#07090d]">
-    <button onclick="dismissSplash(true)" class="self-end mb-auto mt-2 text-xs font-mono text-slate-300 btn-slate px-3.5 py-1.5 rounded-full">Skip →</button>
+    <button onclick="dismissSplash(true)" class="self-end mb-auto mt-2 text-sm font-mono text-slate-200 btn-slate px-4 py-2 rounded-full">Skip →</button>
     <div class="max-w-sm w-full flex flex-col items-center space-y-4 my-auto">
       <div class="w-20 h-20 rounded-3xl btn-amber flex items-center justify-center shadow-2xl">
         <span class="font-display text-4xl font-black">K</span>
       </div>
-      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-amber-300 font-bold">Kulathinkara Cafeteria</p>
+      <p class="font-mono text-xs uppercase tracking-[0.22em] text-amber-300 font-bold">Kulathinkara Cafeteria</p>
       <h1 class="font-display text-4xl font-black text-white">Fresh &amp; Fast</h1>
-      <p id="splashStatusText" class="text-xs font-mono text-slate-400">Loading menu &amp; live hours...</p>
+      <p id="splashStatusText" class="text-sm font-mono text-slate-300">Loading menu &amp; live hours...</p>
     </div>
     <div class="mb-auto"></div>
   </div>
 
-  <!-- Auth & Profile Modal (Sign In, Sign Up, Saved Profile) -->
-  <div id="startupLoginModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-white/15 max-h-[92vh] overflow-y-auto">
+  <!-- Hard Login Wall (when Store Setting "requireLoginToUse" is enabled) -->
+  <div id="loginWallModal" class="hidden fixed inset-0 z-[98] bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel rounded-3xl w-full max-w-md p-6 space-y-4 border-2 border-amber-400/50">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest text-amber-300 font-bold">Login Required</p>
+        <h2 class="font-display text-2xl font-extrabold text-white mt-1">Sign in to use Kulathinkara</h2>
+        <p class="text-sm text-slate-300 mt-1">Please sign in or create an account with your email to continue.</p>
+      </div>
+      <button onclick="openAuthModal('signin')" class="w-full btn-amber py-3.5 rounded-2xl text-base">Log In / Create Account</button>
+    </div>
+  </div>
+
+  <!-- Auth & Profile Modal -->
+  <div id="startupLoginModal" class="hidden fixed inset-0 z-[96] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-white/20 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Account</p>
-          <h2 id="authModalHeading" class="font-display text-2xl font-extrabold text-white mt-0.5">Sign In or Create Account</h2>
-          <p class="text-xs text-slate-400 mt-1">Use email/password to sign in or sign up. Staff emails on the allowlist unlock the Staff console automatically.</p>
+          <p class="font-mono text-xs uppercase tracking-widest text-emerald-300 font-bold">Account</p>
+          <h2 class="font-display text-2xl font-extrabold text-white mt-0.5">Log In or Sign Up</h2>
+          <p class="text-sm text-slate-300 mt-1">Staff emails on the allowlist open the Staff screen automatically.</p>
         </div>
-        <button onclick="continueAsGuest()" class="text-xs text-slate-300 btn-slate px-2.5 py-1 rounded-lg shrink-0">Close</button>
+        <button id="closeAuthModalBtn" onclick="continueAsGuest()" class="text-sm text-slate-200 btn-slate px-3 py-1.5 rounded-xl shrink-0">Close</button>
       </div>
 
-      <!-- Email Sign In / Sign Up Card -->
-      <div class="bg-[#0b0e14] border border-emerald-400/25 rounded-2xl p-3.5 space-y-2.5">
+      <div class="bg-[#0b0e14] border border-emerald-400/35 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span id="authCardTitle" class="text-xs font-bold text-emerald-300">Email Sign-In</span>
-          <div class="flex items-center gap-1 bg-slate-900 border border-white/10 rounded-lg p-0.5 text-[11px] font-bold">
-            <button id="tabSignInBtn" type="button" onclick="setAuthMode('signin')" class="px-2.5 py-0.5 rounded-md bg-emerald-500/25 text-emerald-200">Sign In</button>
-            <button id="tabSignUpBtn" type="button" onclick="setAuthMode('signup')" class="px-2.5 py-0.5 rounded-md text-slate-400 hover:text-white">Sign Up</button>
+          <span id="authCardTitle" class="text-sm font-extrabold text-emerald-300">Email Sign-In</span>
+          <div class="flex items-center gap-1 bg-slate-900 border border-white/15 rounded-xl p-1 text-xs font-bold">
+            <button id="tabSignInBtn" type="button" onclick="setAuthMode('signin')" class="px-3 py-1 rounded-lg bg-emerald-500/30 text-emerald-200">Sign In</button>
+            <button id="tabSignUpBtn" type="button" onclick="setAuthMode('signup')" class="px-3 py-1 rounded-lg text-slate-300 hover:text-white">Sign Up</button>
           </div>
         </div>
         <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Email address"
           onkeydown="if(event.key==='Enter') submitStaffEmailAuth()"
-          class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (6+ chars)"
           onkeydown="if(event.key==='Enter') submitStaffEmailAuth()"
-          class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         <div class="flex gap-2">
-          <button id="staffEmailSignInBtn" type="button" onclick="submitStaffEmailAuth()" class="flex-1 btn-mint text-xs px-3.5 py-2 rounded-xl">Sign In</button>
-          <button id="staffResetBtn" type="button" onclick="sendStaffPasswordReset()" class="btn-slate text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl shrink-0">Reset</button>
+          <button id="staffEmailSignInBtn" type="button" onclick="submitStaffEmailAuth()" class="flex-1 btn-mint text-sm px-4 py-3 rounded-xl">Sign In</button>
+          <button id="staffResetBtn" type="button" onclick="sendStaffPasswordReset()" class="btn-slate text-amber-200 text-sm px-3.5 py-3 rounded-xl shrink-0">Reset</button>
         </div>
       </div>
 
-      <!-- Saved Delivery Info -->
-      <div class="bg-[#0b0e14] border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+      <div class="bg-[#0b0e14] border border-white/15 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-300">Saved Delivery Details</span>
-          <span id="savedProfileBadge" class="text-[10px] font-mono text-slate-400">Not saved</span>
+          <span class="text-sm font-bold text-amber-300">Saved Delivery Details</span>
+          <span id="savedProfileBadge" class="text-xs font-mono text-slate-300">Not saved</span>
         </div>
-        <input id="startupName" type="text" autocomplete="name" placeholder="Your Name" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-        <input id="startupPhone" type="tel" autocomplete="tel" placeholder="Mobile Number" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" />
-        <input id="startupAddress" type="text" autocomplete="street-address" placeholder="House / Gate / Landmark (optional)" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-        <select id="startupPayment" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm">
+        <input id="startupName" type="text" autocomplete="name" placeholder="Your Name" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm" />
+        <input id="startupPhone" type="tel" autocomplete="tel" placeholder="Mobile Number" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm font-mono" />
+        <input id="startupAddress" type="text" autocomplete="street-address" placeholder="House / Gate / Landmark (optional)" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm" />
+        <select id="startupPayment" class="w-full rounded-xl bg-slate-900 border border-white/15 px-3.5 py-2.5 text-sm">
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
-        <button onclick="saveStartupProfileAndEnter()" class="w-full btn-amber py-2.5 rounded-xl text-sm">Save Details</button>
+        <button onclick="saveStartupProfileAndEnter()" class="w-full btn-amber py-3 rounded-xl text-sm">Save Details</button>
       </div>
     </div>
   </div>
 
-  <!-- Install Guide Modal (when browser doesn't expose beforeinstallprompt) -->
-  <div id="installGuideModal" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-sm p-5 space-y-3 border border-emerald-400/30">
+  <!-- Install Guide Modal -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-[92] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-3xl w-full max-w-sm p-5 space-y-3 border border-emerald-400/40">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-lg font-extrabold text-emerald-300">Install Kulathinkara</h3>
-        <button onclick="closeInstallGuide()" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
+        <h3 class="font-display text-xl font-extrabold text-emerald-300">Install App</h3>
+        <button onclick="closeInstallGuide()" class="text-slate-300 hover:text-white text-2xl font-bold px-2">&times;</button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Your browser didn't show a one-tap install popup yet. You can still pin it as a full-screen app:
+      <p class="text-sm text-slate-200 leading-relaxed">
+        Browsers block silent home-screen installs, so use your browser menu once:
       </p>
-      <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4">
-        <li><b>Android / Chrome:</b> Tap <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+      <ul class="text-sm text-slate-100 space-y-2 list-disc pl-5">
+        <li><b>Android / Chrome:</b> Tap <b>⋮</b> → <b>Install app</b>.</li>
         <li><b>iPhone / Safari:</b> Tap <b>Share</b> → <b>Add to Home Screen</b>.</li>
       </ul>
-      <button onclick="closeInstallGuide()" class="w-full btn-mint py-2 rounded-xl text-xs">Got it</button>
+      <button onclick="closeInstallGuide()" class="w-full btn-mint py-3 rounded-xl text-sm">Got it</button>
     </div>
   </div>
 
   <!-- Offline Banner -->
-  <div id="offlineBanner" class="hidden fixed inset-x-0 bottom-0 z-[90] bg-amber-950/95 border-t border-amber-400/40 text-amber-200 px-4 py-2 text-center text-xs font-semibold">
-    Offline mode — cart &amp; menu stay available; orders sync on reconnect.
+  <div id="offlineBanner" class="hidden fixed inset-x-0 bottom-0 z-[90] bg-amber-950 border-t border-amber-400/50 text-amber-200 px-4 py-2.5 text-center text-sm font-bold">
+    Offline mode — cart &amp; menu stay available; orders sync when back online.
   </div>
 
   <!-- Toast Host -->
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none max-w-xs"></div>
 
   <!-- Staff Alert Banner -->
-  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-rose-600 text-white px-4 py-3 shadow-2xl">
+  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-rose-600 text-white px-4 py-3.5 shadow-2xl">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="text-sm font-bold flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-white animate-ping"></span>
+      <div class="text-base font-extrabold flex items-center gap-2">
+        <span class="h-3 w-3 rounded-full bg-white animate-ping"></span>
         <span>NEW ORDER:</span>
         <span id="alarmOrderText" class="font-mono"></span>
-        <span id="alarmEscalationNote" class="text-[11px] bg-black/25 px-2 py-0.5 rounded-full font-mono"></span>
+        <span id="alarmEscalationNote" class="text-xs bg-black/30 px-2.5 py-0.5 rounded-full font-mono"></span>
       </div>
       <div class="flex gap-2">
-        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-rose-700 font-bold text-xs px-3.5 py-1.5 rounded-xl">Silence</button>
-        <button onclick="turnOffSoundCompletely()" class="bg-black/50 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/20">Sound Off</button>
+        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-rose-700 font-extrabold text-sm px-4 py-2 rounded-xl">Silence</button>
+        <button onclick="turnOffSoundCompletely()" class="bg-black/60 text-amber-200 font-extrabold text-sm px-4 py-2 rounded-xl border border-white/30">Sound OFF</button>
       </div>
     </div>
   </div>
 
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-30 glass border-b border-white/10">
+  <!-- Top Bar (Always shows Log In when signed out + Text Size A+ for older staff) -->
+  <header class="sticky top-0 z-30 panel border-b border-white/15">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <button onclick="dismissSplash(false)" class="font-display text-base sm:text-xl font-black tracking-tight text-amber-300 shrink-0">Kulathinkara</button>
-        <span id="shopStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 whitespace-nowrap shrink-0">...</span>
-        <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 whitespace-nowrap shrink-0">...</span>
+        <button onclick="dismissSplash(false)" class="font-display text-lg sm:text-xl font-black tracking-tight text-amber-300 shrink-0">Kulathinkara</button>
+        <span id="shopStatusPill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 whitespace-nowrap shrink-0">...</span>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="installAppBtn" onclick="installPWA()" class="btn-mint text-xs px-3 py-2 rounded-xl whitespace-nowrap">⬇ Install</button>
-        <button onclick="toggleVoiceAssistant()" id="voiceToggleBtn" class="hidden btn-slate text-emerald-300 text-xs font-bold px-2.5 py-2 rounded-xl">🔊</button>
-        <button id="toggleAdminBtn" onclick="toggleView()" class="hidden btn-slate text-amber-200 text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap">Staff</button>
+        <button onclick="cycleTextScale()" id="textScaleBtn" class="btn-slate text-amber-200 text-xs px-2.5 py-2 rounded-xl whitespace-nowrap" title="Increase or reset text size">A+</button>
+        <button id="topLoginBtn" onclick="handleTopAuthClick()" class="btn-mint text-xs sm:text-sm px-3 py-2 rounded-xl whitespace-nowrap">Log In</button>
+        <button id="installAppBtn" onclick="installPWA()" class="hidden sm:inline-flex btn-slate text-emerald-300 text-xs px-3 py-2 rounded-xl whitespace-nowrap">⬇ Install</button>
+        <button id="toggleAdminBtn" onclick="toggleView()" class="hidden btn-slate text-amber-200 text-xs sm:text-sm px-3 py-2 rounded-xl whitespace-nowrap">Staff</button>
         <button onclick="openCart()" class="btn-amber text-xs sm:text-sm px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
           <span>Cart</span>
-          <span id="cartCount" class="font-mono bg-slate-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
+          <span id="cartCount" class="font-mono bg-slate-950 text-amber-300 text-xs px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
     </div>
@@ -208,43 +219,43 @@
 
   <!-- CUSTOMER VIEW -->
   <main id="customerView" class="relative z-10 max-w-5xl mx-auto px-4 py-5 space-y-5">
-    <section class="glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <section class="panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
       <div class="flex flex-wrap items-center gap-2">
-        <span id="statusNoticeText" class="text-slate-100 font-medium"></span>
-        <span id="offerStripBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 font-semibold"></span>
+        <span id="statusNoticeText" class="text-slate-100 font-semibold"></span>
+        <span id="offerStripBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold text-xs"></span>
       </div>
       <div class="flex items-center gap-2">
-        <a id="callStaffBtn" href="#" class="btn-slate text-emerald-200 font-bold px-2.5 py-1 rounded-lg">📞 Call</a>
-        <a id="waStaffBtn" target="_blank" rel="noopener" href="#" class="btn-slate text-emerald-200 font-bold px-2.5 py-1 rounded-lg">💬 WhatsApp</a>
-        <span id="istClock" class="font-mono text-amber-300"></span>
+        <a id="callStaffBtn" href="#" class="btn-slate text-emerald-200 px-3 py-1.5 rounded-xl text-xs">📞 Call</a>
+        <a id="waStaffBtn" target="_blank" rel="noopener" href="#" class="btn-slate text-emerald-200 px-3 py-1.5 rounded-xl text-xs">💬 WhatsApp</a>
+        <span id="istClock" class="font-mono text-amber-300 text-xs font-bold"></span>
       </div>
     </section>
 
-    <section id="customerTracker" class="hidden rounded-2xl border border-emerald-400/40 bg-emerald-950/30 p-4 space-y-3">
+    <section id="customerTracker" class="hidden rounded-2xl border-2 border-emerald-400/50 bg-emerald-950/40 p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Live Order Timeline</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Live Order Status</span>
         <div class="flex items-center gap-2">
-          <button onclick="copyTrackerId()" class="font-mono text-[11px] text-emerald-200 btn-slate px-2 py-0.5 rounded-lg">Copy ID</button>
-          <span id="trackerOrderId" class="font-mono text-xs text-amber-300 bg-slate-950 px-2.5 py-0.5 rounded-lg"></span>
+          <button onclick="copyTrackerId()" class="font-mono text-xs text-emerald-200 btn-slate px-2.5 py-1 rounded-lg">Copy ID</button>
+          <span id="trackerOrderId" class="font-mono text-sm text-amber-300 bg-slate-950 px-3 py-1 rounded-lg"></span>
         </div>
       </div>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <p id="trackerStatus" class="text-lg font-extrabold text-white"></p>
-        <p id="trackerEta" class="font-mono text-xs text-amber-300"></p>
+        <p id="trackerStatus" class="text-xl font-black text-white"></p>
+        <p id="trackerEta" class="font-mono text-sm text-amber-300"></p>
       </div>
-      <p id="trackerMessage" class="text-xs text-emerald-100/90"></p>
-      <div id="trackerSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+      <p id="trackerMessage" class="text-sm text-emerald-100"></p>
+      <div id="trackerSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
     </section>
 
-    <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/15 via-[#12161f] to-[#0a0d12] p-6 sm:p-8 shadow-2xl">
-      <p id="bannerMeta" class="font-mono text-[11px] uppercase tracking-wider text-amber-300 font-bold"></p>
-      <h2 id="bannerTitle" class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1.5"></h2>
-      <p id="bannerSub" class="text-sm text-slate-300 mt-2 max-w-2xl"></p>
+    <section class="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-gradient-to-br from-amber-500/20 via-[#141923] to-[#0a0d12] p-6 sm:p-8 shadow-2xl">
+      <p id="bannerMeta" class="font-mono text-xs uppercase tracking-wider text-amber-300 font-bold"></p>
+      <h2 id="bannerTitle" class="font-display text-3xl sm:text-4xl font-black text-white mt-1.5"></h2>
+      <p id="bannerSub" class="text-base text-slate-200 mt-2 max-w-2xl"></p>
       <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
         <div id="bannerDots" class="flex gap-1.5"></div>
-        <div class="flex items-center gap-2">
-          <button onclick="openMapPicker()" class="text-xs font-bold btn-slate text-amber-200 px-3.5 py-2.5 rounded-xl">📍 Pin Location</button>
-          <button onclick="openCart()" class="text-xs btn-amber px-4 py-2.5 rounded-xl">Order Now →</button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openMapPicker()" class="text-sm btn-slate text-amber-200 px-4 py-2.5 rounded-xl">📍 Pin Location</button>
+          <button onclick="openCart()" class="text-sm btn-amber px-5 py-2.5 rounded-xl">Order Now →</button>
         </div>
       </div>
     </section>
@@ -253,241 +264,243 @@
       <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2.5">
         <div class="relative">
           <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, shawarma, shakes..."
-            class="w-full rounded-xl bg-[#11151d] border border-white/10 px-4 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-          <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+            class="w-full rounded-xl bg-[#11151d] border border-white/15 px-4 py-3 pr-10 text-base focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white text-sm font-bold px-1">✕</button>
         </div>
-        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl bg-[#11151d] border border-white/10 px-3.5 py-2.5 text-sm text-slate-200">
+        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl bg-[#11151d] border border-white/15 px-4 py-3 text-sm font-semibold text-slate-100">
           <option value="default">Featured</option>
           <option value="price-asc">Price: Low → High</option>
           <option value="price-desc">Price: High → Low</option>
           <option value="fav">Favorites</option>
         </select>
-        <button id="inStockToggleBtn" onclick="toggleInStockOnly()" class="rounded-xl btn-slate px-3.5 py-2.5 text-xs font-bold text-slate-300 whitespace-nowrap">
+        <button id="inStockToggleBtn" onclick="toggleInStockOnly()" class="rounded-xl btn-slate px-4 py-3 text-sm text-slate-200 whitespace-nowrap">
           In Stock Only
         </button>
       </div>
       <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
     </section>
 
-    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></section>
+    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
 
-    <!-- Recent Orders + Permanent Sign In / Sign Up Bar -->
-    <section class="glass rounded-2xl p-4 space-y-2.5">
+    <section class="panel rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-sm font-bold text-amber-300">Recent Orders</h3>
+        <h3 class="text-base font-extrabold text-amber-300">Recent Orders</h3>
         <div class="flex items-center gap-2">
-          <button id="accountBarBtn" onclick="openAuthModal('signin')" class="btn-slate text-emerald-300 text-xs font-bold px-3 py-1 rounded-lg">Sign In / Sign Up</button>
-          <button onclick="clearOrderHistory()" class="text-[11px] text-slate-400 hover:text-rose-300 px-1.5 py-1">Clear</button>
+          <button id="accountBarBtn" onclick="openAuthModal('signin')" class="btn-slate text-emerald-300 text-xs px-3 py-1.5 rounded-xl">Sign In / Sign Up</button>
+          <button onclick="clearOrderHistory()" class="text-xs text-slate-300 hover:text-rose-300 px-2 py-1">Clear</button>
         </div>
       </div>
-      <div id="customerOrderHistory" class="space-y-2 text-xs"></div>
+      <div id="customerOrderHistory" class="space-y-2 text-sm"></div>
     </section>
   </main>
 
   <!-- Mobile Bottom Cart Dock -->
   <div id="floatingCartBar" class="hidden sm:hidden fixed inset-x-3 bottom-3 z-30">
-    <button onclick="openCart()" class="w-full btn-amber px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between text-sm">
-      <span><span id="floatCartCount" class="font-mono bg-slate-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span>View Order</span>
+    <button onclick="openCart()" class="w-full btn-amber px-5 py-4 rounded-2xl shadow-2xl flex items-center justify-between text-base">
+      <span><span id="floatCartCount" class="font-mono bg-slate-950 text-amber-300 px-2.5 py-0.5 rounded-lg mr-2">0</span>View Order</span>
       <span id="floatCartSubtotal" class="font-mono">₹0</span>
     </button>
   </div>
 
-  <!-- STAFF VIEW (Clean Tabbed Layout) -->
-  <main id="adminView" class="hidden relative z-10 max-w-5xl mx-auto px-4 py-5 space-y-4">
-    <section class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+  <!-- ELDER-FRIENDLY STAFF VIEW -->
+  <main id="adminView" class="hidden relative z-10 max-w-5xl mx-auto px-4 py-5 space-y-5">
+    <section class="panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <div class="flex items-center gap-2">
-          <h2 class="font-display text-lg font-extrabold text-amber-300">Staff Console</h2>
-          <span id="shiftBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400">OFF DUTY</span>
-          <span id="liveBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Connecting...</span>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h2 class="font-display text-2xl font-black text-amber-300">Counter Desk</h2>
+          <span id="shiftBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-800 text-slate-300">OFF DUTY</span>
+          <span id="liveBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-800 text-slate-200">Connecting...</span>
         </div>
-        <p id="authStatus" class="text-xs text-slate-400 mt-0.5">Staff access active.</p>
+        <p id="authStatus" class="text-sm text-slate-300 mt-1">Staff signed in.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button id="startWorkBtn" onclick="setStaffShift(true)" class="btn-mint text-xs px-3.5 py-2 rounded-xl">Start Shift</button>
-        <button id="endWorkBtn" onclick="setStaffShift(false)" class="btn-slate text-xs font-bold px-3.5 py-2 rounded-xl">End Shift</button>
-        <button onclick="copyCurrentUid()" class="text-xs font-mono btn-slate px-3 py-2 rounded-xl text-amber-200">Copy UID</button>
-        <button onclick="logoutStaff()" class="text-xs font-semibold btn-slate px-3 py-2 rounded-xl text-rose-200">Logout</button>
+        <button id="startWorkBtn" onclick="setStaffShift(true)" class="btn-mint text-sm px-4 py-2.5 rounded-xl">Start Shift (Sound ON)</button>
+        <button id="endWorkBtn" onclick="setStaffShift(false)" class="btn-slate text-sm px-4 py-2.5 rounded-xl">End Shift</button>
+        <button onclick="logoutStaff()" class="bg-rose-950 border border-rose-500/60 text-rose-100 font-extrabold text-sm px-4 py-2.5 rounded-xl">Log Out</button>
       </div>
     </section>
 
-    <!-- Staff Tabs -->
-    <div class="flex gap-2 overflow-x-auto no-scrollbar">
-      <button data-staff-tab="orders" onclick="setStaffTab('orders')" class="staff-tab-btn btn-amber text-xs px-4 py-2 rounded-xl whitespace-nowrap">1. Live Orders</button>
-      <button data-staff-tab="menu" onclick="setStaffTab('menu')" class="staff-tab-btn btn-slate text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">2. Menu &amp; Stock</button>
-      <button data-staff-tab="counter" onclick="setStaffTab('counter')" class="staff-tab-btn btn-slate text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">3. Counter &amp; Alerts</button>
-      <button id="devTabBtn" data-staff-tab="settings" onclick="setStaffTab('settings')" class="hidden staff-tab-btn btn-slate text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">4. Store Settings</button>
+    <!-- Big Plain-Language Tabs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button data-staff-tab="orders" onclick="setStaffTab('orders')" class="staff-tab-btn btn-amber text-sm py-3 px-3 rounded-2xl">1. Orders</button>
+      <button data-staff-tab="menu" onclick="setStaffTab('menu')" class="staff-tab-btn btn-slate text-sm py-3 px-3 rounded-2xl">2. Menu &amp; Stock</button>
+      <button data-staff-tab="counter" onclick="setStaffTab('counter')" class="staff-tab-btn btn-slate text-sm py-3 px-3 rounded-2xl">3. Open / Sound</button>
+      <button id="devTabBtn" data-staff-tab="settings" onclick="setStaffTab('settings')" class="hidden staff-tab-btn btn-slate text-sm py-3 px-3 rounded-2xl">4. Settings</button>
     </div>
 
-    <!-- KPI Strip -->
+    <!-- Big KPI Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-      <div class="glass rounded-2xl p-3"><p class="text-[11px] text-slate-400">Orders</p><p id="statOrdersCount" class="font-mono text-lg font-bold text-amber-300">0</p></div>
-      <div class="glass rounded-2xl p-3"><p class="text-[11px] text-slate-400">Pending</p><p id="statPendingCount" class="font-mono text-lg font-bold text-rose-400">0</p></div>
-      <div class="glass rounded-2xl p-3"><p class="text-[11px] text-slate-400">Delivered</p><p id="statDeliveredCount" class="font-mono text-lg font-bold text-emerald-400">0</p></div>
-      <div class="glass rounded-2xl p-3"><p class="text-[11px] text-slate-400">Cancelled</p><p id="statCancelledCount" class="font-mono text-lg font-bold text-amber-400">0</p></div>
-      <div class="glass rounded-2xl p-3 col-span-2 sm:col-span-1"><p class="text-[11px] text-slate-400">Revenue</p><p id="statRevenue" class="font-mono text-lg font-bold text-sky-400">₹0</p></div>
+      <div class="panel rounded-2xl p-3.5"><p class="text-xs text-slate-300 font-bold">Total</p><p id="statOrdersCount" class="font-mono text-2xl font-black text-amber-300">0</p></div>
+      <div class="panel rounded-2xl p-3.5"><p class="text-xs text-slate-300 font-bold">New / Pending</p><p id="statPendingCount" class="font-mono text-2xl font-black text-rose-400">0</p></div>
+      <div class="panel rounded-2xl p-3.5"><p class="text-xs text-slate-300 font-bold">Delivered</p><p id="statDeliveredCount" class="font-mono text-2xl font-black text-emerald-400">0</p></div>
+      <div class="panel rounded-2xl p-3.5"><p class="text-xs text-slate-300 font-bold">Cancelled</p><p id="statCancelledCount" class="font-mono text-2xl font-black text-amber-400">0</p></div>
+      <div class="panel rounded-2xl p-3.5 col-span-2 sm:col-span-1"><p class="text-xs text-slate-300 font-bold">Revenue</p><p id="statRevenue" class="font-mono text-2xl font-black text-sky-400">₹0</p></div>
     </section>
 
-    <!-- TAB 1: LIVE ORDERS -->
-    <section id="staffTabOrders" class="glass rounded-2xl p-4 space-y-3">
+    <!-- TAB 1: ORDERS -->
+    <section id="staffTabOrders" class="panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-bold text-amber-300">Live Orders</h3>
+        <h3 class="text-lg font-black text-amber-300">Customer Orders</h3>
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="setOrderFilter('all')" data-filter="all" class="order-filter-btn px-2.5 py-1 rounded-lg btn-amber">All</button>
-          <button onclick="setOrderFilter('Pending')" data-filter="Pending" class="order-filter-btn px-2.5 py-1 rounded-lg btn-slate text-slate-300">Pending</button>
-          <button onclick="setOrderFilter('active')" data-filter="active" class="order-filter-btn px-2.5 py-1 rounded-lg btn-slate text-slate-300">Active</button>
-          <button onclick="setOrderFilter('Cancelled')" data-filter="Cancelled" class="order-filter-btn px-2.5 py-1 rounded-lg btn-slate text-slate-300">Cancelled</button>
-          <button onclick="exportOrdersCSV()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">CSV</button>
+          <button onclick="setOrderFilter('all')" data-filter="all" class="order-filter-btn px-3 py-2 rounded-xl btn-amber">All</button>
+          <button onclick="setOrderFilter('Pending')" data-filter="Pending" class="order-filter-btn px-3 py-2 rounded-xl btn-slate">New</button>
+          <button onclick="setOrderFilter('active')" data-filter="active" class="order-filter-btn px-3 py-2 rounded-xl btn-slate">Cooking / Rider</button>
+          <button onclick="setOrderFilter('Cancelled')" data-filter="Cancelled" class="order-filter-btn px-3 py-2 rounded-xl btn-slate">Cancelled</button>
+          <button onclick="exportOrdersCSV()" class="px-3 py-2 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-extrabold">Export CSV</button>
         </div>
       </div>
-      <input id="orderSearchInput" type="text" oninput="orderPage=1;renderOrdersList()" placeholder="Search orders by ID, name, phone, or item..."
-        class="w-full rounded-xl bg-[#0b0e14] border border-white/10 px-3.5 py-2 text-xs" />
+      <input id="orderSearchInput" type="text" oninput="orderPage=1;renderOrdersList()" placeholder="Search by order ID, name, phone, or item..."
+        class="w-full rounded-xl bg-[#0b0e14] border border-white/15 px-4 py-3 text-sm" />
       <div id="adminOrderList" class="space-y-3"></div>
-      <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-2 text-xs">
-        <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="btn-slate disabled:opacity-40 px-3 py-1.5 rounded-xl font-bold">Prev</button>
-        <span id="orderPageInfo" class="font-mono text-slate-400">Page 1 of 1</span>
-        <button id="nextOrderPageBtn" onclick="nextOrderPage()" class="btn-slate disabled:opacity-40 px-3 py-1.5 rounded-xl font-bold">Next</button>
+      <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-2 text-sm">
+        <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="btn-slate disabled:opacity-40 px-4 py-2 rounded-xl">Prev</button>
+        <span id="orderPageInfo" class="font-mono text-slate-300">Page 1 of 1</span>
+        <button id="nextOrderPageBtn" onclick="nextOrderPage()" class="btn-slate disabled:opacity-40 px-4 py-2 rounded-xl">Next</button>
       </div>
     </section>
 
     <!-- TAB 2: MENU & STOCK -->
-    <section id="staffTabMenu" class="hidden glass rounded-2xl p-4 space-y-4">
+    <section id="staffTabMenu" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-bold text-amber-300">Menu, Price &amp; Stock</h3>
-        <div class="flex gap-2 text-xs">
-          <button onclick="seedMenuToFirestore()" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-3 py-1.5 rounded-xl">Sync to All</button>
-          <button onclick="restockAllProducts()" class="btn-mint px-3 py-1.5 rounded-xl">Restock All</button>
+        <h3 class="text-lg font-black text-amber-300">Menu Prices &amp; Stock</h3>
+        <div class="flex gap-2 text-sm">
+          <button onclick="seedMenuToFirestore()" class="bg-sky-500/20 border border-sky-400/50 text-sky-200 font-extrabold px-4 py-2 rounded-xl">Sync to All</button>
+          <button onclick="restockAllProducts()" class="btn-mint px-4 py-2 rounded-xl">Restock All</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-        <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm" />
-        <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm font-mono" />
-        <input id="newProdCat" type="text" placeholder="Category" class="rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm" />
-        <button onclick="addProduct()" class="btn-amber text-sm rounded-xl py-2">+ Add Item</button>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-3 text-sm" />
+        <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-3 text-sm font-mono" />
+        <input id="newProdCat" type="text" placeholder="Category" class="rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-3 text-sm" />
+        <button onclick="addProduct()" class="btn-amber text-sm rounded-xl py-3">+ Add Item</button>
       </div>
-      <div id="adminProductList" class="space-y-2"></div>
+      <div id="adminProductList" class="space-y-2.5"></div>
     </section>
 
-    <!-- TAB 3: COUNTER & ALERTS -->
+    <!-- TAB 3: OPEN / SOUND -->
     <section id="staffTabCounter" class="hidden space-y-4">
-      <div id="staffControlsSection" class="glass rounded-2xl p-4 space-y-3">
+      <div id="staffControlsSection" class="panel rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-300">Open / Delivery Overrides</h3>
-            <span id="overrideStatusText" class="text-xs text-slate-400 font-mono"></span>
-            <span id="deliveryOverrideText" class="text-xs text-slate-400 font-mono"></span>
+            <h3 class="text-base font-black text-amber-300">Shop &amp; Delivery Switch</h3>
+            <span id="overrideStatusText" class="text-xs text-slate-300 font-mono"></span>
+            <span id="deliveryOverrideText" class="text-xs text-slate-300 font-mono"></span>
           </div>
-          <button onclick="toggleStockInfoPanel()" class="btn-slate text-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl">Stock Summary</button>
+          <button onclick="toggleStockInfoPanel()" class="btn-slate text-amber-200 text-xs px-3.5 py-2 rounded-xl">Stock Summary</button>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
-          <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="py-2.5 rounded-xl bg-slate-800 border border-white/10">Shop: Auto</button>
-          <button id="modeOpenBtn" onclick="setShopOverride('open')" class="py-2.5 rounded-xl bg-emerald-950 border border-emerald-700 text-emerald-300">Shop: Open</button>
-          <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="py-2.5 rounded-xl bg-rose-950 border border-rose-700 text-rose-300">Shop: Closed</button>
-          <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="py-2.5 rounded-xl bg-slate-800 border border-white/10">Delivery: Auto</button>
-          <button id="delOpenBtn" onclick="setDeliveryOverride('open')" class="py-2.5 rounded-xl bg-sky-950 border border-sky-700 text-sky-300">Delivery: ON</button>
-          <button id="delClosedBtn" onclick="setDeliveryOverride('closed')" class="py-2.5 rounded-xl bg-orange-950 border border-orange-700 text-orange-300">Delivery: OFF</button>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm font-extrabold">
+          <button id="modeAutoBtn" onclick="setShopOverride('auto')" class="py-3.5 rounded-xl bg-slate-800 border border-white/15">Shop: Auto</button>
+          <button id="modeOpenBtn" onclick="setShopOverride('open')" class="py-3.5 rounded-xl bg-emerald-950 border border-emerald-500 text-emerald-200">Shop: Open</button>
+          <button id="modeClosedBtn" onclick="setShopOverride('closed')" class="py-3.5 rounded-xl bg-rose-950 border border-rose-500 text-rose-200">Shop: Closed</button>
+          <button id="delAutoBtn" onclick="setDeliveryOverride('auto')" class="py-3.5 rounded-xl bg-slate-800 border border-white/15">Delivery: Auto</button>
+          <button id="delOpenBtn" onclick="setDeliveryOverride('open')" class="py-3.5 rounded-xl bg-sky-950 border border-sky-500 text-sky-200">Delivery: ON</button>
+          <button id="delClosedBtn" onclick="setDeliveryOverride('closed')" class="py-3.5 rounded-xl bg-orange-950 border border-orange-500 text-orange-200">Delivery: OFF</button>
         </div>
-        <div id="stockInfoPanel" class="hidden rounded-xl bg-[#0b0e14] border border-white/10 p-3.5 space-y-3 text-xs">
+        <div id="stockInfoPanel" class="hidden rounded-xl bg-[#0b0e14] border border-white/15 p-4 space-y-3 text-sm">
           <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-slate-900 rounded-lg p-2"><p class="text-slate-400">Total</p><p id="stockTotalCount" class="font-mono font-bold text-base">0</p></div>
-            <div class="bg-slate-900 rounded-lg p-2"><p class="text-slate-400">Available</p><p id="stockAvailableCount" class="font-mono font-bold text-base text-emerald-400">0</p></div>
-            <div class="bg-slate-900 rounded-lg p-2"><p class="text-slate-400">Sold Out</p><p id="stockSoldOutCount" class="font-mono font-bold text-base text-rose-400">0</p></div>
+            <div class="bg-slate-900 rounded-xl p-2.5"><p class="text-slate-300 text-xs">Total</p><p id="stockTotalCount" class="font-mono font-bold text-lg">0</p></div>
+            <div class="bg-slate-900 rounded-xl p-2.5"><p class="text-slate-300 text-xs">Available</p><p id="stockAvailableCount" class="font-mono font-bold text-lg text-emerald-400">0</p></div>
+            <div class="bg-slate-900 rounded-xl p-2.5"><p class="text-slate-300 text-xs">Sold Out</p><p id="stockSoldOutCount" class="font-mono font-bold text-lg text-rose-400">0</p></div>
           </div>
-          <div id="stockCategoryBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
-          <div id="stockSoldOutList" class="space-y-1"></div>
+          <div id="stockCategoryBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div id="stockSoldOutList" class="space-y-1.5"></div>
         </div>
       </div>
 
-      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-amber-300">Sound &amp; Voice Alerts</h3>
-          <p id="soundStatusText" class="text-xs text-slate-400">Always ON until Sound Off or End Shift • 5s chime • 5m retry.</p>
+          <h3 class="text-base font-black text-amber-300">Ring Bell &amp; Voice</h3>
+          <p id="soundStatusText" class="text-sm text-slate-300">Rings for 5s on every new order • repeats every 5m.</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center">
-          <select id="voiceSelect" onchange="setPreferredVoice(this.value)" class="bg-[#0b0e14] border border-white/10 text-xs text-emerald-200 rounded-xl px-2.5 py-2 max-w-[200px]">
+          <select id="voiceSelect" onchange="setPreferredVoice(this.value)" class="bg-[#0b0e14] border border-white/15 text-sm text-emerald-200 rounded-xl px-3 py-2.5 max-w-[210px]">
             <option value="">Auto Best Voice</option>
           </select>
-          <button onclick="testVoiceReader()" class="btn-slate text-xs font-semibold px-3 py-2 rounded-xl">Test Voice</button>
-          <button id="enableSoundBtn" onclick="enableSound()" class="btn-mint text-xs px-3.5 py-2 rounded-xl">Sound ON</button>
-          <button onclick="turnOffSoundCompletely()" class="bg-rose-950 border border-rose-700 text-rose-200 text-xs font-bold px-3.5 py-2 rounded-xl">Sound Off</button>
-          <button onclick="playFiveSecondBurst()" class="btn-slate text-xs font-semibold px-3 py-2 rounded-xl">Test 5s</button>
+          <button onclick="testVoiceReader()" class="btn-slate text-sm px-3.5 py-2.5 rounded-xl">Test Voice</button>
+          <button id="enableSoundBtn" onclick="enableSound()" class="btn-mint text-sm px-4 py-2.5 rounded-xl">Sound ON</button>
+          <button onclick="turnOffSoundCompletely()" class="bg-rose-950 border border-rose-500 text-rose-200 font-extrabold text-sm px-4 py-2.5 rounded-xl">Sound OFF</button>
+          <button onclick="playFiveSecondBurst()" class="btn-slate text-sm px-3.5 py-2.5 rounded-xl">Test Bell</button>
         </div>
       </div>
     </section>
 
     <!-- TAB 4: DEV / STORE SETTINGS -->
-    <section id="devConsole" class="hidden glass rounded-2xl p-4 border-emerald-400/30 space-y-4">
+    <section id="devConsole" class="hidden panel rounded-2xl p-4 sm:p-5 border-emerald-400/40 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-300">Store Settings</h3>
-          <p id="shopLocationDisplay" class="text-[11px] font-mono text-slate-400"></p>
+          <h3 class="text-base font-black uppercase text-emerald-300">Store Settings</h3>
+          <p id="shopLocationDisplay" class="text-xs font-mono text-slate-300"></p>
         </div>
-        <div class="flex gap-2">
-          <button onclick="dismissSplash(false)" class="btn-slate text-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl">Replay Intro</button>
-          <button onclick="setShopLocationFromGPS()" class="bg-sky-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl">Use My GPS</button>
-          <button onclick="executeCommand('/help')" class="btn-slate text-emerald-300 font-mono text-xs px-3 py-1.5 rounded-xl">/help</button>
+        <div class="flex flex-wrap gap-2 items-center">
+          <label class="inline-flex items-center gap-2 bg-[#0b0e14] border border-amber-400/40 rounded-xl px-3 py-2 text-xs font-bold text-amber-200 cursor-pointer">
+            <input id="cfgRequireLoginWall" type="checkbox" onchange="toggleRequireLoginWall(this.checked)" />
+            <span>Require Login to Use App</span>
+          </label>
+          <button onclick="dismissSplash(false)" class="btn-slate text-amber-200 text-xs px-3 py-2 rounded-xl">Replay Intro</button>
+          <button onclick="setShopLocationFromGPS()" class="bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl">Use GPS</button>
+          <button onclick="copyCurrentUid()" class="text-xs font-mono btn-slate px-3 py-2 rounded-xl text-amber-200">Copy UID</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div class="bg-[#0b0e14] rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Schedule Hours (IST 0–23)</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <div class="bg-[#0b0e14] rounded-xl p-3.5 border border-white/15 space-y-2">
+          <p class="font-bold text-amber-200">Schedule Hours (IST 0–23)</p>
           <div class="grid grid-cols-3 gap-2">
-            <label class="space-y-1"><span class="text-slate-400">Drinks</span><input id="cfgDrinksHour" type="number" min="0" max="23" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
-            <label class="space-y-1"><span class="text-slate-400">BBQ/Del</span><input id="cfgBbqHour" type="number" min="0" max="23" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
-            <label class="space-y-1"><span class="text-slate-400">Close</span><input id="cfgCloseHour" type="number" min="0" max="23" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">Drinks</span><input id="cfgDrinksHour" type="number" min="0" max="23" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">BBQ/Del</span><input id="cfgBbqHour" type="number" min="0" max="23" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">Close</span><input id="cfgCloseHour" type="number" min="0" max="23" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 font-mono" /></label>
           </div>
-          <button onclick="saveHoursButtons()" class="w-full btn-mint py-1.5 rounded-lg">Apply Hours</button>
+          <button onclick="saveHoursButtons()" class="w-full btn-mint py-2 rounded-lg">Apply Hours</button>
         </div>
 
-        <div class="bg-[#0b0e14] rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Delivery Rules &amp; Pricing</p>
+        <div class="bg-[#0b0e14] rounded-xl p-3.5 border border-white/15 space-y-2">
+          <p class="font-bold text-amber-200">Delivery Rules &amp; Pricing</p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <label class="space-y-1"><span class="text-slate-400">Base ₹</span><input id="cfgBaseFee" type="number" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
-            <label class="space-y-1"><span class="text-slate-400">Per km ₹</span><input id="cfgPerKm" type="number" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
-            <label class="space-y-1"><span class="text-slate-400">Min ₹</span><input id="cfgMinOrder" type="number" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
-            <label class="space-y-1"><span class="text-slate-400">Free ≥ ₹</span><input id="cfgFreeMin" type="number" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">Base ₹</span><input id="cfgBaseFee" type="number" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2 py-2 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">Per km ₹</span><input id="cfgPerKm" type="number" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2 py-2 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">Min ₹</span><input id="cfgMinOrder" type="number" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2 py-2 font-mono" /></label>
+            <label class="space-y-1"><span class="text-slate-300 text-xs">Free ≥ ₹</span><input id="cfgFreeMin" type="number" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2 py-2 font-mono" /></label>
           </div>
           <div class="flex gap-2">
-            <input id="cfgMaxKm" type="number" placeholder="Max km" class="w-24 bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" />
-            <button onclick="savePricingButtons()" class="flex-1 btn-mint py-1.5 rounded-lg">Apply Rules</button>
+            <input id="cfgMaxKm" type="number" placeholder="Max km" class="w-24 bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 font-mono" />
+            <button onclick="savePricingButtons()" class="flex-1 btn-mint py-2 rounded-lg">Apply Rules</button>
           </div>
         </div>
 
-        <div class="bg-[#0b0e14] rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Staff Contact</p>
+        <div class="bg-[#0b0e14] rounded-xl p-3.5 border border-white/15 space-y-2">
+          <p class="font-bold text-amber-200">Staff Contact</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="cfgStaffPhone" type="tel" placeholder="Call # (e.g. 919876543210)" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
-            <input id="cfgStaffWa" type="tel" placeholder="WhatsApp # (e.g. 919876543210)" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
+            <input id="cfgStaffPhone" type="tel" placeholder="Call # (e.g. 919876543210)" class="w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2 font-mono" />
+            <input id="cfgStaffWa" type="tel" placeholder="WhatsApp # (e.g. 919876543210)" class="w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2 font-mono" />
           </div>
-          <button onclick="saveContactButtons()" class="w-full btn-mint py-1.5 rounded-lg">Save Contact</button>
+          <button onclick="saveContactButtons()" class="w-full btn-mint py-2 rounded-lg">Save Contact</button>
         </div>
 
-        <div class="bg-[#0b0e14] rounded-xl p-3 border border-white/10 space-y-2">
-          <p class="font-semibold text-amber-200">Staff Email Allowlist</p>
+        <div class="bg-[#0b0e14] rounded-xl p-3.5 border border-white/15 space-y-2">
+          <p class="font-bold text-amber-200">Staff Email Allowlist</p>
           <div class="flex gap-2">
             <input id="cfgAllowStaffEmail" type="email" placeholder="staff@kulathinkara.in"
               onkeydown="if(event.key==='Enter') addStaffEmailButton()"
-              class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-            <button onclick="addStaffEmailButton()" class="btn-mint px-3 py-1.5 rounded-lg">Add</button>
+              class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-3 py-2" />
+            <button onclick="addStaffEmailButton()" class="btn-mint px-4 py-2 rounded-lg">Add</button>
           </div>
           <div id="staffAllowlistChips" class="flex flex-wrap gap-1.5 pt-1"></div>
         </div>
 
-        <div class="bg-[#0b0e14] rounded-xl p-3 border border-white/10 space-y-2 md:col-span-2">
-          <p class="font-semibold text-amber-200">Banner Offer &amp; Coupon</p>
+        <div class="bg-[#0b0e14] rounded-xl p-3.5 border border-white/15 space-y-2 md:col-span-2">
+          <p class="font-bold text-amber-200">Banner Offer &amp; Coupon</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="flex gap-2">
-              <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
-              <button onclick="savePromoButtons()" class="btn-mint px-3 py-1.5 rounded-lg">Banner</button>
+              <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-3 py-2" />
+              <button onclick="savePromoButtons()" class="btn-mint px-4 py-2 rounded-lg">Banner</button>
             </div>
-            <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
+            <input id="cfgPromoSub" type="text" placeholder="Offer Subtitle" class="w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2" />
           </div>
           <div class="flex gap-2">
-            <input id="cfgCouponCode" type="text" placeholder="CODE" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono uppercase" />
-            <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-24 bg-slate-900 border border-white/10 rounded-lg px-2.5 py-1.5 font-mono" />
-            <button onclick="saveCouponButtons()" class="btn-mint px-3 py-1.5 rounded-lg">Save</button>
-            <button onclick="clearCouponsButton()" class="bg-rose-950 border border-rose-700 text-rose-200 font-bold px-3 py-1.5 rounded-lg">Clear</button>
+            <input id="cfgCouponCode" type="text" placeholder="CODE" class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-3 py-2 font-mono uppercase" />
+            <input id="cfgCouponOff" type="number" placeholder="₹ Off" class="w-28 bg-slate-900 border border-white/15 rounded-lg px-3 py-2 font-mono" />
+            <button onclick="saveCouponButtons()" class="btn-mint px-4 py-2 rounded-lg">Save</button>
+            <button onclick="clearCouponsButton()" class="bg-rose-950 border border-rose-500 text-rose-200 font-bold px-4 py-2 rounded-lg">Clear</button>
           </div>
         </div>
       </div>
@@ -495,149 +508,149 @@
       <div class="flex gap-2">
         <input id="devCmdInput" type="text" placeholder="Command e.g. /addstaff staff@example.com, /liststaff..."
           onkeydown="if(event.key==='Enter') executeCommand()"
-          class="flex-1 rounded-xl bg-[#0b0e14] border border-white/10 px-3.5 py-2 text-xs font-mono text-emerald-300" />
-        <button onclick="executeCommand()" class="btn-slate text-emerald-300 font-bold text-xs px-4 py-2 rounded-xl">Run</button>
+          class="flex-1 rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-2.5 text-sm font-mono text-emerald-300" />
+        <button onclick="executeCommand()" class="btn-slate text-emerald-300 font-bold text-sm px-4 py-2.5 rounded-xl">Run</button>
       </div>
-      <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-3 h-28 overflow-y-auto font-mono text-[11px] text-emerald-300"></pre>
+      <pre id="devConsoleLog" class="bg-black/80 border border-white/15 rounded-xl p-3 h-28 overflow-y-auto font-mono text-xs text-emerald-300"></pre>
     </section>
   </main>
 
   <!-- Map Picker Modal -->
-  <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl w-full max-w-lg p-5 space-y-3">
+  <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl w-full max-w-lg p-5 space-y-3">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-base text-amber-300">Choose Delivery Pin</h3>
-          <p class="text-xs text-slate-400">Tap or drag the pin to your exact spot.</p>
+          <h3 class="font-bold text-lg text-amber-300">Choose Delivery Pin</h3>
+          <p class="text-sm text-slate-300">Tap or drag the pin to your exact spot.</p>
         </div>
-        <button onclick="closeMapModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <button onclick="closeMapModal()" class="text-slate-300 hover:text-white text-2xl font-bold px-2">&times;</button>
       </div>
       <div id="mapPicker"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span id="mapPickedCoords" class="font-mono text-amber-300"></span>
         <div class="flex gap-2">
-          <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 text-slate-950 font-bold px-3 py-1.5 rounded-xl">My GPS</button>
-          <button type="button" onclick="confirmMapLocation()" class="btn-mint px-4 py-1.5 rounded-xl">Confirm Pin</button>
+          <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl">My GPS</button>
+          <button type="button" onclick="confirmMapLocation()" class="btn-mint px-4 py-2 rounded-xl">Confirm Pin</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Price Modal -->
-  <div id="priceModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl w-full max-w-sm p-5 space-y-4">
+  <div id="priceModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl w-full max-w-sm p-5 space-y-4">
       <div>
-        <h3 class="font-bold text-base text-amber-300">Edit Price</h3>
-        <p id="priceModalItemName" class="text-xs text-slate-400"></p>
+        <h3 class="font-bold text-lg text-amber-300">Edit Price</h3>
+        <p id="priceModalItemName" class="text-sm text-slate-300"></p>
       </div>
-      <input id="priceModalInput" type="number" min="1" class="w-full rounded-xl bg-[#0b0e14] border border-white/10 px-3.5 py-2.5 font-mono text-amber-300" />
+      <input id="priceModalInput" type="number" min="1" class="w-full rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-3 font-mono text-lg text-amber-300" />
       <div class="flex justify-end gap-2">
-        <button onclick="closePriceModal()" class="px-4 py-2 rounded-xl btn-slate text-xs font-semibold">Cancel</button>
-        <button onclick="confirmEditPrice()" class="px-4 py-2 rounded-xl btn-amber text-xs">Save</button>
+        <button onclick="closePriceModal()" class="px-4 py-2.5 rounded-xl btn-slate text-sm">Cancel</button>
+        <button onclick="confirmEditPrice()" class="px-5 py-2.5 rounded-xl btn-amber text-sm">Save</button>
       </div>
     </div>
   </div>
 
   <!-- Cancel Modal -->
-  <div id="cancelModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="glass border-rose-500/40 rounded-2xl w-full max-w-md p-5 space-y-3">
-      <h3 class="font-bold text-base text-rose-300">Cancel Order</h3>
-      <p id="cancelModalOrderLabel" class="text-xs font-mono text-slate-400"></p>
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="setCancelPreset('Stock finished just before preparation')" class="text-[11px] btn-slate px-2.5 py-1 rounded-lg">Just ran out</button>
-        <button type="button" onclick="setCancelPreset('Last portion sold at the counter')" class="text-[11px] btn-slate px-2.5 py-1 rounded-lg">Sold out</button>
+  <div id="cancelModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="panel border-rose-500/50 rounded-2xl w-full max-w-md p-5 space-y-3">
+      <h3 class="font-bold text-lg text-rose-300">Cancel Order</h3>
+      <p id="cancelModalOrderLabel" class="text-sm font-mono text-slate-300"></p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="setCancelPreset('Stock finished just before preparation')" class="text-xs btn-slate px-3 py-1.5 rounded-lg">Just ran out</button>
+        <button type="button" onclick="setCancelPreset('Last portion sold at the counter')" class="text-xs btn-slate px-3 py-1.5 rounded-lg">Sold out</button>
       </div>
-      <textarea id="cancelReasonInput" rows="3" class="w-full rounded-xl bg-[#0b0e14] border border-white/10 p-3 text-sm"></textarea>
-      <label class="flex items-center gap-2 text-xs text-slate-200">
+      <textarea id="cancelReasonInput" rows="3" class="w-full rounded-xl bg-[#0b0e14] border border-white/15 p-3 text-sm"></textarea>
+      <label class="flex items-center gap-2 text-sm text-slate-100">
         <input id="cancelMarkSoldOut" type="checkbox" checked />
         <span>Mark ordered items as Sold Out</span>
       </label>
       <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeCancelModal()" class="px-4 py-2 rounded-xl btn-slate text-xs font-semibold">Keep</button>
-        <button onclick="confirmCancelOrder()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Send Cancellation</button>
+        <button onclick="closeCancelModal()" class="px-4 py-2.5 rounded-xl btn-slate text-sm">Keep</button>
+        <button onclick="confirmCancelOrder()" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-extrabold">Cancel Order</button>
       </div>
     </div>
   </div>
 
   <!-- Cart Drawer -->
-  <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/75 flex justify-end">
-    <div class="bg-[#0b0e14] border-l border-white/10 w-full max-w-md h-full flex flex-col">
-      <div class="p-4 border-b border-white/10 flex items-center justify-between">
-        <h2 class="font-bold text-lg text-amber-300">Your Order</h2>
+  <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/80 flex justify-end">
+    <div class="bg-[#0b0e14] border-l border-white/15 w-full max-w-md h-full flex flex-col">
+      <div class="p-4 border-b border-white/15 flex items-center justify-between">
+        <h2 class="font-bold text-xl text-amber-300">Your Order</h2>
         <div class="flex items-center gap-2">
-          <button onclick="clearCart()" class="text-[11px] text-slate-400 hover:text-rose-300 px-2 py-1">Clear</button>
-          <button onclick="closeCart()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+          <button onclick="clearCart()" class="text-xs text-slate-300 hover:text-rose-300 px-2 py-1">Clear</button>
+          <button onclick="closeCart()" class="text-slate-300 hover:text-white text-2xl font-bold px-2">&times;</button>
         </div>
       </div>
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-      <div class="p-4 border-t border-white/10 bg-[#10141d] space-y-2.5 overflow-y-auto max-h-[68vh]">
+      <div class="p-4 border-t border-white/15 bg-[#10141d] space-y-2.5 overflow-y-auto max-h-[68vh]">
         <div class="space-y-1">
-          <div class="flex justify-between text-[11px] text-slate-300">
+          <div class="flex justify-between text-xs text-slate-200">
             <span id="freeDeliveryProgressText">Free delivery progress</span>
             <span id="freeDeliveryPct" class="font-mono text-emerald-300">0%</span>
           </div>
-          <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+          <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
             <div id="freeDeliveryBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
           </div>
         </div>
 
-        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-2.5 space-y-1.5">
+        <div class="bg-[#0b0e14] border border-white/15 rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span id="cartLocTitle" class="text-xs font-semibold text-amber-300"></span>
+            <span id="cartLocTitle" class="text-xs font-bold text-amber-300"></span>
             <div class="flex gap-1.5">
-              <button onclick="openMapPicker()" type="button" class="btn-amber text-[11px] px-2.5 py-1 rounded-lg">Pick on Map</button>
-              <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-slate-950 text-[11px] font-bold px-2.5 py-1 rounded-lg">GPS</button>
+              <button onclick="openMapPicker()" type="button" class="btn-amber text-xs px-3 py-1.5 rounded-lg">Pick on Map</button>
+              <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg">GPS</button>
             </div>
           </div>
-          <p id="custLocationStatus" class="text-[11px] text-slate-400">Pin your exact spot on the map so riders find you easily.</p>
-          <p id="cartEtaEstimate" class="text-[11px] font-mono text-emerald-300"></p>
+          <p id="custLocationStatus" class="text-xs text-slate-300">Pin your exact spot on the map so riders find you easily.</p>
+          <p id="cartEtaEstimate" class="text-xs font-mono text-emerald-300"></p>
         </div>
 
         <div class="flex gap-2">
-          <input id="promoInput" type="text" placeholder="Promo code" class="flex-1 rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-1.5 text-xs font-mono uppercase" />
-          <button onclick="applyPromoCode()" type="button" class="btn-slate text-amber-300 text-xs font-bold px-3.5 py-1.5 rounded-xl">Apply</button>
+          <input id="promoInput" type="text" placeholder="Promo code" class="flex-1 rounded-xl bg-[#0b0e14] border border-white/15 px-3 py-2 text-sm font-mono uppercase" />
+          <button onclick="applyPromoCode()" type="button" class="btn-slate text-amber-300 text-xs px-4 py-2 rounded-xl">Apply</button>
         </div>
 
-        <div class="text-xs space-y-1">
-          <div class="flex justify-between text-slate-300"><span>Subtotal</span><span id="cartSubtotal" class="font-mono">₹0</span></div>
+        <div class="text-sm space-y-1">
+          <div class="flex justify-between text-slate-200"><span>Subtotal</span><span id="cartSubtotal" class="font-mono">₹0</span></div>
           <div id="discountRow" class="hidden justify-between text-emerald-400"><span id="discountLabel">Discount</span><span id="cartDiscount" class="font-mono">-₹0</span></div>
-          <div class="flex justify-between text-slate-300"><span id="deliveryFeeLabel">Delivery</span><span id="cartDeliveryFee" class="font-mono">₹0</span></div>
-          <div class="flex justify-between font-extrabold text-base pt-1 border-t border-white/10"><span>Total</span><span id="cartTotal" class="font-mono text-amber-300">₹0</span></div>
-          <p id="deliveryRuleMsg" class="text-[11px] text-emerald-400"></p>
+          <div class="flex justify-between text-slate-200"><span id="deliveryFeeLabel">Delivery</span><span id="cartDeliveryFee" class="font-mono">₹0</span></div>
+          <div class="flex justify-between font-black text-lg pt-1 border-t border-white/15"><span>Total</span><span id="cartTotal" class="font-mono text-amber-300">₹0</span></div>
+          <p id="deliveryRuleMsg" class="text-xs text-emerald-400"></p>
         </div>
 
-        <input id="custName" type="text" autocomplete="name" placeholder="Your Name" class="w-full rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm" />
-        <input id="custPhone" type="tel" autocomplete="tel" placeholder="Phone Number" class="w-full rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm" />
-        <input id="custAddress" type="text" autocomplete="street-address" placeholder="House / Gate / Landmark (optional if pin set)" class="w-full rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm" />
+        <input id="custName" type="text" autocomplete="name" placeholder="Your Name" class="w-full rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-2.5 text-sm" />
+        <input id="custPhone" type="tel" autocomplete="tel" placeholder="Phone Number" class="w-full rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-2.5 text-sm font-mono" />
+        <input id="custAddress" type="text" autocomplete="street-address" placeholder="House / Gate / Landmark (optional if pin set)" class="w-full rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-2.5 text-sm" />
 
-        <div class="bg-[#0b0e14] border border-white/10 rounded-xl p-2.5 space-y-2">
-          <div class="flex flex-wrap gap-1">
-            <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-[10px] btn-slate text-amber-200 px-2 py-0.5 rounded-md">Call on arrival</button>
-            <button type="button" onclick="appendNoteChip('Leave at gate')" class="text-[10px] btn-slate text-amber-200 px-2 py-0.5 rounded-md">Leave at gate</button>
-            <button type="button" onclick="appendNoteChip('Extra sauce')" class="text-[10px] btn-slate text-amber-200 px-2 py-0.5 rounded-md">Extra sauce</button>
+        <div class="bg-[#0b0e14] border border-white/15 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-xs btn-slate text-amber-200 px-2.5 py-1 rounded-lg">Call on arrival</button>
+            <button type="button" onclick="appendNoteChip('Leave at gate')" class="text-xs btn-slate text-amber-200 px-2.5 py-1 rounded-lg">Leave at gate</button>
+            <button type="button" onclick="appendNoteChip('Extra sauce')" class="text-xs btn-slate text-amber-200 px-2.5 py-1 rounded-lg">Extra sauce</button>
           </div>
-          <input id="custNotes" type="text" placeholder="Text note for rider" class="w-full rounded-lg bg-slate-900 border border-white/10 px-3 py-1.5 text-xs" />
+          <input id="custNotes" type="text" placeholder="Note for rider" class="w-full rounded-lg bg-slate-900 border border-white/15 px-3 py-2 text-sm" />
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button id="recordVoiceBtn" type="button" onclick="toggleVoiceRecording()" class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
+              <button id="recordVoiceBtn" type="button" onclick="toggleVoiceRecording()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-lg">
                 🎙️ <span id="recordVoiceLabel">Record Voice Note</span>
               </button>
-              <button id="clearVoiceBtn" type="button" onclick="clearVoiceNote()" class="hidden btn-slate text-slate-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg">✕</button>
+              <button id="clearVoiceBtn" type="button" onclick="clearVoiceNote()" class="hidden btn-slate text-slate-200 text-xs px-2.5 py-2 rounded-lg">✕</button>
             </div>
-            <span id="voiceNoteStatus" class="text-[11px] text-slate-400 font-mono">No voice note</span>
+            <span id="voiceNoteStatus" class="text-xs text-slate-300 font-mono">No voice note</span>
           </div>
-          <audio id="voiceNotePreview" controls class="hidden w-full h-8"></audio>
+          <audio id="voiceNotePreview" controls class="hidden w-full h-9"></audio>
         </div>
 
-        <select id="custPayment" class="w-full rounded-xl bg-[#0b0e14] border border-white/10 px-3 py-2 text-sm">
+        <select id="custPayment" class="w-full rounded-xl bg-[#0b0e14] border border-white/15 px-3.5 py-2.5 text-sm">
           <option value="Cash on Delivery">Cash on Delivery (COD)</option>
           <option value="UPI on Delivery">UPI on Delivery</option>
         </select>
-        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full btn-mint py-2.5 rounded-xl disabled:opacity-45">Place Order</button>
+        <button id="placeOrderBtn" onclick="placeOrder()" class="w-full btn-mint py-3.5 rounded-xl text-base disabled:opacity-45">Place Order</button>
 
         <div class="flex justify-center gap-2 pt-1 text-xs">
-          <a id="cartCallStaffBtn" href="#" class="btn-slate text-emerald-200 font-bold px-3 py-1.5 rounded-lg">📞 Call Shop</a>
-          <a id="cartWaStaffBtn" target="_blank" rel="noopener" href="#" class="btn-slate text-emerald-200 font-bold px-3 py-1.5 rounded-lg">💬 WhatsApp</a>
+          <a id="cartCallStaffBtn" href="#" class="btn-slate text-emerald-200 px-3.5 py-2 rounded-lg">📞 Call Shop</a>
+          <a id="cartWaStaffBtn" target="_blank" rel="noopener" href="#" class="btn-slate text-emerald-200 px-3.5 py-2 rounded-lg">💬 WhatsApp</a>
         </div>
       </div>
     </div>
@@ -653,22 +666,36 @@
     const ORDERS_PER_PAGE = 5;
     const MAX_VOICE_DATA_URL_CHARS = 700000;
     const SOUND_PREF_KEY = "kc_sound_enabled";
+    const TEXT_SCALES = [1, 1.15, 1.3];
+    let textScaleIdx = Number(localStorage.getItem("kc_text_scale_idx") || "0");
+
+    function applyTextScale() {
+      const s = TEXT_SCALES[textScaleIdx % TEXT_SCALES.length];
+      document.documentElement.style.setProperty("--ui-scale", String(s));
+      textScaleBtn.textContent = s === 1 ? "A+" : (s === 1.15 ? "A++" : "A1");
+    }
+    function cycleTextScale() {
+      textScaleIdx = (textScaleIdx + 1) % TEXT_SCALES.length;
+      localStorage.setItem("kc_text_scale_idx", String(textScaleIdx));
+      applyTextScale();
+      showToast(textScaleIdx === 0 ? "Normal text size." : "Larger text for easy reading.", "emerald");
+    }
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
-    function safeAudioSrc(src) {
-      return typeof src === "string" && src.startsWith("data:audio/") ? src : "";
-    }
+    function safeAudioSrc(src) { return typeof src === "string" && src.startsWith("data:audio/") ? src : ""; }
 
-    // ======= SAVED PROFILE & AUTH =======
+    // ======= PROFILE & AUTH =======
     const PROFILE_KEY = "kc_saved_profile";
     const ONBOARDED_KEY = "kc_startup_done";
     let savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     let startupModalShownThisSession = false;
     let authMode = "signin";
+
+    function isSignedInAccount() { return !!(currentUser && !currentUser.isAnonymous); }
 
     function setAuthMode(mode) {
       authMode = mode === "signup" ? "signup" : "signin";
@@ -677,8 +704,8 @@
       staffEmailSignInBtn.textContent = isSignUp ? "Create Account" : "Sign In";
       staffPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
       staffResetBtn.classList.toggle("hidden", isSignUp);
-      tabSignInBtn.className = `px-2.5 py-0.5 rounded-md ${!isSignUp ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"}`;
-      tabSignUpBtn.className = `px-2.5 py-0.5 rounded-md ${isSignUp ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"}`;
+      tabSignInBtn.className = `px-3 py-1 rounded-lg ${!isSignUp ? "bg-emerald-500/30 text-emerald-200" : "text-slate-300 hover:text-white"}`;
+      tabSignUpBtn.className = `px-3 py-1 rounded-lg ${isSignUp ? "bg-emerald-500/30 text-emerald-200" : "text-slate-300 hover:text-white"}`;
     }
 
     function applySavedProfileToInputs() {
@@ -697,97 +724,98 @@
     function openAuthModal(mode = "signin") {
       setAuthMode(mode);
       applySavedProfileToInputs();
+      closeAuthModalBtn.classList.toggle("hidden", !!shopConfig.requireLoginToUse && !isSignedInAccount());
       startupLoginModal.classList.remove("hidden");
     }
-    function openStartupLoginModal() { openAuthModal("signin"); }
     function closeStartupLoginModal() { startupLoginModal.classList.add("hidden"); }
-    function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); }
+    function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); syncLoginWall(); }
     function saveStartupProfileAndEnter() {
-      savedProfile = {
-        name: startupName.value.trim(),
-        phone: startupPhone.value.trim(),
-        address: startupAddress.value.trim(),
-        payment: startupPayment.value || "Cash on Delivery"
-      };
+      savedProfile = { name: startupName.value.trim(), phone: startupPhone.value.trim(), address: startupAddress.value.trim(), payment: startupPayment.value || "Cash on Delivery" };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
       localStorage.setItem(ONBOARDED_KEY, "1");
-      applySavedProfileToInputs();
-      updateAccountButtonLabel();
-      closeStartupLoginModal();
+      applySavedProfileToInputs(); updateAccountButtonLabel(); closeStartupLoginModal(); syncLoginWall();
       showToast("Saved delivery details.", "emerald");
     }
 
     function updateAccountButtonLabel() {
-      const btn = document.getElementById("accountBarBtn");
-      if (!btn) return;
-      if (currentUser && !currentUser.isAnonymous && currentUser.email) {
-        btn.textContent = currentUser.isStaff ? "Staff Signed In" : currentUser.email.split("@")[0];
-      } else {
-        btn.textContent = "Sign In / Sign Up";
-      }
+      const signedIn = isSignedInAccount();
+      topLoginBtn.textContent = signedIn ? (currentUser.isStaff ? "Staff Account" : "Signed In") : "Log In";
+      topLoginBtn.className = signedIn
+        ? "btn-slate text-emerald-300 text-xs sm:text-sm px-3 py-2 rounded-xl whitespace-nowrap"
+        : "btn-mint text-xs sm:text-sm px-3 py-2 rounded-xl whitespace-nowrap";
+      accountBarBtn.textContent = signedIn ? (currentUser.email || "Account") : "Sign In / Sign Up";
+    }
+
+    function handleTopAuthClick() {
+      if (isSignedInAccount()) openAuthModal("signin");
+      else openAuthModal("signin");
+    }
+
+    function syncLoginWall() {
+      const needWall = !!shopConfig.requireLoginToUse && !isSignedInAccount();
+      loginWallModal.classList.toggle("hidden", !needWall);
+    }
+
+    async function toggleRequireLoginWall(checked) {
+      if (currentUser?.role !== "dev") return;
+      shopConfig.requireLoginToUse = !!checked;
+      await saveShopConfig();
+      syncLoginWall();
+      showToast(checked ? "Login wall ON for all users." : "Browse-first mode ON.", "emerald");
     }
 
     // ======= SPLASH & NETWORK =======
     let splashTimer = null;
     function dismissSplash(instant = false) {
-      const el = document.getElementById("introSplash");
-      if (!el) return;
+      const el = introSplash; if (!el) return;
       if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
       el.classList.remove("splash-hide", "hidden");
       if (instant) { el.classList.add("hidden"); maybeShowStartupLogin(); return; }
       requestAnimationFrame(() => el.classList.add("splash-hide"));
-      setTimeout(() => { el.classList.add("hidden"); maybeShowStartupLogin(); }, 550);
+      setTimeout(() => { el.classList.add("hidden"); maybeShowStartupLogin(); }, 450);
     }
     function maybeShowStartupLogin() {
       if (startupModalShownThisSession) return;
       startupModalShownThisSession = true;
+      syncLoginWall();
+      if (shopConfig.requireLoginToUse && !isSignedInAccount()) { openAuthModal("signin"); return; }
       if (localStorage.getItem(ONBOARDED_KEY) !== "1" && !currentUser?.isStaff) openAuthModal("signin");
     }
 
-    function syncNetworkBanner() { document.getElementById("offlineBanner")?.classList.toggle("hidden", navigator.onLine); }
+    function syncNetworkBanner() { offlineBanner.classList.toggle("hidden", navigator.onLine); }
     window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); });
     window.addEventListener("offline", syncNetworkBanner);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeInstallGuide();
+      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeInstallGuide();
+      if (!shopConfig.requireLoginToUse || isSignedInAccount()) closeStartupLoginModal();
     });
 
     // ======= VOICE ASSISTANT =======
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
     let preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
     function scoreVoice(v) {
-      let score = 0;
-      const lang = (v.lang || "").toLowerCase(), name = (v.name || "").toLowerCase();
-      if (lang === "en-in") score += 60; else if (lang.startsWith("en")) score += 35;
-      if (name.includes("natural") || name.includes("neural")) score += 35;
-      if (name.includes("google")) score += 25;
-      if (v.localService) score += 10;
-      return score;
+      let s = 0; const l = (v.lang || "").toLowerCase(), n = (v.name || "").toLowerCase();
+      if (l === "en-in") s += 60; else if (l.startsWith("en")) s += 35;
+      if (n.includes("natural") || n.includes("neural")) s += 35;
+      if (n.includes("google")) s += 25; if (v.localService) s += 10; return s;
     }
     function getSortedVoices() { return ("speechSynthesis" in window) ? [...(speechSynthesis.getVoices() || [])].sort((a, b) => scoreVoice(b) - scoreVoice(a)) : []; }
     function refreshVoiceList() {
-      const sel = document.getElementById("voiceSelect"); if (!sel || !("speechSynthesis" in window)) return;
+      const sel = voiceSelect; if (!sel || !("speechSynthesis" in window)) return;
       const voices = getSortedVoices(), cur = preferredVoiceURI || sel.value;
       sel.innerHTML = `<option value="">Auto Best Voice</option>` + voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
       if (cur && voices.some(v => v.voiceURI === cur)) sel.value = cur;
     }
-    function setPreferredVoice(uri) { preferredVoiceURI = uri || ""; localStorage.setItem("kc_voice_uri", preferredVoiceURI); showToast("Voice preference saved.", "emerald"); }
+    function setPreferredVoice(uri) { preferredVoiceURI = uri || ""; localStorage.setItem("kc_voice_uri", preferredVoiceURI); showToast("Voice saved.", "emerald"); }
     function pickBestVoice() { const v = getSortedVoices(); return v.length ? (preferredVoiceURI ? v.find(x => x.voiceURI === preferredVoiceURI) || v[0] : v[0]) : null; }
-    function toggleVoiceAssistant() {
-      voiceAssistantEnabled = !voiceAssistantEnabled;
-      localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled));
-      if (!voiceAssistantEnabled) stopOrderVoice();
-      voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
-      showToast(voiceAssistantEnabled ? "Voice reader ON" : "Voice reader OFF", "emerald");
-    }
     function stopOrderVoice() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
     function speakOrder(order) {
       if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !order) return;
       stopOrderVoice();
       const itemsText = (order.items || []).map(i => `${i.qty} ${i.name}`).join(", ");
       const u = new SpeechSynthesisUtterance(`New order ${order.orderId} for ${order.name}. ${itemsText}. Total ${order.total} rupees.`);
-      const voice = pickBestVoice();
-      if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = "en-IN"; }
+      const voice = pickBestVoice(); if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = "en-IN"; }
       speechSynthesis.speak(u);
     }
     function testVoiceReader() {
@@ -798,35 +826,32 @@
     function speakOrderById(docId) { const o = orders.find(x => x.docId === docId); if (o) speakOrder(o); }
 
     function showToast(msg, tone = "amber") {
-      const host = document.getElementById("toastHost"); if (!host) return;
+      const host = toastHost; if (!host) return;
       const el = document.createElement("div");
-      const map = { amber: "bg-slate-900/95 border-amber-400/50 text-amber-200", emerald: "bg-emerald-950/95 border-emerald-400/50 text-emerald-200", rose: "bg-rose-950/95 border-rose-400/50 text-rose-200" };
-      el.className = `pointer-events-auto border backdrop-blur-md rounded-xl px-4 py-2.5 text-xs font-semibold shadow-2xl ${map[tone] || map.amber}`;
-      el.textContent = msg;
-      host.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
+      const map = { amber: "bg-slate-900 border-amber-400/60 text-amber-200", emerald: "bg-emerald-950 border-emerald-400/60 text-emerald-200", rose: "bg-rose-950 border-rose-400/60 text-rose-200" };
+      el.className = `pointer-events-auto border-2 rounded-xl px-4 py-3 text-sm font-bold shadow-2xl ${map[tone] || map.amber}`;
+      el.textContent = msg; host.appendChild(el); setTimeout(() => el.remove(), 3400);
     }
 
     // ======= PWA INSTALL =======
     let deferredInstallPrompt = null;
     const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     function syncInstallButton() {
-      const btn = document.getElementById("installAppBtn"); if (!btn) return;
+      const btn = installAppBtn; if (!btn) return;
       if (isStandalone()) { btn.textContent = "✓ Installed"; btn.classList.add("opacity-70"); }
       else { btn.textContent = deferredInstallPrompt ? "⬇ Install App" : "⬇ Install"; btn.classList.remove("opacity-70"); }
     }
     function openInstallGuide() { installGuideModal.classList.remove("hidden"); }
     function closeInstallGuide() { installGuideModal.classList.add("hidden"); }
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; syncInstallButton(); });
-    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; syncInstallButton(); showToast("Kulathinkara installed!", "emerald"); });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; syncInstallButton(); showToast("App installed!", "emerald"); });
     async function installPWA() {
       if (isStandalone()) return showToast("Already installed.", "emerald");
       if (!deferredInstallPrompt) return openInstallGuide();
       deferredInstallPrompt.prompt();
       const res = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      syncInstallButton();
-      if (res?.outcome === "accepted") showToast("Installing Kulathinkara...", "emerald");
+      deferredInstallPrompt = null; syncInstallButton();
+      if (res?.outcome === "accepted") showToast("Installing...", "emerald");
     }
 
     // ======= FIREBASE =======
@@ -840,26 +865,21 @@
       measurementId: "G-JW4G94PKSC"
     };
     let db = null, auth = null;
-    try {
-      firebase.initializeApp(firebaseConfig);
-      auth = firebase.auth(); db = firebase.firestore();
-      if (typeof firebase.analytics === "function") firebase.analytics();
-    } catch (e) { console.error(e); }
+    try { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore(); if (typeof firebase.analytics === "function") firebase.analytics(); } catch (e) { console.error(e); }
 
     // ======= CONFIG & SCHEDULE =======
     const defaultShopConfig = {
       lat: 12.50754, lng: 75.09589, baseFee: 30, perKmFee: 10, maxKm: 10,
       minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
       bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
-      staffPhone: "", staffWhatsapp: "", coupons: {}, customBanner: null
+      staffPhone: "", staffWhatsapp: "", coupons: {}, customBanner: null, requireLoginToUse: false
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
     shopConfig.coupons = shopConfig.coupons && typeof shopConfig.coupons === "object" ? shopConfig.coupons : {};
     let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null, shopConfigUnsubscribe = null;
     let customerCoords = JSON.parse(localStorage.getItem("kc_customer_pin") || "null");
     let activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
-    let lastTrackedStatus = null;
-    let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
+    let lastTrackedStatus = null, customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
     let favorites = new Set(JSON.parse(localStorage.getItem("kc_favorites")) || []);
     let appliedCoupon = null, pendingCancelDocId = null, pendingPriceProductId = null, orderFilter = "all", orderPage = 1, staffOnShift = false, inStockOnly = false, activeStaffTab = "orders";
 
@@ -870,8 +890,7 @@
       staffTabCounter.classList.toggle("hidden", tab !== "counter");
       devConsole.classList.toggle("hidden", tab !== "settings" || currentUser?.role !== "dev");
       document.querySelectorAll(".staff-tab-btn").forEach(btn => {
-        const active = btn.dataset.staffTab === tab;
-        btn.className = `staff-tab-btn text-xs px-4 py-2 rounded-xl whitespace-nowrap ${active ? "btn-amber" : "btn-slate font-bold text-slate-300"}`;
+        btn.className = `staff-tab-btn text-sm py-3 px-3 rounded-2xl ${btn.dataset.staffTab === tab ? "btn-amber" : "btn-slate text-slate-200"}`;
       });
     }
 
@@ -915,6 +934,7 @@
       setV("cfgBaseFee", shopConfig.baseFee ?? 30); setV("cfgPerKm", shopConfig.perKmFee ?? 10); setV("cfgMinOrder", shopConfig.minDeliveryOrder ?? 299);
       setV("cfgFreeMin", shopConfig.freeDeliveryMin ?? 1499); setV("cfgMaxKm", shopConfig.maxKm ?? 10);
       setV("cfgStaffPhone", shopConfig.staffPhone || ""); setV("cfgStaffWa", shopConfig.staffWhatsapp || "");
+      cfgRequireLoginWall.checked = !!shopConfig.requireLoginToUse;
       const firstCoupon = Object.entries(shopConfig.coupons || {})[0];
       if (firstCoupon) { setV("cfgCouponCode", firstCoupon[0]); setV("cfgCouponOff", firstCoupon[1]); }
       if (shopConfig.customBanner) { setV("cfgPromoTitle", shopConfig.customBanner.title || ""); setV("cfgPromoSub", shopConfig.customBanner.sub || ""); }
@@ -927,9 +947,7 @@
       const coupons = Object.entries(shopConfig.coupons || {}).map(([k, v]) => `${k} ₹${v} off`).join(" • ");
       istClock.textContent = `${sched.istLabel} IST`;
       shopStatusPill.textContent = sched.shopOpen ? "OPEN" : "CLOSED";
-      shopStatusPill.className = sched.shopOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 whitespace-nowrap shrink-0" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-700 whitespace-nowrap shrink-0";
-      deliveryStatusPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
-      deliveryStatusPill.className = sched.deliveryOpen ? "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700 whitespace-nowrap shrink-0" : "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 whitespace-nowrap shrink-0";
+      shopStatusPill.className = sched.shopOpen ? "text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600 whitespace-nowrap shrink-0" : "text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-600 whitespace-nowrap shrink-0";
       statusNoticeText.textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
       if (coupons) { offerStripBadge.textContent = coupons; offerStripBadge.classList.remove("hidden"); } else { offerStripBadge.textContent = ""; offerStripBadge.classList.add("hidden"); }
       bannerMeta.textContent = `Min ₹${minOrder} • Free ≥ ₹${freeMin} • Max ${maxKm} km • ${bLabel}–${cLabel} IST`;
@@ -937,7 +955,7 @@
       overrideStatusText.textContent = `Shop: ${sched.shopModeLabel}`;
       deliveryOverrideText.textContent = `Del: ${sched.deliveryModeLabel}`;
       shopLocationDisplay.textContent = `${Number(shopConfig.lat).toFixed(5)}, ${Number(shopConfig.lng).toFixed(5)} • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
-      syncStaffContactButtons(); syncDevInputsFromConfig();
+      syncStaffContactButtons(); syncDevInputsFromConfig(); syncLoginWall();
     }
 
     async function saveShopConfig() {
@@ -969,7 +987,7 @@
           localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
           syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
         }
-      }, err => { console.warn("Shop config snapshot error:", err); });
+      }, () => {});
     }
     async function setShopOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.openMode = mode; await saveShopConfig(); }
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
@@ -977,9 +995,9 @@
 
     // ======= STAFF ALLOWLIST =======
     function renderAllowlistChips() {
-      const box = document.getElementById("staffAllowlistChips"); if (!box) return;
-      if (!allowedStaffEmails.length) { box.innerHTML = `<span class="text-[11px] text-slate-500">No allowlisted staff emails yet.</span>`; return; }
-      box.innerHTML = allowedStaffEmails.map(em => `<span class="inline-flex items-center gap-1.5 bg-slate-900 border border-emerald-500/30 text-emerald-200 font-mono text-[11px] px-2.5 py-1 rounded-lg">${escapeHtml(em)} <button onclick="removeStaffEmail('${escapeHtml(em)}')" class="text-rose-400 hover:text-rose-200 font-bold">✕</button></span>`).join("");
+      const box = staffAllowlistChips; if (!box) return;
+      if (!allowedStaffEmails.length) { box.innerHTML = `<span class="text-xs text-slate-400">No allowlisted staff emails yet.</span>`; return; }
+      box.innerHTML = allowedStaffEmails.map(em => `<span class="inline-flex items-center gap-1.5 bg-slate-900 border border-emerald-500/40 text-emerald-200 font-mono text-xs px-2.5 py-1 rounded-lg">${escapeHtml(em)} <button onclick="removeStaffEmail('${escapeHtml(em)}')" class="text-rose-400 hover:text-rose-200 font-bold">✕</button></span>`).join("");
     }
     function attachAllowlistListener() {
       if (allowlistUnsubscribe) { allowlistUnsubscribe(); allowlistUnsubscribe = null; }
@@ -1093,7 +1111,7 @@
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
     function renderShiftUI() {
       shiftBadge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
-      shiftBadge.className = staffOnShift ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600" : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400";
+      shiftBadge.className = staffOnShift ? "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500" : "text-xs font-extrabold px-3 py-1 rounded-full bg-slate-800 text-slate-300";
       if (!staffOnShift) { stopAlarm(); stopOrderVoice(); }
     }
     async function setStaffShift(active) {
@@ -1102,33 +1120,24 @@
       if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await ensureAudioReady(); }
       else { turnOffSoundCompletely(false); }
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
-      showToast(active ? "Shift started — sound ON." : "Shift ended.", active ? "emerald" : "amber");
+      showToast(active ? "Shift started — bell ON." : "Shift ended.", active ? "emerald" : "amber");
     }
 
     async function submitStaffEmailAuth() {
-      const email = normalizeEmail(staffEmailInput?.value || "");
-      const password = staffPasswordInput?.value || "";
+      const email = normalizeEmail(staffEmailInput?.value || ""), password = staffPasswordInput?.value || "";
       if (!email || !password) return showToast("Enter email and password.", "rose");
       if (!auth) return showToast("Auth not ready.", "rose");
       if (authMode === "signup" && password.length < 6) return showToast("Password must be 6+ characters.", "rose");
       try {
         staffEmailSignInBtn.disabled = true;
-        if (authMode === "signup") {
-          await auth.createUserWithEmailAndPassword(email, password);
-          showToast("Account created & signed in.", "emerald");
-        } else {
-          await auth.signInWithEmailAndPassword(email, password);
-          showToast("Signed in.", "emerald");
-        }
-        staffPasswordInput.value = "";
-        localStorage.setItem(ONBOARDED_KEY, "1");
-        closeStartupLoginModal();
+        if (authMode === "signup") { await auth.createUserWithEmailAndPassword(email, password); showToast("Account created & signed in.", "emerald"); }
+        else { await auth.signInWithEmailAndPassword(email, password); showToast("Signed in.", "emerald"); }
+        staffPasswordInput.value = ""; localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); syncLoginWall();
       } catch (e) {
         if (e?.code === "auth/email-already-in-use") { setAuthMode("signin"); showToast("Account exists — switched to Sign In.", "amber"); return; }
         showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Auth failed"), "rose");
       } finally { staffEmailSignInBtn.disabled = false; }
     }
-    const signInStaffEmail = submitStaffEmailAuth;
 
     async function sendStaffPasswordReset() {
       const email = normalizeEmail(staffEmailInput?.value || "");
@@ -1170,18 +1179,16 @@
     function updateAuthUI() {
       const isStaff = !!currentUser?.isStaff;
       toggleAdminBtn.classList.toggle("hidden", !isStaff);
-      voiceToggleBtn.classList.toggle("hidden", !isStaff);
       devTabBtn.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = isStaff ? `${currentUser.email || currentUser.uid} • Staff` : (currentUser?.email || "Guest");
-      updateAccountButtonLabel();
+      updateAccountButtonLabel(); syncLoginWall();
       if (!isStaff && isAdmin) setViewAdmin(false);
       if (isStaff) { syncSoundUI(); renderAdmin(); }
     }
 
     async function logoutStaff() {
       turnOffSoundCompletely(false); stopOrderVoice(); staffOnShift = false; renderShiftUI();
-      orders = []; renderOrdersList(); renderStats();
-      setViewAdmin(false); await auth.signOut();
+      orders = []; renderOrdersList(); renderStats(); setViewAdmin(false); await auth.signOut();
     }
 
     async function executeCommand(overrideRaw) {
@@ -1207,9 +1214,9 @@
     let audioCtx = null, soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
     let retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
     function syncSoundUI() {
-      const btn = document.getElementById("enableSoundBtn"); if (!btn) return;
+      const btn = enableSoundBtn; if (!btn) return;
       btn.textContent = soundEnabled ? "Sound ON" : "Enable Sound";
-      btn.className = soundEnabled ? "btn-mint text-xs px-3.5 py-2 rounded-xl" : "btn-slate border-amber-400/50 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl";
+      btn.className = soundEnabled ? "btn-mint text-sm px-4 py-2.5 rounded-xl" : "btn-slate border-amber-400 text-amber-200 text-sm px-4 py-2.5 rounded-xl";
     }
     async function ensureAudioReady() {
       const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
@@ -1313,7 +1320,7 @@
 
     function toggleInStockOnly() {
       inStockOnly = !inStockOnly;
-      inStockToggleBtn.className = inStockOnly ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-2.5 text-xs font-bold text-emerald-200 whitespace-nowrap" : "rounded-xl btn-slate px-3.5 py-2.5 text-xs font-bold text-slate-300 whitespace-nowrap";
+      inStockToggleBtn.className = inStockOnly ? "rounded-xl bg-emerald-500/20 border-2 border-emerald-400 px-4 py-3 text-sm text-emerald-200 whitespace-nowrap" : "rounded-xl btn-slate px-4 py-3 text-sm text-slate-200 whitespace-nowrap";
       renderProducts();
     }
     function clearSearch() { searchInput.value = ""; renderProducts(); }
@@ -1330,7 +1337,7 @@
       const list = shopConfig.customBanner ? [shopConfig.customBanner, ...defaultBanners] : defaultBanners;
       const b = list[bannerIndex % list.length];
       bannerTitle.textContent = b.title; bannerSub.textContent = b.sub;
-      bannerDots.innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-1.5 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-6 bg-amber-300' : 'w-2 bg-white/30'}"></span>`).join("");
+      bannerDots.innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-2 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-7 bg-amber-300' : 'w-2.5 bg-white/35'}"></span>`).join("");
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 5000);
     function renderCategories() {
@@ -1338,7 +1345,7 @@
       if (!cats.includes(activeCategory)) activeCategory = "All";
       categoryBar.innerHTML = cats.map(c => {
         const count = c === "All" ? products.length : products.filter(p => (p.category || "Special Additions") === c).length;
-        return `<button type="button" data-category="${escapeHtml(c)}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'btn-amber' : 'glass text-slate-300'}">${escapeHtml(c)} <span class="opacity-70 font-mono">${count}</span></button>`;
+        return `<button type="button" data-category="${escapeHtml(c)}" class="cat-pill px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap ${activeCategory === c ? 'btn-amber' : 'panel text-slate-200'}">${escapeHtml(c)} <span class="opacity-75 font-mono">${count}</span></button>`;
       }).join("");
       categoryBar.querySelectorAll(".cat-pill").forEach(btn => btn.addEventListener("click", () => { activeCategory = btn.dataset.category || "All"; renderCategories(); renderProducts(); }));
     }
@@ -1357,12 +1364,12 @@
         const badge = !p.inStock ? "Sold Out" : (cat === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel}` : "Closed");
         const inCart = cart.find(i => i.id === p.id);
         const actionHtml = !canAdd
-          ? `<span class="text-[11px] bg-rose-950 text-rose-300 border border-rose-800 px-2.5 py-1 rounded-xl shrink-0">${badge}</span>`
+          ? `<span class="text-xs font-bold bg-rose-950 text-rose-200 border border-rose-600 px-3 py-1.5 rounded-xl shrink-0">${badge}</span>`
           : inCart
-            ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg btn-slate font-bold text-sm">-</button><span class="font-mono text-xs font-bold w-5 text-center text-amber-300">${inCart.qty}</span><button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg btn-amber font-bold text-sm">+</button></div>`
-            : `<button onclick="addToCart(${p.id})" class="btn-amber text-xs px-3.5 py-2 rounded-xl shrink-0">+ Add</button>`;
-        return `<div class="glass card-hover rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-slate-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
-      }).join("") || `<p class="col-span-full text-center text-slate-400 py-8 text-sm">No matching items.</p>`;
+            ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-9 h-9 rounded-xl btn-slate text-base">-</button><span class="font-mono text-sm font-bold w-6 text-center text-amber-300">${inCart.qty}</span><button onclick="addToCart(${p.id})" class="w-9 h-9 rounded-xl btn-amber text-base">+</button></div>`
+            : `<button onclick="addToCart(${p.id})" class="btn-amber text-sm px-4 py-2.5 rounded-xl shrink-0">+ Add</button>`;
+        return `<div class="panel rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-xs uppercase tracking-wider text-amber-300 font-extrabold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-sm ${favorites.has(p.id) ? 'text-rose-400' : 'text-slate-400'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-extrabold text-base mt-0.5 text-white">${escapeHtml(p.name)}</h3><p class="font-mono text-base font-bold text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
+      }).join("") || `<p class="col-span-full text-center text-slate-300 py-8 text-base">No matching items.</p>`;
     }
     function updateFloatingCartBar() { const c = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0); floatCartCount.textContent = c; floatCartSubtotal.textContent = `₹${sub}`; floatingCartBar?.classList.toggle("hidden", isAdmin || c === 0); }
     function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
@@ -1375,13 +1382,13 @@
     function renderCart() {
       const sched = getScheduleState(), maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
       if (!cart.length) {
-        cartItems.innerHTML = `<p class="text-center text-slate-400 text-sm py-10">Cart is empty.</p>`;
+        cartItems.innerHTML = `<p class="text-center text-slate-300 text-base py-10">Cart is empty.</p>`;
         ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0"));
         discountRow.classList.add("hidden"); freeDeliveryBar.style.width = "0%"; freeDeliveryPct.textContent = "0%"; freeDeliveryProgressText.textContent = `Add ₹${freeMin} for free delivery`;
         cartEtaEstimate.textContent = ""; placeOrderBtn.disabled = true; return;
       }
       let sub = 0;
-      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between glass rounded-xl p-3"><div><p class="text-sm font-semibold">${escapeHtml(i.name)}</p><p class="text-xs font-mono text-slate-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg btn-slate font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg btn-amber font-bold">+</button></div></div>`; }).join("");
+      cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between panel rounded-xl p-3.5"><div><p class="text-base font-bold">${escapeHtml(i.name)}</p><p class="text-xs font-mono text-slate-300">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-8 h-8 rounded-lg btn-slate text-base">-</button><span class="font-mono text-base font-bold">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-8 h-8 rounded-lg btn-amber text-base">+</button></div></div>`; }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const pct = Math.min(100, Math.round((dSub / Math.max(1, freeMin)) * 100));
       freeDeliveryBar.style.width = `${pct}%`; freeDeliveryPct.textContent = `${pct}%`;
@@ -1394,20 +1401,20 @@
       cartTotal.textContent = `₹${dSub + d.fee}`;
       cartEtaEstimate.textContent = (d.distanceKm !== null && !d.outOfRange) ? `Est. delivery: ${Math.max(20, Math.round(18 + d.distanceKm * 3.5))}–${Math.max(32, Math.round(30 + d.distanceKm * 3.5))} mins` : "";
       const err = !sched.deliveryOpen ? "Delivery OFF" : (!customerCoords ? "Tap Pick on Map or GPS" : (d.belowMinimum ? `Min ₹${minOrder}` : (d.outOfRange ? `Max ${maxKm} km` : "")));
-      deliveryRuleMsg.className = err ? "text-[11px] text-rose-400 font-semibold" : "text-[11px] text-emerald-400";
+      deliveryRuleMsg.className = err ? "text-xs text-rose-400 font-bold" : "text-xs text-emerald-400 font-semibold";
       deliveryRuleMsg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free delivery at ₹${freeMin}`);
       placeOrderBtn.disabled = !!err;
     }
     function renderCustomerHistory() {
       customerOrderHistory.innerHTML = customerOrderHistory.map((h, idx) => `
-        <div class="flex items-center justify-between bg-[#0b0e14] border border-white/10 rounded-xl px-3 py-2 gap-2">
-          <div><span class="font-mono text-amber-300 font-bold">${escapeHtml(h.orderId)}</span> • <span class="font-mono">₹${escapeHtml(h.total)}</span></div>
-          <div class="flex gap-1.5">
-            <button onclick="copyHistorySummary(${idx})" class="btn-slate text-slate-200 font-semibold px-2.5 py-1 rounded-lg">Receipt</button>
-            <button onclick="reorderHistoryIndex(${idx})" class="btn-amber px-2.5 py-1 rounded-lg">Reorder</button>
+        <div class="flex items-center justify-between bg-[#0b0e14] border border-white/15 rounded-xl px-3.5 py-2.5 gap-2">
+          <div><span class="font-mono text-amber-300 font-bold">${escapeHtml(h.orderId)}</span> • <span class="font-mono font-bold">₹${escapeHtml(h.total)}</span></div>
+          <div class="flex gap-2">
+            <button onclick="copyHistorySummary(${idx})" class="btn-slate text-slate-100 px-3 py-1.5 rounded-lg text-xs">Receipt</button>
+            <button onclick="reorderHistoryIndex(${idx})" class="btn-amber px-3 py-1.5 rounded-lg text-xs">Reorder</button>
           </div>
         </div>
-      `).join("") || `<p class="text-slate-500">No recent orders.</p>`;
+      `).join("") || `<p class="text-slate-400">No recent orders.</p>`;
     }
     function copyHistorySummary(idx) { const h = customerOrderHistory[idx]; if (!h) return; navigator.clipboard?.writeText([`Kulathinkara • ${h.orderId}`, ...(h.items || []).map(i => `- ${i.name} x${i.qty}`), `Total: ₹${h.total}`].join("\n")); showToast("Receipt copied.", "emerald"); }
     function reorderHistoryIndex(idx) { const h = customerOrderHistory[idx]; if (!h?.items) return; cart = h.items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); renderProducts(); openCart(); }
@@ -1416,6 +1423,7 @@
 
     // ======= PLACE ORDER & TRACKER =======
     async function placeOrder() {
+      if (!isSignedInAccount()) { showToast("Please log in first to place an order.", "amber"); openAuthModal("signin"); return; }
       const sched = getScheduleState(); if (!sched.deliveryOpen || !customerCoords) return showToast("Pin your location on the map first.", "rose");
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const name = custName.value.trim(), phone = custPhone.value.trim(), landmark = custAddress.value.trim();
@@ -1449,26 +1457,26 @@
       customerTracker.classList.remove("hidden"); trackerOrderId.textContent = o.orderId; trackerStatus.textContent = o.status;
       trackerEta.textContent = o.eta ? `ETA: ${o.eta}` : "";
       trackerMessage.textContent = o.status === "Cancelled" ? `Sorry, cancelled (${o.cancelReason || "out of stock"}).` : (copy[o.status] || "");
-      trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-slate-950/60 border-white/10 text-slate-500"}">${i + 1}. ${s}</div>`).join("");
+      trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-xl px-3 py-2 border font-bold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-slate-950/60 border-white/15 text-slate-400"}">${i + 1}. ${s}</div>`).join("");
     }
 
     // ======= ADMIN =======
-    function setOrderFilter(f) { orderFilter = f; orderPage = 1; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "btn-amber" : "btn-slate text-slate-300"}`); renderOrdersList(); }
+    function setOrderFilter(f) { orderFilter = f; orderPage = 1; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-3 py-2 rounded-xl text-xs ${b.dataset.filter === f ? "btn-amber" : "btn-slate text-slate-200"}`); renderOrdersList(); }
     function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
     function nextOrderPage() { orderPage++; renderOrdersList(); }
-    function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-[10px] px-2.5 py-0.5 rounded-full font-bold ${c}`; }
+    function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-xs px-3 py-1 rounded-full font-extrabold ${c}`; }
     function detachOrderListeners() { if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; } if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; } }
     function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (!db || !activeCustomerOrderId || !auth?.currentUser) return; customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }), () => {}); }
     function attachOrderListeners() {
       detachOrderListeners(); attachCustomerOrderTracker();
       if (!currentUser?.isStaff) { orders = []; renderOrdersList(); renderStats(); return; }
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
-        setLiveBadge("LIVE", "bg-emerald-950 text-emerald-300 border border-emerald-700");
+        setLiveBadge("LIVE", "bg-emerald-950 text-emerald-300 border border-emerald-500");
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
         if (initialLoadDone && staffOnShift) { const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (fresh) startAlarm(fresh); }
         if (activeAlarmOrder && !next.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) stopAlarm();
         knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
-      }, err => { setLiveBadge("Rules Error", "bg-rose-950 text-rose-300 border border-rose-700"); showToast(`Orders sync: ${err?.message || "permission denied"}`, "rose"); });
+      }, err => { setLiveBadge("Rules Error", "bg-rose-950 text-rose-300 border border-rose-500"); showToast(`Orders sync: ${err?.message || "permission denied"}`, "rose"); });
     }
     function renderStats() {
       statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length;
@@ -1489,8 +1497,8 @@
       const avail = products.filter(p => p.inStock), sold = products.filter(p => !p.inStock);
       stockTotalCount.textContent = products.length; stockAvailableCount.textContent = avail.length; stockSoldOutCount.textContent = sold.length;
       const byCat = {}; products.forEach(p => { const cat = p.category || "Special Additions"; byCat[cat] = byCat[cat] || { t: 0, a: 0 }; byCat[cat].t++; if (p.inStock) byCat[cat].a++; });
-      stockCategoryBreakdown.innerHTML = Object.entries(byCat).map(([k, v]) => `<div class="flex justify-between bg-slate-900 rounded-lg px-2.5 py-1.5"><span>${escapeHtml(k)}</span><span class="font-mono text-amber-300">${v.a}/${v.t}</span></div>`).join("");
-      stockSoldOutList.innerHTML = sold.map(p => `<div class="flex justify-between bg-rose-950/30 rounded px-2.5 py-1"><span>${escapeHtml(p.name)}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-semibold">Restock</button></div>`).join("") || `<p class="text-emerald-400">All in stock.</p>`;
+      stockCategoryBreakdown.innerHTML = Object.entries(byCat).map(([k, v]) => `<div class="flex justify-between bg-slate-900 rounded-lg px-3 py-2"><span>${escapeHtml(k)}</span><span class="font-mono text-amber-300">${v.a}/${v.t}</span></div>`).join("");
+      stockSoldOutList.innerHTML = sold.map(p => `<div class="flex justify-between bg-rose-950/40 rounded px-3 py-1.5"><span>${escapeHtml(p.name)}</span><button onclick="toggleStock(${p.id})" class="text-emerald-300 font-bold">Restock</button></div>`).join("") || `<p class="text-emerald-400">All in stock.</p>`;
     }
     function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p || !currentUser?.isStaff) return; pendingPriceProductId = id; priceModalItemName.textContent = p.name; priceModalInput.value = p.price; priceModal.classList.remove("hidden"); }
     function closePriceModal() { pendingPriceProductId = null; priceModal.classList.add("hidden"); }
@@ -1510,7 +1518,7 @@
       if (activeAlarmOrder?.docId === docId && status !== "Pending") { stopAlarm(); stopOrderVoice(); }
       const eta = document.getElementById(`eta-${docId}`)?.value.trim() || "";
       const up = { status, updatedAt: Date.now() }; if (eta) up.eta = eta;
-      try { await db.collection("orders").doc(docId).update(up); showToast(status === "Preparing" ? "Accepted → Preparing" : `Order → ${status}`, "emerald"); }
+      try { await db.collection("orders").doc(docId).update(up); showToast(status === "Preparing" ? "Accepted → Cooking" : `Order → ${status}`, "emerald"); }
       catch (e) { showToast(`Update failed: ${e?.message || "permission denied"}`, "rose"); }
     }
     function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); saveMenuToFirestore(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); renderCategories(); renderProducts(); }
@@ -1521,7 +1529,7 @@
 
     function renderOrdersList() {
       const bar = orderPaginationBar;
-      if (!currentUser?.isStaff) { bar?.classList.add("hidden"); adminOrderList.innerHTML = `<p class="text-sm text-slate-400">Staff login required.</p>`; return; }
+      if (!currentUser?.isStaff) { bar?.classList.add("hidden"); adminOrderList.innerHTML = `<p class="text-base text-slate-300">Staff login required.</p>`; return; }
       const q = (orderSearchInput?.value || "").trim().toLowerCase();
       const filtered = orders.filter(o => {
         const mf = orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter;
@@ -1540,37 +1548,42 @@
         const mapsUrl = hasGPS ? `https://www.google.com/maps/search/?api=1&query=${o.location.lat},${o.location.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || "")}`;
         const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Hi ${o.name}, regarding your Kulathinkara order ${o.orderId}`);
         const audioSrc = safeAudioSrc(o.voiceNote);
-        return `<div class="rounded-2xl border ${o.status === "Cancelled" ? "border-rose-900 bg-rose-950/20" : o.status === "Pending" ? "border-rose-500/80 bg-rose-950/20" : "border-white/10 bg-[#0b0e14]"} p-3.5 space-y-2 text-sm">
-          <div class="flex justify-between items-center gap-2 font-bold">
-            <span>${escapeHtml(o.orderId)} • ${escapeHtml(o.name)}</span>
+        return `<div class="rounded-2xl border-2 ${o.status === "Cancelled" ? "border-rose-800 bg-rose-950/30" : o.status === "Pending" ? "border-rose-400 bg-rose-950/35" : "border-white/15 bg-[#0b0e14]"} p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span class="font-mono text-lg font-black text-amber-300">${escapeHtml(o.orderId)}</span>
+              <span class="text-lg font-extrabold text-white ml-2">${escapeHtml(o.name)}</span>
+              <span class="text-xs font-extrabold ml-2 px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-100">${escapeHtml(o.status)}</span>
+            </div>
             <div class="flex items-center gap-2">
-              <button onclick="copyOrderTicket('${escapeHtml(o.docId)}')" class="btn-slate text-slate-200 text-xs px-2 py-1 rounded-lg">Ticket</button>
-              <button onclick="speakOrderById('${escapeHtml(o.docId)}')" class="bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs px-2.5 py-1 rounded-lg">🔊 Listen</button>
-              <span class="font-mono text-amber-300">₹${o.total}</span>
+              <button onclick="speakOrderById('${escapeHtml(o.docId)}')" class="bg-emerald-500/25 border border-emerald-400 text-emerald-100 font-extrabold text-sm px-3.5 py-2 rounded-xl">🔊 Read Aloud</button>
+              <span class="font-mono text-xl font-black text-amber-300">₹${o.total}</span>
             </div>
           </div>
-          <p class="text-xs text-slate-400">${escapeHtml(o.phone)} • ${escapeHtml(o.address)} • ${escapeHtml(o.payment)}</p>
-          <p class="text-xs">${(o.items || []).map(i => `${escapeHtml(i.name)} × ${i.qty}`).join(", ")}</p>
-          ${o.notes ? `<p class="text-xs text-amber-200">Note: ${escapeHtml(o.notes)}</p>` : ""}
-          ${audioSrc ? `<audio controls src="${escapeHtml(audioSrc)}" class="w-full h-8"></audio>` : ""}
+          <p class="text-sm text-slate-200 font-semibold">${escapeHtml(o.phone)} • ${escapeHtml(o.payment)} • ${escapeHtml(o.address)}</p>
+          <p class="text-base font-bold text-white bg-slate-900/90 rounded-xl px-3.5 py-2.5">${(o.items || []).map(i => `${escapeHtml(i.name)} × ${i.qty}`).join(" , ")}</p>
+          ${o.notes ? `<p class="text-sm text-amber-200 font-semibold">Note: ${escapeHtml(o.notes)}</p>` : ""}
+          ${audioSrc ? `<audio controls src="${escapeHtml(audioSrc)}" class="w-full h-10"></audio>` : ""}
           <div class="flex flex-wrap gap-2 pt-1 items-center">
-            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-xs text-sky-400 underline mr-1">${hasGPS ? "Maps Pin" : "Maps"}</a>
-            ${telHref ? `<a href="${telHref}" class="text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2 py-1 rounded-lg font-bold">📞 Call</a>` : ""}
-            ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="text-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 px-2 py-1 rounded-lg font-bold">💬 WA</a>` : ""}
-            <input id="eta-${escapeHtml(o.docId)}" value="${escapeHtml(o.eta || "")}" placeholder="ETA" class="text-xs font-mono bg-slate-900 border border-white/10 rounded-lg px-2 py-1 w-20" />
-            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Preparing')" class="text-xs btn-mint px-3 py-1 rounded-lg">Accept</button>` : ""}
-            <select onchange="updateOrderStatus('${escapeHtml(o.docId)}', this.value)" class="text-xs bg-slate-900 border border-white/10 rounded-lg px-2 py-1">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
-            ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${escapeHtml(o.docId)}')" class="text-xs bg-rose-950 border border-rose-700 text-rose-200 px-2.5 py-1 rounded-lg">Cancel</button>` : ""}
-            <button onclick="deleteOrder('${escapeHtml(o.docId)}', '${escapeHtml(o.orderId)}')" class="text-xs bg-slate-900 hover:bg-rose-950 border border-rose-700/60 text-rose-300 px-2.5 py-1 rounded-lg">Delete</button>
+            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Preparing')" class="text-sm btn-mint px-4 py-2.5 rounded-xl">✓ Accept Order</button>` : ""}
+            ${o.status === "Preparing" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Out for Delivery')" class="text-sm bg-sky-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl">🛵 Send Rider</button>` : ""}
+            ${o.status === "Out for Delivery" ? `<button onclick="updateOrderStatus('${escapeHtml(o.docId)}', 'Delivered')" class="text-sm btn-mint px-4 py-2.5 rounded-xl">✓ Delivered</button>` : ""}
+            ${telHref ? `<a href="${telHref}" class="text-sm bg-emerald-500/25 border border-emerald-400 text-emerald-100 px-3.5 py-2.5 rounded-xl font-extrabold">📞 Call</a>` : ""}
+            ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="text-sm bg-emerald-500/25 border border-emerald-400 text-emerald-100 px-3.5 py-2.5 rounded-xl font-extrabold">💬 WhatsApp</a>` : ""}
+            <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-sm btn-slate text-sky-300 px-3.5 py-2.5 rounded-xl">📍 Map</a>
+            <input id="eta-${escapeHtml(o.docId)}" value="${escapeHtml(o.eta || "")}" placeholder="ETA" class="text-sm font-mono bg-slate-900 border border-white/15 rounded-xl px-3 py-2 w-24" />
+            <button onclick="copyOrderTicket('${escapeHtml(o.docId)}')" class="btn-slate text-xs px-3 py-2.5 rounded-xl">Copy</button>
+            ${o.status !== "Cancelled" ? `<button onclick="openCancelModal('${escapeHtml(o.docId)}')" class="text-xs bg-rose-950 border border-rose-500 text-rose-200 font-bold px-3 py-2.5 rounded-xl">Cancel</button>` : ""}
+            <button onclick="deleteOrder('${escapeHtml(o.docId)}', '${escapeHtml(o.orderId)}')" class="text-xs bg-slate-900 border border-rose-700 text-rose-300 font-bold px-3 py-2.5 rounded-xl">Delete</button>
           </div>
         </div>`;
-      }).join("") || `<p class="text-sm text-slate-400">No orders.</p>`;
+      }).join("") || `<p class="text-base text-slate-300">No orders right now.</p>`;
     }
     function renderAdmin() {
       if (!currentUser?.isStaff) return;
       renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips(); refreshVoiceList(); syncSoundUI();
       if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
-      adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${escapeHtml(p.name)}</span> <span class="text-xs text-slate-400">(${escapeHtml(p.category || "Special Additions")})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg">Edit Price</button><button onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-rose-950 text-rose-300 border-rose-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button onclick="deleteProduct(${p.id})" class="text-xs text-rose-400 px-2 py-1">Delete</button></div></div>`).join("");
+      adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 text-base"><div><span class="font-bold text-white">${escapeHtml(p.name)}</span> <span class="text-xs text-slate-300">(${escapeHtml(p.category || "Special Additions")})</span> <span class="font-mono font-bold text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button onclick="openPriceModal(${p.id})" class="text-xs font-bold bg-amber-950 text-amber-200 border border-amber-500 px-3 py-2 rounded-xl">Edit Price</button><button onclick="toggleStock(${p.id})" class="text-xs font-extrabold px-3.5 py-2 rounded-xl border ${p.inStock?'bg-emerald-950 text-emerald-200 border-emerald-500':'bg-rose-950 text-rose-200 border-rose-500'}">${p.inStock?'In Stock':'Sold Out'}</button><button onclick="deleteProduct(${p.id})" class="text-xs font-bold text-rose-300 px-2.5 py-2">Delete</button></div></div>`).join("");
     }
     function renderAllCustomer() {
       renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); applySavedProfileToInputs(); updateAccountButtonLabel();
@@ -1578,11 +1591,11 @@
     }
 
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
-    voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
+    applyTextScale();
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
     syncInstallButton(); syncSoundUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
-    setTimeout(() => { splashStatusText.textContent = "Syncing live menu & hours..."; }, 650);
-    splashTimer = setTimeout(() => dismissSplash(false), 1600);
+    setTimeout(() => { splashStatusText.textContent = "Syncing live menu & hours..."; }, 600);
+    splashTimer = setTimeout(() => dismissSplash(false), 1500);
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
   </script>
 </body>
