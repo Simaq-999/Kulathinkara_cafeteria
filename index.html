@@ -155,14 +155,14 @@
     <div class="mb-auto"></div>
   </div>
 
-  <!-- Startup Login & Saved Profile Modal (still reachable via ?view=admin or first-time onboarding) -->
+  <!-- Startup Login / Sign-Up & Saved Profile Modal -->
   <div id="startupLoginModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="surface rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-amber-400/30 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
           <p class="font-mono text-[10px] uppercase tracking-widest text-amber-300 font-bold">Quick Start</p>
           <h2 class="font-display text-2xl font-extrabold text-white mt-0.5">Sign In &amp; Save Info</h2>
-          <p class="text-xs text-stone-400 mt-1">Save your details once for faster ordering, or sign in with your staff email to unlock Staff access automatically.</p>
+          <p class="text-xs text-stone-400 mt-1">Save your details once for faster ordering, or sign in / create an account with email. Allowlisted emails unlock Staff automatically.</p>
         </div>
         <button onclick="continueAsGuest()" class="text-xs text-stone-300 hover:text-white btn-ghost px-2.5 py-1 rounded-lg shrink-0">Skip</button>
       </div>
@@ -185,20 +185,23 @@
       </div>
 
       <div class="bg-stone-950/90 border border-emerald-500/25 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-emerald-300">Staff Email Sign-In (Free)</span>
-          <span class="text-[10px] font-mono text-stone-400">Auto-detects staff</span>
+        <div class="flex items-center justify-between gap-2">
+          <span id="authCardTitle" class="text-xs font-bold text-emerald-300">Email Sign-In (Free)</span>
+          <div class="flex items-center gap-1 bg-stone-900 border border-white/10 rounded-lg p-0.5 text-[10px] font-bold">
+            <button id="tabSignInBtn" type="button" onclick="setAuthMode('signin')" class="px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-200">Sign In</button>
+            <button id="tabSignUpBtn" type="button" onclick="setAuthMode('signup')" class="px-2 py-0.5 rounded-md text-stone-400 hover:text-white">Sign Up</button>
+          </div>
         </div>
         <div class="space-y-2">
-          <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Staff email (e.g. staff@kulathinkara.in)"
-            onkeydown="if(event.key==='Enter') signInStaffEmail()"
+          <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Email (e.g. staff@kulathinkara.in)"
+            onkeydown="if(event.key==='Enter') submitStaffEmailAuth()"
             class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-          <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password"
-            onkeydown="if(event.key==='Enter') signInStaffEmail()"
+          <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (6+ chars)"
+            onkeydown="if(event.key==='Enter') submitStaffEmailAuth()"
             class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           <div class="flex gap-2">
-            <button id="staffEmailSignInBtn" onclick="signInStaffEmail()" class="flex-1 btn-emerald text-xs px-3.5 py-2 rounded-xl">Sign In</button>
-            <button type="button" onclick="sendStaffPasswordReset()" class="btn-ghost text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl shrink-0">Reset Password</button>
+            <button id="staffEmailSignInBtn" type="button" onclick="submitStaffEmailAuth()" class="flex-1 btn-emerald text-xs px-3.5 py-2 rounded-xl">Sign In</button>
+            <button id="staffResetBtn" type="button" onclick="sendStaffPasswordReset()" class="btn-ghost text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl shrink-0">Reset Password</button>
           </div>
         </div>
       </div>
@@ -1129,8 +1132,24 @@
     }
     function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
 
-    // ======= EMAIL/PASSWORD AUTH & SHIFT =======
+    // ======= EMAIL/PASSWORD SIGN-IN, SIGN-UP & SHIFT =======
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
+    let authMode = "signin";
+
+    function setAuthMode(mode) {
+      authMode = mode === "signup" ? "signup" : "signin";
+      const isSignUp = authMode === "signup";
+      document.getElementById("authCardTitle").textContent = isSignUp ? "Create Account (Free)" : "Email Sign-In (Free)";
+      document.getElementById("staffEmailSignInBtn").textContent = isSignUp ? "Create Account" : "Sign In";
+      document.getElementById("staffPasswordInput").autocomplete = isSignUp ? "new-password" : "current-password";
+      document.getElementById("staffResetBtn").classList.toggle("hidden", isSignUp);
+
+      const signInTab = document.getElementById("tabSignInBtn");
+      const signUpTab = document.getElementById("tabSignUpBtn");
+      signInTab.className = `px-2 py-0.5 rounded-md ${!isSignUp ? "bg-emerald-500/25 text-emerald-200" : "text-stone-400 hover:text-white"}`;
+      signUpTab.className = `px-2 py-0.5 rounded-md ${isSignUp ? "bg-emerald-500/25 text-emerald-200" : "text-stone-400 hover:text-white"}`;
+    }
+
     function devLog(msg) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
     function renderShiftUI() {
@@ -1154,24 +1173,40 @@
       showToast(active ? "Shift started — sound always ON." : "Shift ended — alerts turned off.", active ? "emerald" : "amber");
     }
 
-    async function signInStaffEmail() {
+    async function submitStaffEmailAuth() {
       const email = normalizeEmail(staffEmailInput?.value || "");
       const password = staffPasswordInput?.value || "";
       if (!email || !password) return showToast("Enter email and password.", "rose");
       if (!auth) return showToast("Auth not ready.", "rose");
+      if (authMode === "signup" && password.length < 6) {
+        return showToast("Password must be at least 6 characters.", "rose");
+      }
+
       try {
         staffEmailSignInBtn.disabled = true;
-        await auth.signInWithEmailAndPassword(email, password);
+        if (authMode === "signup") {
+          await auth.createUserWithEmailAndPassword(email, password);
+          showToast("Account created & signed in.", "emerald");
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+          showToast("Signed in.", "emerald");
+        }
         staffPasswordInput.value = "";
         localStorage.setItem(ONBOARDED_KEY, "1");
         closeStartupLoginModal();
-        showToast("Signed in.", "emerald");
       } catch (e) {
-        showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Sign-in failed"), "rose");
+        if (e?.code === "auth/email-already-in-use") {
+          setAuthMode("signin");
+          showToast("Account already exists — switched to Sign In.", "amber");
+          return;
+        }
+        showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Authentication failed"), "rose");
       } finally {
         staffEmailSignInBtn.disabled = false;
       }
     }
+
+    const signInStaffEmail = submitStaffEmailAuth;
 
     async function sendStaffPasswordReset() {
       const email = normalizeEmail(staffEmailInput?.value || "");
