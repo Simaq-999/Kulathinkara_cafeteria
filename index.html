@@ -119,7 +119,7 @@
     <div class="mb-auto"></div>
   </div>
 
-  <!-- Startup Login, Sign Up & Saved Profile Modal -->
+  <!-- Startup Login, Sign Up, Account Settings & Saved Profile Modal -->
   <div id="startupLoginModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="surface rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-amber-400/30 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -147,17 +147,24 @@
             onkeydown="if(event.key==='Enter') submitEmailAuth()"
             class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
           <div class="relative">
-            <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)"
+            <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (min 8 chars, upper, lower, number, symbol)"
+              oninput="renderPasswordRulesUI()"
               onkeydown="if(event.key==='Enter') submitEmailAuth()"
               class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 pr-14 text-xs" />
-            <button type="button" onclick="togglePasswordVisibility()"
+            <button type="button" onclick="togglePasswordVisibility('staffPasswordInput', 'togglePassLabel')"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-amber-300 hover:text-amber-200">
               <span id="togglePassLabel">Show</span>
             </button>
           </div>
           <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm password"
+            oninput="renderPasswordRulesUI()"
             onkeydown="if(event.key==='Enter') submitEmailAuth()"
             class="hidden w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+
+          <div id="authPasswordRulesBox" class="hidden rounded-xl bg-stone-900/90 border border-white/10 p-2.5 space-y-1 text-[11px]">
+            <p class="font-semibold text-amber-200">Create a strong password with:</p>
+            <ul id="authPasswordRulesList" class="space-y-0.5 font-mono text-[10px]"></ul>
+          </div>
 
           <p id="authFeedbackText" class="hidden text-[11px] rounded-lg px-2.5 py-1.5 border"></p>
 
@@ -173,12 +180,44 @@
           </div>
         </div>
 
-        <div id="signedInAccountActions" class="hidden flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-          <span id="signedInEmailText" class="text-xs font-mono text-emerald-300 truncate"></span>
-          <button type="button" onclick="signOutUserAccount()"
-            class="bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">
-            Log Out
-          </button>
+        <div id="signedInAccountActions" class="hidden space-y-3 pt-1 border-t border-white/10">
+          <div class="flex items-center justify-between gap-2">
+            <span id="signedInEmailText" class="text-xs font-mono text-emerald-300 truncate"></span>
+            <button type="button" onclick="signOutUserAccount()"
+              class="bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">
+              Log Out
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-stone-900/90 border border-white/10 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">Change Password</span>
+              <span class="text-[10px] font-mono text-stone-400">Account Settings</span>
+            </div>
+            <input id="currentPasswordInput" type="password" autocomplete="current-password" placeholder="Current password"
+              class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-xs" />
+            <div class="relative">
+              <input id="newPasswordInput" type="password" autocomplete="new-password" placeholder="New password"
+                oninput="renderChangePasswordRulesUI()"
+                class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 pr-14 text-xs" />
+              <button type="button" onclick="togglePasswordVisibility('newPasswordInput', 'toggleNewPassLabel')"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-amber-300 hover:text-amber-200">
+                <span id="toggleNewPassLabel">Show</span>
+              </button>
+            </div>
+            <input id="confirmNewPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm new password"
+              oninput="renderChangePasswordRulesUI()"
+              class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-xs" />
+            <div class="rounded-lg bg-stone-950 border border-white/10 p-2 space-y-1 text-[10px]">
+              <p class="font-semibold text-amber-200">Password must include:</p>
+              <ul id="changePasswordRulesList" class="space-y-0.5 font-mono"></ul>
+            </div>
+            <p id="changePassFeedbackText" class="hidden text-[11px] rounded-lg px-2.5 py-1.5 border"></p>
+            <button id="changePasswordBtn" type="button" onclick="changeAccountPassword()"
+              class="w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-stone-950 font-extrabold text-xs py-2 rounded-xl">
+              Update Password
+            </button>
+          </div>
         </div>
       </div>
 
@@ -240,6 +279,11 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="topInstallAppBtn" type="button" onclick="installPWA()"
+          class="hidden bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
+          ⬇ Install App
+        </button>
+
         <button onclick="openStartupLoginModal()" id="accountBtn"
           class="flex-1 sm:flex-none bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap truncate">
           Account
@@ -823,12 +867,62 @@
     let startupModalShownThisSession = false;
     let authMode = "signin";
     let authRequestInFlight = false;
+    let changePassInFlight = false;
     let authCooldownUntil = Number(sessionStorage.getItem(AUTH_COOLDOWN_KEY) || "0") || 0;
     let authCooldownTimer = null;
     let autoEnteredStaffForUid = null;
 
-    function setAuthFeedback(message = "", tone = "neutral") {
-      const el = document.getElementById("authFeedbackText");
+    function evaluatePasswordPolicy(password, confirmPassword = "") {
+      const pw = String(password || "");
+      const checks = [
+        { key: "len", label: "At least 8 characters", ok: pw.length >= 8 },
+        { key: "upper", label: "At least 1 uppercase letter (A-Z)", ok: /[A-Z]/.test(pw) },
+        { key: "lower", label: "At least 1 lowercase letter (a-z)", ok: /[a-z]/.test(pw) },
+        { key: "num", label: "At least 1 number (0-9)", ok: /\d/.test(pw) },
+        { key: "sym", label: "At least 1 special character (!@#$...)", ok: /[^A-Za-z0-9]/.test(pw) }
+      ];
+      if (confirmPassword !== undefined && document.getElementById("authConfirmPasswordInput") && !document.getElementById("authConfirmPasswordInput").classList.contains("hidden")) {
+        checks.push({ key: "match", label: "Passwords match", ok: pw.length > 0 && pw === confirmPassword });
+      }
+      const missing = checks.filter(c => !c.ok).map(c => c.label);
+      return { checks, missing, valid: missing.length === 0 };
+    }
+
+    function renderRuleList(listEl, checks) {
+      if (!listEl) return;
+      listEl.innerHTML = checks.map(c =>
+        `<li class="${c.ok ? "text-emerald-300" : "text-stone-400"}">${c.ok ? "✓" : "•"} ${escapeHtml(c.label)}</li>`
+      ).join("");
+    }
+
+    function renderPasswordRulesUI() {
+      const box = document.getElementById("authPasswordRulesBox");
+      const list = document.getElementById("authPasswordRulesList");
+      if (!box || !list) return;
+      const isSignUp = authMode === "signup";
+      box.classList.toggle("hidden", !isSignUp);
+      if (!isSignUp) return;
+      const res = evaluatePasswordPolicy(staffPasswordInput?.value || "", authConfirmPasswordInput?.value || "");
+      renderRuleList(list, res.checks);
+    }
+
+    function renderChangePasswordRulesUI() {
+      const list = document.getElementById("changePasswordRulesList");
+      if (!list) return;
+      const pw = newPasswordInput?.value || "";
+      const confirmPw = confirmNewPasswordInput?.value || "";
+      const checks = [
+        { label: "At least 8 characters", ok: pw.length >= 8 },
+        { label: "At least 1 uppercase letter (A-Z)", ok: /[A-Z]/.test(pw) },
+        { label: "At least 1 lowercase letter (a-z)", ok: /[a-z]/.test(pw) },
+        { label: "At least 1 number (0-9)", ok: /\d/.test(pw) },
+        { label: "At least 1 special character (!@#$...)", ok: /[^A-Za-z0-9]/.test(pw) },
+        { label: "New passwords match", ok: pw.length > 0 && pw === confirmPw }
+      ];
+      renderRuleList(list, checks);
+    }
+
+    function setFeedbackEl(el, message = "", tone = "neutral") {
       if (!el) return;
       if (!message) {
         el.textContent = "";
@@ -844,9 +938,17 @@
       el.className = `text-[11px] rounded-lg px-2.5 py-1.5 border ${tones[tone] || tones.warn}`;
     }
 
-    function togglePasswordVisibility() {
-      const input = document.getElementById("staffPasswordInput");
-      const label = document.getElementById("togglePassLabel");
+    function setAuthFeedback(message = "", tone = "neutral") {
+      setFeedbackEl(document.getElementById("authFeedbackText"), message, tone);
+    }
+
+    function setChangePassFeedback(message = "", tone = "neutral") {
+      setFeedbackEl(document.getElementById("changePassFeedbackText"), message, tone);
+    }
+
+    function togglePasswordVisibility(inputId = "staffPasswordInput", labelId = "togglePassLabel") {
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
       if (!input || !label) return;
       const show = input.type === "password";
       input.type = show ? "text" : "password";
@@ -865,6 +967,10 @@
       if (resetPassBtn) {
         resetPassBtn.disabled = blocked;
         resetPassBtn.textContent = left > 0 ? `Reset (${left}s)` : "Reset Password";
+      }
+      if (changePasswordBtn) {
+        changePasswordBtn.disabled = changePassInFlight;
+        changePasswordBtn.textContent = changePassInFlight ? "Updating..." : "Update Password";
       }
       if (left > 0 && !authCooldownTimer) {
         authCooldownTimer = setInterval(() => {
@@ -909,6 +1015,7 @@
       staffPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
       authConfirmPasswordInput.classList.toggle("hidden", !isSignUp);
       authConfirmPasswordInput.value = "";
+      renderPasswordRulesUI();
       setAuthFeedback("", "neutral");
       syncAuthControls();
     }
@@ -920,10 +1027,12 @@
       if (signedIn) {
         signedInEmailText.textContent = currentUser.email;
         authAccountBadge.textContent = currentUser.role === "dev" ? "DEV" : (currentUser.isStaff ? "STAFF" : "SIGNED IN");
-        accountSessionBanner.textContent = "You are signed in. Log out anytime to switch accounts or re-enter your password.";
+        accountSessionBanner.textContent = "Account settings: change your password, manage saved info, or log out.";
+        renderChangePasswordRulesUI();
       } else {
         authAccountBadge.textContent = "GUEST";
         accountSessionBanner.textContent = "Create an email & password once, log out anytime, and sign back in on any device.";
+        setChangePassFeedback("", "neutral");
       }
       syncAuthControls();
     }
@@ -1064,13 +1173,27 @@
     }
 
     let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
+    function syncInstallButtons() {
+      const show = Boolean(deferredInstallPrompt);
+      document.getElementById("topInstallAppBtn")?.classList.toggle("hidden", !show);
+      document.getElementById("installAppBtn")?.classList.toggle("hidden", !show);
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallButtons();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      syncInstallButtons();
+      showToast("Kulathinkara app installed.", "emerald");
+    });
     async function installPWA() {
       if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen.");
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      document.getElementById("installAppBtn")?.classList.add("hidden");
+      syncInstallButtons();
     }
 
     const firebaseConfig = {
@@ -1527,7 +1650,8 @@
         "auth/user-not-found": "No account found with this email. Use Sign Up first.",
         "auth/wrong-password": "Incorrect password.",
         "auth/invalid-credential": "Invalid email or password.",
-        "auth/email-already-in-use": "This email already has an account. Switch to Sign In."
+        "auth/email-already-in-use": "This email already has an account. Switch to Sign In.",
+        "auth/weak-password": "Password is too weak. Use at least 8 characters with uppercase, lowercase, number, and symbol."
       }[code];
       const msg = friendly || (code ? `${code}: ${e.message}` : (e?.message || fallback));
       setAuthFeedback(msg, "err"); showToast(msg, "rose");
@@ -1547,8 +1671,14 @@
       try {
         if (authMode === "signup") {
           const confirmPass = authConfirmPasswordInput?.value || "";
-          if (password.length < 6) { setAuthFeedback("Password must be at least 6 characters.", "warn"); return; }
-          if (password !== confirmPass) { setAuthFeedback("Passwords do not match.", "warn"); return; }
+          const policy = evaluatePasswordPolicy(password, confirmPass);
+          renderPasswordRulesUI();
+          if (!policy.valid) {
+            const msg = `Password problem: ${policy.missing.join(", ")}.`;
+            setAuthFeedback(msg, "err");
+            showToast("Fix password requirements to create account.", "rose");
+            return;
+          }
           const cred = await auth.createUserWithEmailAndPassword(email, password);
           const uid = cred.user?.uid;
           const profilePayload = { name: startupName.value.trim() || savedProfile?.name || "", phone: startupPhone.value.trim() || savedProfile?.phone || "", address: startupAddress.value.trim() || savedProfile?.address || "", payment: startupPayment.value || savedProfile?.payment || "Cash on Delivery" };
@@ -1568,6 +1698,62 @@
         window.__wantAdminOnAuth = false;
         handleAuthError(e, authMode === "signup" ? "Sign-up failed" : "Sign-in failed");
       } finally { authRequestInFlight = false; syncAuthControls(); }
+    }
+
+    async function changeAccountPassword() {
+      if (changePassInFlight) return;
+      const user = auth?.currentUser;
+      if (!user || user.isAnonymous || !user.email) {
+        setChangePassFeedback("Sign in with an email & password account first.", "warn");
+        return;
+      }
+      const currentPw = currentPasswordInput?.value || "";
+      const newPw = newPasswordInput?.value || "";
+      const confirmPw = confirmNewPasswordInput?.value || "";
+
+      renderChangePasswordRulesUI();
+      if (!currentPw) {
+        setChangePassFeedback("Enter your current password to verify your account.", "warn");
+        return;
+      }
+      const policy = evaluatePasswordPolicy(newPw, confirmPw);
+      if (!policy.valid) {
+        setChangePassFeedback(`Password problem: ${policy.missing.join(", ")}.`, "err");
+        return;
+      }
+      if (newPw === currentPw) {
+        setChangePassFeedback("New password must be different from your current password.", "warn");
+        return;
+      }
+
+      changePassInFlight = true;
+      syncAuthControls();
+      setChangePassFeedback("Updating password...", "warn");
+      try {
+        const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPw);
+        await user.reauthenticateWithCredential(cred);
+        await user.updatePassword(newPw);
+        currentPasswordInput.value = "";
+        newPasswordInput.value = "";
+        confirmNewPasswordInput.value = "";
+        renderChangePasswordRulesUI();
+        setChangePassFeedback("Password updated successfully.", "ok");
+        showToast("Password updated.", "emerald");
+      } catch (e) {
+        const code = e?.code || "";
+        const friendly = {
+          "auth/wrong-password": "Current password is incorrect.",
+          "auth/invalid-credential": "Current password is incorrect.",
+          "auth/weak-password": "New password is too weak. Include 8+ chars, uppercase, lowercase, number, and symbol.",
+          "auth/requires-recent-login": "Please log out and sign in again, then retry."
+        }[code];
+        const msg = friendly || (e?.message || "Could not update password.");
+        setChangePassFeedback(msg, "err");
+        showToast(msg, "rose");
+      } finally {
+        changePassInFlight = false;
+        syncAuthControls();
+      }
     }
 
     async function signOutUserAccount() {
@@ -2082,7 +2268,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncSoundUI(); syncAuthControls(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    syncSoundUI(); syncAuthControls(); renderPasswordRulesUI(); renderChangePasswordRulesUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./firebase-messaging-sw.js").catch((err) => console.warn("SW registration failed:", err));
