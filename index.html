@@ -118,18 +118,63 @@
     <div class="mb-auto"></div>
   </div>
 
-  <!-- Startup Login & Saved Profile Modal -->
+  <!-- Startup Login, Sign Up & Saved Profile Modal -->
   <div id="startupLoginModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="surface rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-amber-400/30 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <p class="font-mono text-[10px] uppercase tracking-widest text-amber-300 font-bold">Quick Start</p>
-          <h2 class="font-display text-2xl font-extrabold text-white mt-0.5">Sign In &amp; Save Info</h2>
-          <p class="text-xs text-stone-400 mt-1">Save your details once for faster ordering, or sign in with your staff email to unlock Staff access automatically.</p>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-amber-300 font-bold">Account &amp; Quick Start</p>
+          <h2 class="font-display text-2xl font-extrabold text-white mt-0.5">Sign In or Create Account</h2>
+          <p id="accountSessionBanner" class="text-xs text-stone-400 mt-1">Create an email &amp; password once, log out anytime, and sign back in on any device.</p>
         </div>
         <button onclick="continueAsGuest()" class="text-xs text-stone-400 hover:text-white bg-stone-900 border border-white/10 px-2.5 py-1 rounded-lg shrink-0">Skip</button>
       </div>
 
+      <!-- Account Email / Password Box (Everyone) -->
+      <div class="bg-stone-950/90 border border-emerald-500/25 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex gap-1.5">
+            <button id="authTabSignIn" type="button" onclick="switchAuthMode('signin')"
+              class="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-400 text-stone-950">Sign In</button>
+            <button id="authTabSignUp" type="button" onclick="switchAuthMode('signup')"
+              class="text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10">Sign Up</button>
+          </div>
+          <span id="authAccountBadge" class="text-[10px] font-mono text-stone-400">Guest</span>
+        </div>
+
+        <div id="authFormFields" class="space-y-2">
+          <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Email address (e.g. you@example.com)"
+            onkeydown="if(event.key==='Enter') submitEmailAuth()"
+            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+          <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)"
+            onkeydown="if(event.key==='Enter') submitEmailAuth()"
+            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+          <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm password"
+            onkeydown="if(event.key==='Enter') submitEmailAuth()"
+            class="hidden w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+
+          <div class="flex flex-wrap gap-2">
+            <button id="staffEmailSignInBtn" type="button" onclick="submitEmailAuth()"
+              class="flex-1 bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">
+              Sign In
+            </button>
+            <button type="button" onclick="sendStaffPasswordReset()"
+              class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 shrink-0">
+              Reset Password
+            </button>
+          </div>
+        </div>
+
+        <div id="signedInAccountActions" class="hidden flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+          <span id="signedInEmailText" class="text-xs font-mono text-emerald-300 truncate"></span>
+          <button type="button" onclick="signOutUserAccount()"
+            class="bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl shrink-0">
+            Log Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Ordering Profile -->
       <div class="bg-stone-950/90 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-amber-300">Saved Ordering Info</span>
@@ -145,25 +190,6 @@
         <button onclick="saveStartupProfileAndEnter()" class="w-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold py-2.5 rounded-xl text-sm">
           Save &amp; Continue to Menu
         </button>
-      </div>
-
-      <div class="bg-stone-950/90 border border-emerald-500/25 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-emerald-300">Staff Email Sign-In (Free)</span>
-          <span class="text-[10px] font-mono text-stone-400">Auto-detects staff</span>
-        </div>
-        <div class="space-y-2">
-          <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Staff email (e.g. staff@kulathinkara.in)"
-            onkeydown="if(event.key==='Enter') signInStaffEmail()"
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
-          <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password"
-            onkeydown="if(event.key==='Enter') signInStaffEmail()"
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
-          <div class="flex gap-2">
-            <button id="staffEmailSignInBtn" onclick="signInStaffEmail()" class="flex-1 bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">Sign In</button>
-            <button type="button" onclick="sendStaffPasswordReset()" class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 shrink-0">Reset Password</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -192,10 +218,9 @@
     </div>
   </div>
 
-  <!-- Top Bar (Row 1: Title + Status | Row 2: Action Buttons + ☰ Drawer) -->
+  <!-- Top Bar -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2">
-      <!-- Row 1: Title & Status -->
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <button onclick="dismissSplash(false)" class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-amber-300 hover:text-amber-200 truncate" title="Replay intro">
@@ -207,7 +232,6 @@
         <p id="hoursSubtext" class="hidden md:block text-[11px] text-stone-400 truncate max-w-xs"></p>
       </div>
 
-      <!-- Row 2: Primary Buttons + ☰ Menu -->
       <div class="flex items-center gap-2">
         <button onclick="openStartupLoginModal()" id="accountBtn"
           class="flex-1 sm:flex-none bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap truncate">
@@ -227,7 +251,6 @@
         </button>
       </div>
 
-      <!-- Collapsible ☰ Drawer -->
       <div id="headerMoreDrawer" class="hidden pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();"
           class="hidden bg-stone-800 hover:bg-stone-700 text-amber-200 font-semibold px-3 py-2 rounded-xl border border-white/10">
@@ -720,6 +743,7 @@
     const ONBOARDED_KEY = "kc_startup_done";
     let savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     let startupModalShownThisSession = false;
+    let authMode = "signin"; // "signin" | "signup"
 
     function applySavedProfileToInputs() {
       if (!savedProfile) { savedProfileBadge.textContent = "Not saved"; return; }
@@ -734,15 +758,66 @@
       if (savedProfile.payment) custPayment.value = savedProfile.payment;
     }
 
-    function openStartupLoginModal() { closeHeaderDrawer(); applySavedProfileToInputs(); startupLoginModal.classList.remove("hidden"); }
+    function switchAuthMode(mode) {
+      authMode = mode === "signup" ? "signup" : "signin";
+      const isSignUp = authMode === "signup";
+      authTabSignIn.className = !isSignUp
+        ? "text-xs font-bold px-3 py-1 rounded-lg bg-emerald-400 text-stone-950"
+        : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
+      authTabSignUp.className = isSignUp
+        ? "text-xs font-bold px-3 py-1 rounded-lg bg-amber-400 text-stone-950"
+        : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
+      staffPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
+      authConfirmPasswordInput.classList.toggle("hidden", !isSignUp);
+      authConfirmPasswordInput.value = "";
+      staffEmailSignInBtn.textContent = isSignUp ? "Create Account" : "Sign In";
+    }
+
+    function syncAuthModalState() {
+      const signedIn = Boolean(currentUser?.email);
+      authFormFields.classList.toggle("hidden", signedIn);
+      signedInAccountActions.classList.toggle("hidden", !signedIn);
+      if (signedIn) {
+        signedInEmailText.textContent = currentUser.email;
+        authAccountBadge.textContent = currentUser.isStaff ? "STAFF" : "SIGNED IN";
+        accountSessionBanner.textContent = "You are signed in. Log out anytime to switch accounts or re-enter your password.";
+      } else {
+        authAccountBadge.textContent = "GUEST";
+        accountSessionBanner.textContent = "Create an email & password once, log out anytime, and sign back in on any device.";
+      }
+    }
+
+    function openStartupLoginModal() {
+      closeHeaderDrawer();
+      applySavedProfileToInputs();
+      switchAuthMode(authMode);
+      syncAuthModalState();
+      startupLoginModal.classList.remove("hidden");
+    }
     function closeStartupLoginModal() { startupLoginModal.classList.add("hidden"); }
     function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); }
-    function saveStartupProfileAndEnter() {
-      savedProfile = { name: startupName.value.trim(), phone: startupPhone.value.trim(), address: startupAddress.value.trim(), payment: startupPayment.value || "Cash on Delivery" };
+
+    async function saveStartupProfileAndEnter() {
+      savedProfile = {
+        name: startupName.value.trim(),
+        phone: startupPhone.value.trim(),
+        address: startupAddress.value.trim(),
+        payment: startupPayment.value || "Cash on Delivery"
+      };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
       localStorage.setItem(ONBOARDED_KEY, "1");
-      applySavedProfileToInputs(); closeStartupLoginModal();
+      applySavedProfileToInputs();
+      closeStartupLoginModal();
       updateAccountButtonLabel();
+
+      const uid = auth?.currentUser?.uid;
+      if (db && uid && currentUser?.email) {
+        await db.collection("users").doc(uid).set({
+          email: currentUser.email,
+          profile: savedProfile,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
       showToast("Saved your info for future orders.", "emerald");
     }
 
@@ -750,6 +825,7 @@
       const btn = document.getElementById("accountBtn");
       if (!btn) return;
       if (currentUser?.isStaff) btn.textContent = "Staff Account";
+      else if (currentUser?.email) btn.textContent = savedProfile?.name ? savedProfile.name.split(" ")[0] : currentUser.email.split("@")[0];
       else if (savedProfile?.name) btn.textContent = savedProfile.name.split(" ")[0];
       else btn.textContent = "Sign In";
     }
@@ -1113,7 +1189,7 @@
     }
     function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
 
-    // ======= EMAIL/PASSWORD AUTH & SHIFT =======
+    // ======= EMAIL/PASSWORD SIGN UP, SIGN IN & SHIFT =======
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
     function devLog(msg) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
@@ -1138,11 +1214,48 @@
       showToast(active ? "Shift started — sound always ON." : "Shift ended — alerts turned off.", active ? "emerald" : "amber");
     }
 
-    async function signInStaffEmail() {
+    async function submitEmailAuth() {
       const email = normalizeEmail(staffEmailInput?.value || "");
       const password = staffPasswordInput?.value || "";
       if (!email || !password) return showToast("Enter email and password.", "rose");
       if (!auth) return showToast("Auth not ready.", "rose");
+
+      if (authMode === "signup") {
+        const confirmPass = authConfirmPasswordInput?.value || "";
+        if (password.length < 6) return showToast("Password must be at least 6 characters.", "rose");
+        if (password !== confirmPass) return showToast("Passwords do not match.", "rose");
+        try {
+          staffEmailSignInBtn.disabled = true;
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          const uid = cred.user?.uid;
+          const profilePayload = {
+            name: startupName.value.trim() || savedProfile?.name || "",
+            phone: startupPhone.value.trim() || savedProfile?.phone || "",
+            address: startupAddress.value.trim() || savedProfile?.address || "",
+            payment: startupPayment.value || savedProfile?.payment || "Cash on Delivery"
+          };
+          if (uid && db) {
+            const isStaff = await isEmailAllowlisted(email);
+            await db.collection("users").doc(uid).set({
+              email,
+              role: isStaff ? "staff" : "customer",
+              profile: profilePayload,
+              createdAt: Date.now()
+            }, { merge: true });
+          }
+          staffPasswordInput.value = "";
+          authConfirmPasswordInput.value = "";
+          localStorage.setItem(ONBOARDED_KEY, "1");
+          closeStartupLoginModal();
+          showToast("Account created and signed in.", "emerald");
+        } catch (e) {
+          showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Sign-up failed"), "rose");
+        } finally {
+          staffEmailSignInBtn.disabled = false;
+        }
+        return;
+      }
+
       try {
         staffEmailSignInBtn.disabled = true;
         await auth.signInWithEmailAndPassword(email, password);
@@ -1157,9 +1270,24 @@
       }
     }
 
+    async function signOutUserAccount() {
+      turnOffSoundCompletely(false);
+      stopOrderVoice();
+      staffOnShift = false;
+      renderShiftUI();
+      orders = [];
+      renderOrdersList();
+      renderStats();
+      setViewAdmin(false);
+      if (auth) await auth.signOut();
+      switchAuthMode("signin");
+      syncAuthModalState();
+      showToast("Logged out. Enter your email & password to sign in again.", "amber");
+    }
+
     async function sendStaffPasswordReset() {
-      const email = normalizeEmail(staffEmailInput?.value || "");
-      if (!email) return showToast("Enter the staff email first.", "rose");
+      const email = normalizeEmail(staffEmailInput?.value || currentUser?.email || "");
+      if (!email) return showToast("Enter your email first.", "rose");
       if (!auth) return showToast("Auth not ready.", "rose");
       try {
         await auth.sendPasswordResetEmail(email);
@@ -1193,6 +1321,14 @@
           role = "staff"; isStaff = true;
           try { await db.collection("staffUsers").doc(user.uid).set({ role: "staff", email: userEmailNorm, promotedAt: Date.now() }, { merge: true }); } catch (_) {}
         }
+        try {
+          const uDoc = await db.collection("users").doc(user.uid).get();
+          if (uDoc.exists && uDoc.data()?.profile) {
+            savedProfile = { ...(savedProfile || {}), ...uDoc.data().profile };
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
+            applySavedProfileToInputs();
+          }
+        } catch (_) {}
         currentUser = { uid: user.uid, email: user.email || userEmailNorm, role, isStaff };
         renderShiftUI(); updateAuthUI(); attachAllowlistListener(); loadMenuFromFirestore(); attachOrderListeners();
         if (isStaff && window.__wantAdminOnAuth) { window.__wantAdminOnAuth = false; setViewAdmin(true); }
@@ -1206,14 +1342,13 @@
       devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = isStaff ? `${currentUser.email || currentUser.uid} • Staff` : "Customer";
       updateAccountButtonLabel();
+      syncAuthModalState();
       if (!isStaff && isAdmin) setViewAdmin(false);
       if (isStaff) { syncSoundUI(); renderAdmin(); }
     }
 
     async function logoutStaff() {
-      turnOffSoundCompletely(false); stopOrderVoice(); staffOnShift = false; renderShiftUI();
-      orders = []; renderOrdersList(); renderStats();
-      setViewAdmin(false); await auth.signOut();
+      await signOutUserAccount();
     }
 
     async function executeCommand(overrideRaw) {
