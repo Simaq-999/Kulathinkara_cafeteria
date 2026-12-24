@@ -331,7 +331,7 @@
     <section class="space-y-3">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
-          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, shawarma, shakes..."
+          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, combos, shawarma, shakes..."
             class="w-full rounded-xl bg-stone-900/90 border border-white/10 px-4 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
           <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white text-xs font-bold">✕</button>
         </div>
@@ -420,6 +420,32 @@
       </div>
     </section>
 
+    <!-- STAFF COMBO OFFERS MANAGER -->
+    <section id="comboOffersSection" class="surface rounded-2xl p-4 border-amber-400/30 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Combo Offers</h2>
+          <p class="text-xs text-stone-400">Create combos with included items &amp; price. Customers can order them directly; staff can delete anytime.</p>
+        </div>
+        <span id="comboCountBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">0 Combos</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+        <input id="comboNameInput" type="text" placeholder="Combo name (e.g. Family BBQ Feast)"
+          class="sm:col-span-4 rounded-xl bg-stone-950 border border-white/10 px-3 py-2" />
+        <input id="comboItemsInput" type="text" placeholder="Items (e.g. Al Faham Full, 4 Kuboose, 2 Lime)"
+          class="sm:col-span-5 rounded-xl bg-stone-950 border border-white/10 px-3 py-2" />
+        <input id="comboPriceInput" type="number" min="1" placeholder="Price ₹"
+          class="sm:col-span-1 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-2 font-mono" />
+        <button type="button" onclick="addComboOffer()"
+          class="sm:col-span-2 bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold rounded-xl py-2 px-3">
+          + Add Combo
+        </button>
+      </div>
+
+      <div id="staffComboList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+
     <!-- DEV-ONLY SETTINGS -->
     <section id="devConsole" class="hidden surface rounded-2xl p-4 border-emerald-500/35 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -480,7 +506,13 @@
         </div>
 
         <div class="bg-stone-950 rounded-xl p-3 border border-white/10 space-y-2 md:col-span-2">
-          <p class="font-semibold text-amber-200">Banner Offer &amp; Coupon</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-semibold text-amber-200">Banner Offer &amp; Coupon</p>
+            <button id="removeBannerBtn" type="button" onclick="removeBannerButton()"
+              class="bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 font-bold px-3 py-1 rounded-lg">
+              Remove Banner
+            </button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="flex gap-2">
               <input id="cfgPromoTitle" type="text" placeholder="Offer Title" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2.5 py-1.5" />
@@ -498,7 +530,7 @@
       </div>
 
       <div class="flex gap-2">
-        <input id="devCmdInput" type="text" placeholder="Command e.g. /addstaff staff@example.com, /removestaff staff@example.com, /liststaff..."
+        <input id="devCmdInput" type="text" placeholder="Command e.g. /addstaff staff@example.com, /removebanner, /liststaff..."
           onkeydown="if(event.key==='Enter') executeCommand()"
           class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3.5 py-2 text-xs font-mono text-emerald-300" />
         <button onclick="executeCommand()" class="bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold text-xs px-4 py-2 rounded-xl border border-white/10">Run</button>
@@ -1061,10 +1093,11 @@
       lat: 12.50754, lng: 75.09589, baseFee: 30, perKmFee: 10, maxKm: 10,
       minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
       bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
-      staffPhone: "", staffWhatsapp: "", coupons: {}, customBanner: null
+      staffPhone: "", staffWhatsapp: "", coupons: {}, customBanner: null, combos: []
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
     shopConfig.coupons = shopConfig.coupons && typeof shopConfig.coupons === "object" ? shopConfig.coupons : {};
+    shopConfig.combos = Array.isArray(shopConfig.combos) ? shopConfig.combos : [];
     let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null, shopConfigUnsubscribe = null;
     let customerCoords = JSON.parse(localStorage.getItem("kc_customer_pin") || "null");
     let savedPins = JSON.parse(localStorage.getItem(SAVED_PINS_KEY) || "[]");
@@ -1123,7 +1156,15 @@
       setV("cfgStaffPhone", shopConfig.staffPhone || ""); setV("cfgStaffWa", shopConfig.staffWhatsapp || "");
       const firstCoupon = Object.entries(shopConfig.coupons || {})[0];
       if (firstCoupon) { setV("cfgCouponCode", firstCoupon[0]); setV("cfgCouponOff", firstCoupon[1]); }
-      if (shopConfig.customBanner) { setV("cfgPromoTitle", shopConfig.customBanner.title || ""); setV("cfgPromoSub", shopConfig.customBanner.sub || ""); }
+      if (shopConfig.customBanner) {
+        setV("cfgPromoTitle", shopConfig.customBanner.title || "");
+        setV("cfgPromoSub", shopConfig.customBanner.sub || "");
+      } else {
+        setV("cfgPromoTitle", "");
+        setV("cfgPromoSub", "");
+      }
+      const rmBtn = document.getElementById("removeBannerBtn");
+      if (rmBtn) rmBtn.classList.toggle("opacity-50", !shopConfig.customBanner);
     }
 
     function syncAllDynamicCopy() {
@@ -1146,7 +1187,7 @@
       document.getElementById("overrideStatusText").textContent = `Shop: ${sched.shopModeLabel}`;
       document.getElementById("deliveryOverrideText").textContent = `Del: ${sched.deliveryModeLabel}`;
       document.getElementById("shopLocationDisplay").textContent = `${Number(shopConfig.lat).toFixed(5)}, ${Number(shopConfig.lng).toFixed(5)} • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
-      syncStaffContactButtons(); syncDevInputsFromConfig();
+      syncStaffContactButtons(); syncDevInputsFromConfig(); renderStaffCombos();
     }
 
     async function saveShopConfig() {
@@ -1160,7 +1201,27 @@
     async function saveHoursButtons() { if (!currentUser?.isStaff) return; shopConfig.drinksStartHour = +cfgDrinksHour.value; shopConfig.bbqDeliveryStartHour = +cfgBbqHour.value; shopConfig.closeHour = +cfgCloseHour.value; await saveShopConfig(); showToast("Hours updated.", "emerald"); }
     async function savePricingButtons() { if (!currentUser?.isStaff) return; shopConfig.baseFee = +cfgBaseFee.value; shopConfig.perKmFee = +cfgPerKm.value; shopConfig.minDeliveryOrder = +cfgMinOrder.value; shopConfig.freeDeliveryMin = +cfgFreeMin.value; shopConfig.maxKm = +cfgMaxKm.value; await saveShopConfig(); showToast("Rules updated.", "emerald"); }
     async function saveContactButtons() { if (!currentUser?.isStaff) return; shopConfig.staffPhone = cfgStaffPhone.value.trim(); shopConfig.staffWhatsapp = cfgStaffWa.value.trim() || shopConfig.staffPhone; await saveShopConfig(); showToast("Contact numbers saved.", "emerald"); }
-    async function savePromoButtons() { if (!currentUser?.isStaff) return; shopConfig.customBanner = { title: cfgPromoTitle.value.trim() || "Special Offer", sub: cfgPromoSub.value.trim() || "" }; await saveShopConfig(); showToast("Banner updated.", "emerald"); }
+    async function savePromoButtons() {
+      if (!currentUser?.isStaff) return;
+      const title = cfgPromoTitle.value.trim(), sub = cfgPromoSub.value.trim();
+      if (!title && !sub) return removeBannerButton();
+      shopConfig.customBanner = { title: title || "Special Offer", sub: sub || "" };
+      await saveShopConfig();
+      showToast("Banner updated.", "emerald");
+    }
+    async function removeBannerButton() {
+      if (!currentUser?.isStaff) return;
+      shopConfig.customBanner = null;
+      bannerIndex = 0;
+      localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+      if (db) {
+        try { await db.collection("settings").doc("shop").set({ customBanner: firebase.firestore.FieldValue.delete() }, { merge: true }); }
+        catch (e) { showToast(`Banner remove failed: ${e?.message || "permission denied"}`, "rose"); }
+      }
+      syncAllDynamicCopy(); renderBanner();
+      devLog("Removed custom banner.");
+      showToast("Banner removed.", "emerald");
+    }
     async function saveCouponButtons() { if (!currentUser?.isStaff) return; const code = cfgCouponCode.value.trim().toUpperCase(), off = +cfgCouponOff.value; if (!code || !off) return; shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off }; await saveShopConfig(); showToast(`Saved ${code}`, "emerald"); }
     async function clearCouponsButton() {
       if (!currentUser?.isStaff) return;
@@ -1174,7 +1235,14 @@
       if (shopConfigUnsubscribe) { shopConfigUnsubscribe(); shopConfigUnsubscribe = null; }
       shopConfigUnsubscribe = db.collection("settings").doc("shop").onSnapshot(d => {
         if (d.exists) {
-          shopConfig = { ...defaultShopConfig, ...d.data(), coupons: d.data().coupons || {} };
+          const data = d.data() || {};
+          shopConfig = {
+            ...defaultShopConfig,
+            ...data,
+            coupons: data.coupons || {},
+            customBanner: data.customBanner || null,
+            combos: Array.isArray(data.combos) ? data.combos : []
+          };
           localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
           syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
         }
@@ -1183,6 +1251,75 @@
     async function setShopOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.openMode = mode; await saveShopConfig(); }
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
     function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
+
+    // Combo Offers (Creatable & Deletable by Staff)
+    function renderStaffCombos() {
+      const box = document.getElementById("staffComboList");
+      const badge = document.getElementById("comboCountBadge");
+      const combos = Array.isArray(shopConfig.combos) ? shopConfig.combos : [];
+      if (badge) badge.textContent = `${combos.length} ${combos.length === 1 ? "Combo" : "Combos"}`;
+      if (!box) return;
+      if (!combos.length) {
+        box.innerHTML = `<p class="text-xs text-stone-500 col-span-full">No combo offers yet. Add one above so customers can order it.</p>`;
+        return;
+      }
+      box.innerHTML = combos.map(c => `
+        <div class="rounded-xl bg-stone-950 border border-amber-400/20 p-3 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-amber-200 truncate">${escapeHtml(c.name)}</span>
+              <span class="font-mono text-xs text-emerald-300 font-bold shrink-0">₹${Number(c.price || 0)}</span>
+            </div>
+            <p class="text-xs text-stone-400 mt-0.5">${escapeHtml(c.itemsText || "")}</p>
+          </div>
+          <button type="button" onclick="deleteComboOffer('${escapeHtml(c.id)}')"
+            class="bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
+            Delete
+          </button>
+        </div>
+      `).join("");
+    }
+    async function addComboOffer() {
+      if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
+      const name = (document.getElementById("comboNameInput")?.value || "").trim();
+      const itemsText = (document.getElementById("comboItemsInput")?.value || "").trim();
+      const price = Number(document.getElementById("comboPriceInput")?.value || 0);
+      if (!name || !itemsText || !price || price <= 0) return showToast("Enter combo name, items, and valid price.", "rose");
+
+      const id = `combo-${Date.now()}`;
+      const combo = { id, name, itemsText, price };
+      shopConfig.combos = [combo, ...(Array.isArray(shopConfig.combos) ? shopConfig.combos : [])];
+
+      const prodId = Date.now();
+      const comboProduct = {
+        id: prodId,
+        comboId: id,
+        name: `${name} (${itemsText})`,
+        price,
+        category: "Combos",
+        inStock: true
+      };
+      products = [comboProduct, ...products.filter(p => p.comboId !== id)];
+      saveLocal();
+      await saveShopConfig();
+      await saveMenuToFirestore();
+
+      document.getElementById("comboNameInput").value = "";
+      document.getElementById("comboItemsInput").value = "";
+      document.getElementById("comboPriceInput").value = "";
+      renderCategories(); renderProducts(); renderAdmin();
+      showToast(`Added combo: ${name}`, "emerald");
+    }
+    async function deleteComboOffer(comboId) {
+      if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
+      shopConfig.combos = (Array.isArray(shopConfig.combos) ? shopConfig.combos : []).filter(c => c.id !== comboId);
+      products = products.filter(p => p.comboId !== comboId);
+      saveLocal();
+      await saveShopConfig();
+      await saveMenuToFirestore();
+      renderCategories(); renderProducts(); renderAdmin();
+      showToast("Combo deleted.", "amber");
+    }
 
     function renderAllowlistChips() {
       const box = document.getElementById("staffAllowlistChips"); if (!box) return;
@@ -1486,7 +1623,6 @@
             role = "staff";
             isStaff = true;
           }
-          // Preserve existing "dev" role; only seed/promote if not already dev
           const docPayload = hasStaffDoc
             ? { email: userEmailNorm, promotedAt: Date.now() }
             : { role: "staff", email: userEmailNorm, onShift: false, promotedAt: Date.now() };
@@ -1531,10 +1667,11 @@
     async function executeCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
       const raw = (overrideRaw ?? devCmdInput.value ?? "").trim(); if (!raw) return;
-      if (raw === "/help") { devLog("/addstaff <email> | /removestaff <email> | /liststaff | /sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats"); if (!overrideRaw) devCmdInput.value = ""; return; }
+      if (raw === "/help") { devLog("/addstaff <email> | /removestaff <email> | /removebanner | /liststaff | /sethours d b c | /setfee base km | /maxkm km | /minorder ₹ | /freedel ₹ | /shop auto|open|closed | /delivery auto|open|closed | /stats"); if (!overrideRaw) devCmdInput.value = ""; return; }
       const p = raw.split(/\s+/), cmd = p[0].toLowerCase();
       if (cmd === "/addstaff") await addStaffEmail(p[1] || "");
       else if (cmd === "/removestaff") await removeStaffEmail(p[1] || "");
+      else if (cmd === "/removebanner") await removeBannerButton();
       else if (cmd === "/liststaff") devLog(`Allowed staff: ${allowedStaffEmails.join(", ") || "none"}`);
       else if (cmd === "/sethours") { shopConfig.drinksStartHour = +p[1]; shopConfig.bbqDeliveryStartHour = +p[2]; shopConfig.closeHour = +p[3]; await saveShopConfig(); }
       else if (cmd === "/setfee") { shopConfig.baseFee = +p[1]; shopConfig.perKmFee = +p[2]; await saveShopConfig(); }
@@ -1665,7 +1802,9 @@
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 5000);
     function renderCategories() {
-      const cats = ["All", ...new Set(products.map(p => p.category || "Special Additions"))];
+      const hasCombos = products.some(p => p.category === "Combos");
+      const baseCats = [...new Set(products.map(p => p.category || "Special Additions"))];
+      const cats = ["All", ...(hasCombos ? ["Combos", ...baseCats.filter(c => c !== "Combos")] : baseCats)];
       if (!cats.includes(activeCategory)) activeCategory = "All";
       categoryBar.innerHTML = cats.map(c => {
         const count = c === "All" ? products.length : products.filter(p => (p.category || "Special Additions") === c).length;
@@ -1694,7 +1833,7 @@
           : inCart
             ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold text-sm">-</button><span class="font-mono text-xs font-bold w-5 text-center text-amber-300">${inCart.qty}</span><button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold text-sm">+</button></div>`
             : `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">+ Add</button>`;
-        return `<div class="surface menu-card rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
+        return `<div class="surface menu-card rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider ${cat === "Combos" ? "text-emerald-300" : "text-amber-300"} font-bold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No matching items.</p>`;
     }
     function updateFloatingCartBar() { const count = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0); floatCartCount.textContent = count; floatCartSubtotal.textContent = `₹${sub}`; floatingCartBar?.classList.toggle("hidden", isAdmin || count === 0); }
@@ -1931,7 +2070,7 @@
     function renderAdmin() {
       const ok = !!currentUser?.isStaff; if (!ok) return;
       staffControlsSection.classList.toggle("opacity-60", !ok);
-      renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips(); refreshVoiceList(); syncSoundUI();
+      renderStaffCombos(); renderOrdersList(); renderStats(); syncAllDynamicCopy(); renderShiftUI(); renderAllowlistChips(); refreshVoiceList(); syncSoundUI();
       if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel();
       adminProductList.innerHTML = products.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-sm"><div><span class="font-semibold">${escapeHtml(p.name)}</span> <span class="text-xs text-stone-400">(${escapeHtml(p.category || "Special Additions")})</span> <span class="font-mono text-amber-300 ml-1">₹${p.price}</span></div><div class="flex gap-2"><button onclick="openPriceModal(${p.id})" class="text-xs bg-amber-950 text-amber-300 border border-amber-700 px-2.5 py-1 rounded-lg">Edit Price</button><button onclick="toggleStock(${p.id})" class="text-xs px-2.5 py-1 rounded-lg border ${p.inStock?'bg-emerald-950 text-emerald-300 border-emerald-700':'bg-red-950 text-red-300 border-red-700'}">${p.inStock?'In Stock':'Sold Out'}</button><button onclick="deleteProduct(${p.id})" class="text-xs text-red-400 px-2 py-1">Delete</button></div></div>`).join("");
     }
