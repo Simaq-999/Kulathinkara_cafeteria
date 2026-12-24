@@ -59,7 +59,8 @@
     }
     .menu-card { transition: transform 0.18s ease, border-color 0.18s ease; }
     .menu-card:hover { transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.35); }
-    #mapPicker { height: 290px; width: 100%; border-radius: 16px; z-index: 1; }
+    #mapPicker { height: 320px; width: 100%; border-radius: 16px; z-index: 1; }
+    .leaflet-container { background: #141210; font-family: "Inter", system-ui, sans-serif; }
     #introSplash { transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
     #introSplash.splash-hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
     @keyframes pulseRing {
@@ -435,7 +436,7 @@
           <p class="font-semibold text-amber-200">Schedule Hours (IST 0–23)</p>
           <div class="grid grid-cols-3 gap-2">
             <label class="space-y-1"><span class="text-stone-400">Drinks</span><input id="cfgDrinksHour" type="number" min="0" max="23" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
-            <label class="space-y-1"><span class="text-stone-400">BBQ/Del</span><input id="cfgBbqHour" type="number" min="0" max="23" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
+            <label class="space-y-1"><span class="text-stone-400">BBQ/Del</span><input id="cfgBbqHour" type="number" step="0.5" min="0" max="23" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
             <label class="space-y-1"><span class="text-stone-400">Close</span><input id="cfgCloseHour" type="number" min="0" max="23" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1.5 font-mono" /></label>
           </div>
           <button onclick="saveHoursButtons()" class="w-full bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">Apply Hours Everywhere</button>
@@ -569,22 +570,58 @@
     </section>
   </main>
 
-  <!-- Interactive Map Picker Modal -->
-  <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
-    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-3">
-      <div class="flex items-center justify-between">
+  <!-- Upgraded Interactive Map Picker Modal -->
+  <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="surface rounded-3xl w-full max-w-xl p-4 sm:p-5 space-y-3 border border-amber-400/25 max-h-[94vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="font-bold text-base text-amber-300">Choose Delivery Pin on Map</h3>
-          <p class="text-xs text-stone-400">Tap anywhere or drag the pin — no fake address names needed.</p>
+          <h3 class="font-display text-lg font-extrabold text-amber-300">Delivery Pin Picker</h3>
+          <p class="text-xs text-stone-400">Search a place, tap the map, or drag the pin. Shop marker is amber; dashed ring is max zone.</p>
         </div>
         <button onclick="closeMapModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <div id="mapPicker"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span id="mapPickedCoords" class="font-mono text-amber-300"></span>
+
+      <!-- Search + Layer Switcher -->
+      <div class="space-y-2">
         <div class="flex gap-2">
-          <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 text-stone-950 font-bold px-3 py-1.5 rounded-xl">My GPS</button>
-          <button type="button" onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl">Confirm Pin</button>
+          <input id="mapSearchInput" type="text" placeholder="Search road, junction, town (e.g. Bovikanam, Kasaragod)..."
+            onkeydown="if(event.key==='Enter') searchMapPlace()"
+            class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <button type="button" onclick="searchMapPlace()" class="bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl shrink-0">Search</button>
+        </div>
+        <div id="mapSearchResults" class="hidden rounded-xl bg-stone-950 border border-white/10 divide-y divide-white/10 max-h-32 overflow-y-auto text-xs"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex gap-1.5">
+            <button id="mapLayerStreetBtn" type="button" onclick="setMapLayer('street')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">Street</button>
+            <button id="mapLayerSatBtn" type="button" onclick="setMapLayer('satellite')" class="px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold">Satellite</button>
+            <button type="button" onclick="centerMapOnShop()" class="px-2.5 py-1 rounded-lg bg-stone-900 text-amber-200 border border-white/10 font-semibold">Shop</button>
+          </div>
+          <span id="mapZoneBadge" class="font-mono font-bold px-2.5 py-0.5 rounded-full bg-stone-900 text-stone-300 border border-white/10">No pin</span>
+        </div>
+      </div>
+
+      <div id="mapPicker"></div>
+
+      <!-- Saved Pins -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-stone-400 font-semibold">Saved Pins</span>
+          <button type="button" onclick="saveCurrentPinPreset()" class="text-emerald-300 hover:underline font-semibold">+ Save Current Pin</button>
+        </div>
+        <div id="savedPinsChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-white/10">
+        <div class="space-y-0.5">
+          <p id="mapPickedCoords" class="font-mono text-amber-300"></p>
+          <p id="mapPickedMeta" class="text-[11px] text-emerald-300 font-mono"></p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="copyPickedCoords()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 font-semibold px-2.5 py-1.5 rounded-xl border border-white/10">Copy</button>
+          <button type="button" onclick="clearCustomerPin()" class="bg-rose-950 hover:bg-rose-900 text-rose-200 font-semibold px-2.5 py-1.5 rounded-xl border border-rose-700/60">Clear</button>
+          <button type="button" onclick="centerMapOnGPS()" class="bg-sky-400 hover:bg-sky-300 text-stone-950 font-bold px-3 py-1.5 rounded-xl">My GPS</button>
+          <button type="button" onclick="confirmMapLocation()" class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl">Confirm Pin</button>
         </div>
       </div>
     </div>
@@ -721,6 +758,7 @@
     const MAX_VOICE_DATA_URL_CHARS = 700000;
     const SOUND_PREF_KEY = "kc_sound_enabled";
     const AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
+    const SAVED_PINS_KEY = "kc_saved_pins";
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -752,7 +790,7 @@
     const ONBOARDED_KEY = "kc_startup_done";
     let savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     let startupModalShownThisSession = false;
-    let authMode = "signin"; // "signin" | "signup"
+    let authMode = "signin";
     let authRequestInFlight = false;
     let authCooldownUntil = Number(sessionStorage.getItem(AUTH_COOLDOWN_KEY) || "0") || 0;
     let authCooldownTimer = null;
@@ -1033,6 +1071,7 @@
     shopConfig.coupons = shopConfig.coupons && typeof shopConfig.coupons === "object" ? shopConfig.coupons : {};
     let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null, shopConfigUnsubscribe = null;
     let customerCoords = JSON.parse(localStorage.getItem("kc_customer_pin") || "null");
+    let savedPins = JSON.parse(localStorage.getItem(SAVED_PINS_KEY) || "[]");
     let activeCustomerOrderId = localStorage.getItem("kc_last_order_doc") || null;
     let lastTrackedStatus = null;
     let customerOrderHistory = JSON.parse(localStorage.getItem("kc_order_history")) || [];
@@ -1053,7 +1092,14 @@
       });
     }
 
-    const formatHour12 = (h) => { const hour = ((Number(h) % 24) + 24) % 24; return `${hour % 12 === 0 ? 12 : hour % 12} ${hour >= 12 ? "PM" : "AM"}`; };
+    const formatHour12 = (h) => {
+      const num = Number(h) || 0;
+      const whole = Math.floor(((num % 24) + 24) % 24);
+      const mins = Math.round((num - Math.floor(num)) * 60);
+      const suffix = whole >= 12 ? "PM" : "AM";
+      const h12 = whole % 12 === 0 ? 12 : whole % 12;
+      return mins ? `${h12}:${String(mins).padStart(2, "0")} ${suffix}` : `${h12} ${suffix}`;
+    };
     function getISTMinutesAndLabel() {
       const now = new Date();
       const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
@@ -1177,30 +1223,194 @@
       catch (_) { return false; }
     }
 
-    // ======= LEAFLET MAP PICKER =======
-    let leafletMap = null, leafletMarker = null, tempPickedCoords = null;
+    // ======= UPGRADED LEAFLET MAP PICKER =======
+    let leafletMap = null, leafletMarker = null, shopMarker = null, zoneCircle = null, routeLine = null;
+    let streetTileLayer = null, satTileLayer = null, currentMapLayerMode = "street";
+    let tempPickedCoords = null, mapSearchDebounce = null;
+
+    function createPinIcon(color = "#10b981", label = "PIN") {
+      return L.divIcon({
+        className: "",
+        html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);">
+          <div style="background:${color};color:#090807;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.5);white-space:nowrap;">${label}</div>
+          <div style="width:12px;height:12px;background:${color};border:2px solid #fff;border-radius:999px;margin-top:-2px;"></div>
+        </div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+    }
+
+    function setMapLayer(mode) {
+      currentMapLayerMode = mode === "satellite" ? "satellite" : "street";
+      const streetBtn = document.getElementById("mapLayerStreetBtn");
+      const satBtn = document.getElementById("mapLayerSatBtn");
+      if (streetBtn) streetBtn.className = currentMapLayerMode === "street" ? "px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold";
+      if (satBtn) satBtn.className = currentMapLayerMode === "satellite" ? "px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold";
+      if (!leafletMap || !streetTileLayer || !satTileLayer) return;
+      if (currentMapLayerMode === "satellite") {
+        if (leafletMap.hasLayer(streetTileLayer)) leafletMap.removeLayer(streetTileLayer);
+        satTileLayer.addTo(leafletMap);
+      } else {
+        if (leafletMap.hasLayer(satTileLayer)) leafletMap.removeLayer(satTileLayer);
+        streetTileLayer.addTo(leafletMap);
+      }
+    }
+
     function ensureMapInitialized(centerLat, centerLng) {
       if (!window.L) return;
+      const shopLat = Number(shopConfig.lat), shopLng = Number(shopConfig.lng);
+      const radiusMeters = (Number(shopConfig.maxKm) || 10) * 1000;
+
       if (!leafletMap) {
-        leafletMap = L.map("mapPicker").setView([centerLat, centerLng], 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(leafletMap);
-        L.circle([shopConfig.lat, shopConfig.lng], { radius: (shopConfig.maxKm ?? 10) * 1000, color: "#f59e0b", fillOpacity: 0.06 }).addTo(leafletMap);
-        leafletMarker = L.marker([centerLat, centerLng], { draggable: true }).addTo(leafletMap);
+        leafletMap = L.map("mapPicker", { zoomControl: true }).setView([centerLat, centerLng], 15);
+        streetTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 19 });
+        satTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "© Esri", maxZoom: 19 });
+        streetTileLayer.addTo(leafletMap);
+
+        shopMarker = L.marker([shopLat, shopLng], { icon: createPinIcon("#f59e0b", "SHOP"), interactive: false }).addTo(leafletMap);
+        zoneCircle = L.circle([shopLat, shopLng], {
+          radius: radiusMeters,
+          color: "#f59e0b",
+          weight: 2,
+          dashArray: "6 6",
+          fillColor: "#f59e0b",
+          fillOpacity: 0.06
+        }).addTo(leafletMap);
+
+        leafletMarker = L.marker([centerLat, centerLng], { draggable: true, icon: createPinIcon("#10b981", "YOU") }).addTo(leafletMap);
         leafletMarker.on("dragend", () => { const p = leafletMarker.getLatLng(); setTempPin(p.lat, p.lng); });
         leafletMap.on("click", (e) => { leafletMarker.setLatLng(e.latlng); setTempPin(e.latlng.lat, e.latlng.lng); });
       } else {
+        shopMarker?.setLatLng([shopLat, shopLng]);
+        zoneCircle?.setLatLng([shopLat, shopLng]).setRadius(radiusMeters);
         leafletMap.setView([centerLat, centerLng], 15);
         leafletMarker.setLatLng([centerLat, centerLng]);
+        setMapLayer(currentMapLayerMode);
       }
       setTempPin(centerLat, centerLng);
-      setTimeout(() => leafletMap.invalidateSize(), 120);
+      renderSavedPinsChips();
+      setTimeout(() => leafletMap.invalidateSize(), 130);
     }
+
     function setTempPin(lat, lng) {
       tempPickedCoords = { lat, lng };
-      const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, lat, lng);
-      document.getElementById("mapPickedCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)} (${km.toFixed(1)} km)`;
+      const shopLat = Number(shopConfig.lat), shopLng = Number(shopConfig.lng);
+      const maxKm = Number(shopConfig.maxKm) || 10;
+      const km = calculateDistanceKm(shopLat, shopLng, lat, lng);
+      const inZone = km <= maxKm;
+      const etaMin = Math.max(18, Math.round(16 + km * 3.5));
+
+      document.getElementById("mapPickedCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      document.getElementById("mapPickedMeta").textContent = `${km.toFixed(2)} km from shop • Est. ${etaMin}–${etaMin + 12} min`;
+
+      const badge = document.getElementById("mapZoneBadge");
+      if (badge) {
+        badge.textContent = inZone ? `IN ZONE (${km.toFixed(1)} km)` : `OUTSIDE (${km.toFixed(1)} km)`;
+        badge.className = inZone
+          ? "font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600"
+          : "font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600";
+      }
+
+      if (leafletMap) {
+        if (routeLine) leafletMap.removeLayer(routeLine);
+        routeLine = L.polyline([[shopLat, shopLng], [lat, lng]], {
+          color: inZone ? "#10b981" : "#f43f5e",
+          weight: 3,
+          dashArray: "5 7",
+          opacity: 0.85
+        }).addTo(leafletMap);
+      }
     }
-    function openMapPicker() { const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng }; document.getElementById("mapModal").classList.remove("hidden"); ensureMapInitialized(start.lat, start.lng); }
+
+    function centerMapOnShop() {
+      const sLat = Number(shopConfig.lat), sLng = Number(shopConfig.lng);
+      leafletMap?.setView([sLat, sLng], 15);
+    }
+
+    function copyPickedCoords() {
+      if (!tempPickedCoords) return;
+      navigator.clipboard?.writeText(`${tempPickedCoords.lat.toFixed(5)}, ${tempPickedCoords.lng.toFixed(5)}`);
+      showToast("Pin coordinates copied.", "emerald");
+    }
+
+    function clearCustomerPin() {
+      customerCoords = null;
+      localStorage.removeItem("kc_customer_pin");
+      document.getElementById("custLocationStatus").textContent = "Pin cleared. Tap Pick on Map or GPS.";
+      closeMapModal();
+      renderCart();
+      showToast("Delivery pin cleared.", "amber");
+    }
+
+    function renderSavedPinsChips() {
+      const box = document.getElementById("savedPinsChips"); if (!box) return;
+      if (!savedPins.length) {
+        box.innerHTML = `<span class="text-[11px] text-stone-500">No saved pins yet.</span>`;
+        return;
+      }
+      box.innerHTML = savedPins.map((pin, idx) => `
+        <span class="inline-flex items-center gap-1 bg-stone-900 border border-white/10 text-amber-200 text-[11px] px-2.5 py-1 rounded-lg">
+          <button type="button" onclick="applySavedPin(${idx})" class="font-semibold hover:underline">${escapeHtml(pin.label || `Pin ${idx + 1}`)}</button>
+          <button type="button" onclick="removeSavedPin(${idx})" class="text-stone-400 hover:text-rose-300 font-bold">✕</button>
+        </span>
+      `).join("");
+    }
+    function saveCurrentPinPreset() {
+      if (!tempPickedCoords) return;
+      const label = prompt("Label for this pin (e.g. Home, Gate, Office):", `Pin ${savedPins.length + 1}`);
+      if (label === null) return;
+      savedPins = [{ label: (label || `Pin ${savedPins.length + 1}`).trim().slice(0, 20), lat: tempPickedCoords.lat, lng: tempPickedCoords.lng }, ...savedPins].slice(0, 4);
+      localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins));
+      renderSavedPinsChips();
+      showToast("Saved pin.", "emerald");
+    }
+    function applySavedPin(idx) {
+      const pin = savedPins[idx]; if (!pin) return;
+      leafletMap?.setView([pin.lat, pin.lng], 16);
+      leafletMarker?.setLatLng([pin.lat, pin.lng]);
+      setTempPin(pin.lat, pin.lng);
+    }
+    function removeSavedPin(idx) {
+      savedPins.splice(idx, 1);
+      localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins));
+      renderSavedPinsChips();
+    }
+
+    async function searchMapPlace() {
+      const q = (document.getElementById("mapSearchInput")?.value || "").trim();
+      const box = document.getElementById("mapSearchResults");
+      if (!q || !box) return;
+      box.innerHTML = `<div class="p-2.5 text-stone-400">Searching...</div>`;
+      box.classList.remove("hidden");
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(q + " Kerala India")}`);
+        const items = await res.json();
+        if (!Array.isArray(items) || !items.length) {
+          box.innerHTML = `<div class="p-2.5 text-stone-400">No places found.</div>`;
+          return;
+        }
+        box.innerHTML = items.map(it => `
+          <button type="button" onclick="selectSearchPlace(${Number(it.lat)}, ${Number(it.lon)})" class="w-full text-left p-2.5 hover:bg-stone-900 text-stone-200 truncate">
+            ${escapeHtml(it.display_name)}
+          </button>
+        `).join("");
+      } catch (_) {
+        box.innerHTML = `<div class="p-2.5 text-rose-300">Search unavailable. Tap map directly.</div>`;
+      }
+    }
+    function selectSearchPlace(lat, lng) {
+      document.getElementById("mapSearchResults")?.classList.add("hidden");
+      leafletMap?.setView([lat, lng], 16);
+      leafletMarker?.setLatLng([lat, lng]);
+      setTempPin(lat, lng);
+    }
+
+    function openMapPicker() {
+      const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng };
+      document.getElementById("mapSearchResults")?.classList.add("hidden");
+      document.getElementById("mapModal").classList.remove("hidden");
+      ensureMapInitialized(start.lat, start.lng);
+    }
     function closeMapModal() { document.getElementById("mapModal").classList.add("hidden"); }
     function centerMapOnGPS() { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => ensureMapInitialized(pos.coords.latitude, pos.coords.longitude), () => showToast("GPS denied.", "rose")); }
     function persistCustomerPin(coords) {
@@ -1212,7 +1422,7 @@
         : `Pin saved (${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
       renderCart();
     }
-    function confirmMapLocation() { if (!tempPickedCoords) return; persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); }
+    function confirmMapLocation() { if (!tempPickedCoords) return; persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); showToast("Delivery pin confirmed.", "emerald"); }
     function getCustomerLocation() {
       if (!navigator.geolocation) return openMapPicker();
       navigator.geolocation.getCurrentPosition(pos => {
@@ -1275,10 +1485,7 @@
       if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
       staffOnShift = !!active; renderShiftUI();
       if (active) {
-        soundEnabled = true;
-        localStorage.setItem(SOUND_PREF_KEY, "true");
-        syncSoundUI();
-        await ensureAudioReady();
+        soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await ensureAudioReady();
       } else {
         turnOffSoundCompletely(false);
       }
@@ -1291,9 +1498,7 @@
       if (code === "auth/too-many-requests") {
         startAuthCooldown(120);
         const msg = "Too many attempts from this device/network. Wait 2 minutes or try another network/VPN.";
-        setAuthFeedback(msg, "err");
-        showToast(msg, "rose");
-        return;
+        setAuthFeedback(msg, "err"); showToast(msg, "rose"); return;
       }
       const friendly = {
         "auth/invalid-email": "Enter a valid email address.",
@@ -1303,44 +1508,27 @@
         "auth/email-already-in-use": "This email already has an account. Switch to Sign In."
       }[code];
       const msg = friendly || (code ? `${code}: ${e.message}` : (e?.message || fallback));
-      setAuthFeedback(msg, "err");
-      showToast(msg, "rose");
+      setAuthFeedback(msg, "err"); showToast(msg, "rose");
     }
 
     async function submitEmailAuth() {
       if (authRequestInFlight) return;
       const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000));
-      if (left > 0) {
-        setAuthFeedback(`Cooldown active. Please wait ${left}s before trying again.`, "warn");
-        return;
-      }
+      if (left > 0) { setAuthFeedback(`Cooldown active. Please wait ${left}s before trying again.`, "warn"); return; }
       const email = normalizeEmail(staffEmailInput?.value || "");
       const password = staffPasswordInput?.value || "";
-      if (!email || !password) {
-        setAuthFeedback("Enter both email and password.", "warn");
-        return showToast("Enter email and password.", "rose");
-      }
-      if (!email.includes("@")) {
-        setAuthFeedback("Enter a valid email address.", "warn");
-        return;
-      }
+      if (!email || !password) { setAuthFeedback("Enter both email and password.", "warn"); return showToast("Enter email and password.", "rose"); }
+      if (!email.includes("@")) { setAuthFeedback("Enter a valid email address.", "warn"); return; }
       if (!auth) return showToast("Auth not ready.", "rose");
 
-      authRequestInFlight = true;
-      syncAuthControls();
+      authRequestInFlight = true; syncAuthControls();
       setAuthFeedback(authMode === "signup" ? "Creating account..." : "Signing in...", "warn");
 
       try {
         if (authMode === "signup") {
           const confirmPass = authConfirmPasswordInput?.value || "";
-          if (password.length < 6) {
-            setAuthFeedback("Password must be at least 6 characters.", "warn");
-            return;
-          }
-          if (password !== confirmPass) {
-            setAuthFeedback("Passwords do not match.", "warn");
-            return;
-          }
+          if (password.length < 6) { setAuthFeedback("Password must be at least 6 characters.", "warn"); return; }
+          if (password !== confirmPass) { setAuthFeedback("Passwords do not match.", "warn"); return; }
           const cred = await auth.createUserWithEmailAndPassword(email, password);
           const uid = cred.user?.uid;
           const profilePayload = {
@@ -1351,77 +1539,49 @@
           };
           if (uid && db) {
             const isStaff = await isEmailAllowlisted(email);
-            await db.collection("users").doc(uid).set({
-              email,
-              role: isStaff ? "staff" : "customer",
-              profile: profilePayload,
-              createdAt: Date.now()
-            }, { merge: true });
+            await db.collection("users").doc(uid).set({ email, role: isStaff ? "staff" : "customer", profile: profilePayload, createdAt: Date.now() }, { merge: true });
           }
-          staffPasswordInput.value = "";
-          authConfirmPasswordInput.value = "";
-          setAuthFeedback("", "neutral");
-          localStorage.setItem(ONBOARDED_KEY, "1");
-          closeStartupLoginModal();
+          staffPasswordInput.value = ""; authConfirmPasswordInput.value = "";
+          setAuthFeedback("", "neutral"); localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal();
           showToast("Account created and signed in.", "emerald");
         } else {
           await auth.signInWithEmailAndPassword(email, password);
-          staffPasswordInput.value = "";
-          setAuthFeedback("", "neutral");
-          localStorage.setItem(ONBOARDED_KEY, "1");
-          closeStartupLoginModal();
+          staffPasswordInput.value = ""; setAuthFeedback("", "neutral"); localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal();
           showToast("Signed in.", "emerald");
         }
       } catch (e) {
         handleAuthError(e, authMode === "signup" ? "Sign-up failed" : "Sign-in failed");
       } finally {
-        authRequestInFlight = false;
-        syncAuthControls();
+        authRequestInFlight = false; syncAuthControls();
       }
     }
 
     async function signOutUserAccount() {
-      turnOffSoundCompletely(false);
-      stopOrderVoice();
-      staffOnShift = false;
-      renderShiftUI();
-      orders = [];
-      renderOrdersList();
-      renderStats();
-      setViewAdmin(false);
+      turnOffSoundCompletely(false); stopOrderVoice(); staffOnShift = false; renderShiftUI();
+      orders = []; renderOrdersList(); renderStats(); setViewAdmin(false);
       if (auth) await auth.signOut();
-      switchAuthMode("signin");
-      syncAuthModalState();
+      switchAuthMode("signin"); syncAuthModalState();
       showToast("Logged out. Enter your email & password to sign in again.", "amber");
     }
 
     async function sendStaffPasswordReset() {
       if (authRequestInFlight) return;
       const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000));
-      if (left > 0) {
-        setAuthFeedback(`Cooldown active. Please wait ${left}s before resetting.`, "warn");
-        return;
-      }
+      if (left > 0) { setAuthFeedback(`Cooldown active. Please wait ${left}s before resetting.`, "warn"); return; }
       const email = normalizeEmail(staffEmailInput?.value || currentUser?.email || "");
-      if (!email || !email.includes("@")) {
-        setAuthFeedback("Enter your account email above, then tap Reset Password.", "warn");
-        return showToast("Enter your email first.", "rose");
-      }
+      if (!email || !email.includes("@")) { setAuthFeedback("Enter your account email above, then tap Reset Password.", "warn"); return showToast("Enter your email first.", "rose"); }
       if (!auth) return showToast("Auth not ready.", "rose");
 
-      authRequestInFlight = true;
-      syncAuthControls();
+      authRequestInFlight = true; syncAuthControls();
       try {
         await auth.sendPasswordResetEmail(email);
         startAuthCooldown(30);
-        const msg = `Reset link sent to ${email}. Check Inbox & Spam (allowlisted domains must match).`;
-        setAuthFeedback(msg, "ok");
-        showToast(msg, "emerald");
+        const msg = `Reset link sent to ${email}. Check Inbox & Spam.`;
+        setAuthFeedback(msg, "ok"); showToast(msg, "emerald");
       } catch (e) {
         handleAuthError(e, "Reset failed");
       } finally {
-        authRequestInFlight = false;
-        syncAuthControls();
+        authRequestInFlight = false; syncAuthControls();
       }
     }
 
@@ -1445,9 +1605,10 @@
           const d = await db.collection("staffUsers").doc(user.uid).get();
           if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = Boolean(d.data().onShift); }
         } catch (_) {}
-        if (!isStaff && userEmailNorm && await isEmailAllowlisted(userEmailNorm)) {
-          role = "staff"; isStaff = true;
-          try { await db.collection("staffUsers").doc(user.uid).set({ role: "staff", email: userEmailNorm, promotedAt: Date.now() }, { merge: true }); } catch (_) {}
+        if (userEmailNorm && await isEmailAllowlisted(userEmailNorm)) {
+          if (!isStaff || role === "customer") { role = "staff"; isStaff = true; }
+          try { await db.collection("staffUsers").doc(user.uid).set({ role: role === "dev" ? "dev" : "staff", email: userEmailNorm, promotedAt: Date.now() }, { merge: true }); }
+          catch (_) { showToast("Allowlisted, but Firestore rules blocked staffUsers write.", "amber"); }
         }
         try {
           const uDoc = await db.collection("users").doc(user.uid).get();
@@ -1469,15 +1630,12 @@
       document.getElementById("voiceToggleBtn")?.classList.toggle("hidden", !isStaff);
       devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = isStaff ? `${currentUser.email || currentUser.uid} • Staff` : "Customer";
-      updateAccountButtonLabel();
-      syncAuthModalState();
+      updateAccountButtonLabel(); syncAuthModalState();
       if (!isStaff && isAdmin) setViewAdmin(false);
       if (isStaff) { syncSoundUI(); renderAdmin(); }
     }
 
-    async function logoutStaff() {
-      await signOutUserAccount();
-    }
+    async function logoutStaff() { await signOutUserAccount(); }
 
     async function executeCommand(overrideRaw) {
       if (currentUser?.role !== "dev") return;
@@ -1504,97 +1662,28 @@
     let retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
 
     function syncSoundUI() {
-      const btn = document.getElementById("enableSoundBtn");
-      const status = document.getElementById("soundStatusText");
+      const btn = document.getElementById("enableSoundBtn"), status = document.getElementById("soundStatusText");
       if (btn) {
         btn.textContent = soundEnabled ? "Sound ON" : "Enable Sound";
-        btn.className = soundEnabled
-          ? "bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl"
-          : "bg-stone-800 border border-amber-400/50 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl";
+        btn.className = soundEnabled ? "bg-emerald-400 text-stone-950 text-xs font-bold px-3.5 py-2 rounded-xl" : "bg-stone-800 border border-amber-400/50 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-xl";
       }
-      if (status) {
-        status.textContent = soundEnabled
-          ? "Always ON until you tap Sound Off or End Work • 5s chime • repeats every 5m."
-          : "Sound manually turned OFF. Tap Enable Sound or Start Work to turn back on.";
-      }
+      if (status) status.textContent = soundEnabled ? "Always ON until you tap Sound Off or End Work • 5s chime • repeats every 5m." : "Sound manually turned OFF. Tap Enable Sound or Start Work to turn back on.";
     }
-
     async function ensureAudioReady() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        try { await audioCtx.resume(); } catch (_) {}
-      }
+      if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (_) {} }
       return audioCtx;
     }
-
-    function autoUnlockAudioOnGesture() {
-      if (!soundEnabled || !currentUser?.isStaff) return;
-      ensureAudioReady();
-    }
-    window.addEventListener("pointerdown", autoUnlockAudioOnGesture, { passive: true });
-    window.addEventListener("keydown", autoUnlockAudioOnGesture, { passive: true });
-
-    async function enableSound() {
-      soundEnabled = true;
-      localStorage.setItem(SOUND_PREF_KEY, "true");
-      syncSoundUI();
-      const ctx = await ensureAudioReady();
-      if (ctx) await playFiveSecondBurst();
-      showToast("Notification sound locked ON.", "emerald");
-    }
-
-    function turnOffSoundCompletely(showMessage = true) {
-      soundEnabled = false;
-      localStorage.setItem(SOUND_PREF_KEY, "false");
-      stopAlarm();
-      stopOrderVoice();
-      syncSoundUI();
-      if (showMessage) showToast("Sound turned OFF manually.", "amber");
-    }
-
-    function playTone(ctx, f, t, d, v = 0.35) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "triangle"; o.frequency.setValueAtTime(f, t);
-      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.03);
-    }
-    async function playFiveSecondBurst() {
-      const ctx = await ensureAudioReady();
-      if (!ctx) return;
-      const s = ctx.currentTime + 0.04;
-      for (let t = 0; t < 4.6; t += 0.92) {
-        playTone(ctx, 880, s + t, 0.22, 0.38);
-        playTone(ctx, 1175, s + t + 0.24, 0.22, 0.38);
-        playTone(ctx, 1568, s + t + 0.48, 0.3, 0.42);
-      }
-    }
-    function scheduleFiveMinuteReminder() {
-      if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout);
-      retryFiveMinTimeout = setTimeout(() => {
-        if (!activeAlarmOrder || !staffOnShift) return;
-        if (!orders.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) return stopAlarm();
-        alarmCycles += 1; alarmEscalationNote.textContent = `Reminder #${alarmCycles} (5m)`;
-        if (soundEnabled) playFiveSecondBurst();
-        speakOrder(activeAlarmOrder);
-        scheduleFiveMinuteReminder();
-      }, 5 * 60 * 1000);
-    }
-    function startAlarm(order) {
-      if (!staffOnShift) return;
-      activeAlarmOrder = order; alarmCycles = 1;
-      alarmOrderText.textContent = `${order.orderId} • ${order.name} (₹${order.total})`;
-      alarmEscalationNote.textContent = "5s • 5m retry"; alarmBanner.classList.remove("hidden");
-      if (soundEnabled) playFiveSecondBurst();
-      speakOrder(order);
-      scheduleFiveMinuteReminder();
-      if ("Notification" in window && Notification.permission === "granted") new Notification("New Order", { body: `${order.orderId} • ₹${order.total}` });
-    }
-    function stopAlarm() {
-      if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; }
-      activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden");
-    }
+    window.addEventListener("pointerdown", () => { if (soundEnabled && currentUser?.isStaff) ensureAudioReady(); }, { passive: true });
+    window.addEventListener("keydown", () => { if (soundEnabled && currentUser?.isStaff) ensureAudioReady(); }, { passive: true });
+    async function enableSound() { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); const ctx = await ensureAudioReady(); if (ctx) await playFiveSecondBurst(); showToast("Notification sound locked ON.", "emerald"); }
+    function turnOffSoundCompletely(showMessage = true) { soundEnabled = false; localStorage.setItem(SOUND_PREF_KEY, "false"); stopAlarm(); stopOrderVoice(); syncSoundUI(); if (showMessage) showToast("Sound turned OFF manually.", "amber"); }
+    function playTone(ctx, f, t, d, v = 0.35) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.03); }
+    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4.6; t += 0.92) { playTone(ctx, 880, s + t, 0.22, 0.38); playTone(ctx, 1175, s + t + 0.24, 0.22, 0.38); playTone(ctx, 1568, s + t + 0.48, 0.3, 0.42); } }
+    function scheduleFiveMinuteReminder() { if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = setTimeout(() => { if (!activeAlarmOrder || !staffOnShift) return; if (!orders.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) return stopAlarm(); alarmCycles += 1; alarmEscalationNote.textContent = `Reminder #${alarmCycles} (5m)`; if (soundEnabled) playFiveSecondBurst(); speakOrder(activeAlarmOrder); scheduleFiveMinuteReminder(); }, 5 * 60 * 1000); }
+    function startAlarm(order) { if (!staffOnShift) return; activeAlarmOrder = order; alarmCycles = 1; alarmOrderText.textContent = `${order.orderId} • ${order.name} (₹${order.total})`; alarmEscalationNote.textContent = "5s • 5m retry"; alarmBanner.classList.remove("hidden"); if (soundEnabled) playFiveSecondBurst(); speakOrder(order); scheduleFiveMinuteReminder(); if ("Notification" in window && Notification.permission === "granted") new Notification("New Order", { body: `${order.orderId} • ₹${order.total}` }); }
+    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden"); }
     function requestBrowserNotifications() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
 
     // Menu & Cart
@@ -1645,19 +1734,10 @@
 
     async function saveMenuToFirestore() {
       if (!db || !currentUser?.isStaff) return false;
-      try {
-        await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true });
-        return true;
-      } catch (e) {
-        showToast(`Menu sync failed: ${e?.message || "Missing or insufficient permissions."}`, "rose");
-        return false;
-      }
+      try { await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }); return true; }
+      catch (e) { showToast(`Menu sync failed: ${e?.message || "Missing or insufficient permissions."}`, "rose"); return false; }
     }
-    async function seedMenuToFirestore() {
-      if (!db || !currentUser?.isStaff) return showToast("Staff login required.", "rose");
-      const ok = await saveMenuToFirestore();
-      if (ok) showToast(`Synced ${products.length} items to all users.`, "emerald");
-    }
+    async function seedMenuToFirestore() { if (!db || !currentUser?.isStaff) return showToast("Staff login required.", "rose"); const ok = await saveMenuToFirestore(); if (ok) showToast(`Synced ${products.length} items to all users.`, "emerald"); }
     function loadMenuFromFirestore() {
       if (!db) return;
       if (menuUnsubscribe) { menuUnsubscribe(); menuUnsubscribe = null; }
@@ -1665,22 +1745,15 @@
         if (!d.exists) return;
         const cloudItems = Array.isArray(d.data()?.items) ? d.data().items : null;
         if (!cloudItems || !cloudItems.length) return;
-        products = cloudItems;
-        localStorage.setItem("kc_products", JSON.stringify(products));
-        renderCategories();
-        renderProducts();
-        if (isAdmin && currentUser?.isStaff) renderAdmin();
-      }, err => {
-        console.warn("Menu snapshot fallback (Firestore rules):", err?.code || err?.message);
-      });
+        products = cloudItems; localStorage.setItem("kc_products", JSON.stringify(products));
+        renderCategories(); renderProducts(); if (isAdmin && currentUser?.isStaff) renderAdmin();
+      }, err => { console.warn("Menu snapshot fallback:", err?.code || err?.message); });
     }
 
     function toggleInStockOnly() {
       inStockOnly = !inStockOnly;
       const btn = document.getElementById("inStockToggleBtn");
-      btn.className = inStockOnly
-        ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-2.5 text-xs font-bold text-emerald-200 whitespace-nowrap"
-        : "rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap";
+      btn.className = inStockOnly ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-2.5 text-xs font-bold text-emerald-200 whitespace-nowrap" : "rounded-xl bg-stone-900/90 border border-white/10 px-3.5 py-2.5 text-xs font-bold text-stone-300 hover:text-emerald-300 whitespace-nowrap";
       renderProducts();
     }
     function clearSearch() { searchInput.value = ""; renderProducts(); }
@@ -1708,18 +1781,13 @@
         return `<button type="button" data-category="${escapeHtml(c)}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${escapeHtml(c)} <span class="opacity-70 font-mono">${count}</span></button>`;
       }).join("");
       categoryBar.querySelectorAll(".cat-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.category || "All";
-          renderCategories();
-          renderProducts();
-        });
+        btn.addEventListener("click", () => { activeCategory = btn.dataset.category || "All"; renderCategories(); renderProducts(); });
       });
     }
     function renderProducts() {
       const sched = getScheduleState(), q = (searchInput?.value || "").toLowerCase(), sort = sortSelect?.value || "default";
       let list = products.filter(p => {
-        const cat = p.category || "Special Additions";
-        const name = String(p.name || "");
+        const cat = p.category || "Special Additions", name = String(p.name || "");
         return (activeCategory === "All" || cat === activeCategory) && name.toLowerCase().includes(q) && (!inStockOnly || p.inStock);
       });
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
@@ -1727,8 +1795,7 @@
       if (sort === "fav") list.sort((a, b) => (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0));
       const bbqLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16);
       productGrid.innerHTML = list.map(p => {
-        const cat = p.category || "Special Additions";
-        const canAdd = p.inStock && isCategoryAvailable(cat, sched);
+        const cat = p.category || "Special Additions", canAdd = p.inStock && isCategoryAvailable(cat, sched);
         const badge = !p.inStock ? "Sold Out" : (cat === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel}` : "Closed");
         const inCart = cart.find(i => i.id === p.id);
         const actionHtml = !canAdd
@@ -1743,9 +1810,7 @@
     function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
     function addToCart(id) {
       const p = products.find(x => x.id === id);
-      if (!p || !p.inStock || !isCategoryAvailable(p.category || "Special Additions", getScheduleState())) {
-        return showToast("Item unavailable right now.", "rose");
-      }
+      if (!p || !p.inStock || !isCategoryAvailable(p.category || "Special Additions", getScheduleState())) return showToast("Item unavailable right now.", "rose");
       const ex = cart.find(x => x.id === id);
       if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
       saveLocal(); updateCartBadge(); renderProducts(); showToast(`Added ${p.name}`, "emerald");
@@ -1775,10 +1840,7 @@
       deliveryFeeLabel.textContent = d.isFree ? `Delivery (FREE ≥ ₹${freeMin})` : (d.distanceKm !== null ? `Delivery (${d.distanceKm.toFixed(1)} km)` : "Delivery (Pin map)");
       cartDeliveryFee.textContent = d.isFree ? "FREE" : `₹${d.fee}`;
       cartTotal.textContent = `₹${dSub + d.fee}`;
-      if (d.distanceKm !== null && !d.outOfRange) {
-        const minEta = Math.max(20, Math.round(18 + d.distanceKm * 3.5));
-        cartEtaEstimate.textContent = `Est. delivery: ${minEta}–${minEta + 12} mins`;
-      } else { cartEtaEstimate.textContent = ""; }
+      if (d.distanceKm !== null && !d.outOfRange) { const minEta = Math.max(20, Math.round(18 + d.distanceKm * 3.5)); cartEtaEstimate.textContent = `Est. delivery: ${minEta}–${minEta + 12} mins`; } else { cartEtaEstimate.textContent = ""; }
       const err = !sched.deliveryOpen ? "Delivery OFF" : (!customerCoords ? "Tap Pick on Map or GPS" : (d.belowMinimum ? `Min ₹${minOrder}` : (d.outOfRange ? `Max ${maxKm} km` : "")));
       deliveryRuleMsg.className = err ? "text-[11px] text-red-400 font-semibold" : "text-[11px] text-emerald-400";
       deliveryRuleMsg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free delivery at ₹${freeMin}`);
@@ -1796,11 +1858,7 @@
         </div>
       `).join("") || `<p class="text-stone-500">No recent orders.</p>`;
     }
-    function copyHistorySummary(idx) {
-      const h = customerOrderHistory[idx]; if (!h) return;
-      const lines = [`Kulathinkara • ${h.orderId}`, ...(h.items || []).map(i => `- ${i.name} x${i.qty}`), `Total: ₹${h.total}`].join("\n");
-      navigator.clipboard?.writeText(lines); showToast("Receipt copied.", "emerald");
-    }
+    function copyHistorySummary(idx) { const h = customerOrderHistory[idx]; if (!h) return; navigator.clipboard?.writeText([`Kulathinkara • ${h.orderId}`, ...(h.items || []).map(i => `- ${i.name} x${i.qty}`), `Total: ₹${h.total}`].join("\n")); showToast("Receipt copied.", "emerald"); }
     function reorderHistoryIndex(idx) { const h = customerOrderHistory[idx]; if (!h?.items) return; cart = h.items.map(i => ({ ...i })); saveLocal(); updateCartBadge(); renderProducts(); openCart(); }
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); showToast("History cleared.", "amber"); }
     function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast(`Copied ${id}`, "emerald"); } }
@@ -1814,8 +1872,7 @@
       const uid = auth?.currentUser?.uid; if (!uid || !db) return showToast("Connection not ready.", "rose");
 
       savedProfile = { name, phone, address: landmark, payment: custPayment.value };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
-      updateAccountButtonLabel();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile)); updateAccountButtonLabel();
 
       const orderId = "KC-" + Date.now().toString().slice(-5);
       const data = {
@@ -1838,9 +1895,7 @@
     }
     function renderCustomerTracker(o) {
       if (!o) return;
-      if (lastTrackedStatus && lastTrackedStatus !== o.status && !isAdmin) {
-        showToast(`Order ${o.orderId}: ${o.status}`, o.status === "Cancelled" ? "rose" : "emerald");
-      }
+      if (lastTrackedStatus && lastTrackedStatus !== o.status && !isAdmin) showToast(`Order ${o.orderId}: ${o.status}`, o.status === "Cancelled" ? "rose" : "emerald");
       lastTrackedStatus = o.status;
       const steps = ["Pending", "Preparing", "Out for Delivery", "Delivered"], idx = steps.indexOf(o.status);
       const copy = { "Pending": "Waiting for staff confirmation.", "Preparing": "Kitchen is preparing your order.", "Out for Delivery": "Rider is on the way!", "Delivered": "Delivered — enjoy!" };
@@ -1855,17 +1910,11 @@
     function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
     function nextOrderPage() { orderPage++; renderOrdersList(); }
     function setLiveBadge(t, c) { liveBadge.textContent = t; liveBadge.className = `text-xs px-2.5 py-0.5 rounded-full font-bold ${c}`; }
-    function detachOrderListeners() {
-      if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; }
-      if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; }
-    }
+    function detachOrderListeners() { if (ordersUnsubscribe) { ordersUnsubscribe(); ordersUnsubscribe = null; } if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; } }
     function attachCustomerOrderTracker() {
       if (customerTrackerUnsubscribe) { customerTrackerUnsubscribe(); customerTrackerUnsubscribe = null; }
       if (!db || !activeCustomerOrderId || !auth?.currentUser) return;
-      customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(
-        d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }),
-        () => {}
-      );
+      customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }), () => {});
     }
     function attachOrderListeners() {
       detachOrderListeners(); attachCustomerOrderTracker();
@@ -1876,10 +1925,7 @@
         if (initialLoadDone && staffOnShift) { const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (fresh) startAlarm(fresh); }
         if (activeAlarmOrder && !next.some(o => o.docId === activeAlarmOrder.docId && o.status === "Pending")) stopAlarm();
         knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
-      }, err => {
-        setLiveBadge("Rules Error", "bg-rose-950 text-rose-300 border border-rose-700");
-        showToast(`Orders sync: ${err?.message || "Missing or insufficient permissions."}`, "rose");
-      });
+      }, err => { setLiveBadge("Rules Error", "bg-rose-950 text-rose-300 border border-rose-700"); showToast(`Orders sync: ${err?.message || "Missing or insufficient permissions."}`, "rose"); });
     }
     function renderStats() {
       statOrdersCount.textContent = orders.length;
@@ -1898,8 +1944,8 @@
     }
     function copyOrderTicket(docId) {
       const o = orders.find(x => x.docId === docId); if (!o) return;
-      const ticket = [`=== ${o.orderId} ===`, `Customer: ${o.name} (${o.phone})`, `Payment: ${o.payment} • ₹${o.total}`, ...(o.items || []).map(i => `• ${i.name} x${i.qty}`), o.notes ? `Note: ${o.notes}` : "", `Addr: ${o.address}`].filter(Boolean).join("\n");
-      navigator.clipboard?.writeText(ticket); showToast("Ticket copied.", "emerald");
+      navigator.clipboard?.writeText([`=== ${o.orderId} ===`, `Customer: ${o.name} (${o.phone})`, `Payment: ${o.payment} • ₹${o.total}`, ...(o.items || []).map(i => `• ${i.name} x${i.qty}`), o.notes ? `Note: ${o.notes}` : "", `Addr: ${o.address}`].filter(Boolean).join("\n"));
+      showToast("Ticket copied.", "emerald");
     }
     function toggleStockInfoPanel() { stockInfoPanel.classList.toggle("hidden"); if (!stockInfoPanel.classList.contains("hidden")) renderStockInfoPanel(); }
     function renderStockInfoPanel() {
@@ -1927,18 +1973,13 @@
       if (activeAlarmOrder?.docId === docId && status !== "Pending") { stopAlarm(); stopOrderVoice(); }
       const eta = document.getElementById(`eta-${docId}`)?.value.trim() || "";
       const up = { status, updatedAt: Date.now() }; if (eta) up.eta = eta;
-      try {
-        await db.collection("orders").doc(docId).update(up);
-        showToast(status === "Preparing" ? "Order accepted → Preparing" : `Order → ${status}`, "emerald");
-      } catch (e) {
-        showToast(`Status update failed: ${e?.message || "permission denied"}`, "rose");
-      }
+      try { await db.collection("orders").doc(docId).update(up); showToast(status === "Preparing" ? "Order accepted → Preparing" : `Order → ${status}`, "emerald"); }
+      catch (e) { showToast(`Status update failed: ${e?.message || "permission denied"}`, "rose"); }
     }
     function addProduct() { if (!currentUser?.isStaff) return; const name = newProdName.value.trim(), price = +newProdPrice.value, category = newProdCat.value.trim() || "Special Additions"; if (!name || !price) return; products.unshift({ id: Date.now(), name, price, category, inStock: true }); saveLocal(); saveMenuToFirestore(); [newProdName, newProdPrice, newProdCat].forEach(i => (i.value = "")); renderAdmin(); renderCategories(); renderProducts(); }
     function toggleStock(id) { if (!currentUser?.isStaff) return; const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
     function restockAllProducts() { if (!currentUser?.isStaff) return; products = products.map(p => ({ ...p, inStock: true })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All items restocked.", "emerald"); }
     function deleteProduct(id) { if (!currentUser?.isStaff) return; products = products.filter(x => x.id !== id); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderCategories(); renderProducts(); }
-
     async function deleteOrder(docId, orderIdLabel) {
       if (!currentUser?.isStaff) return;
       if (!confirm(`Permanently delete order ${orderIdLabel || docId}?`)) return;
@@ -2016,9 +2057,7 @@
     syncSoundUI(); syncAuthControls(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./firebase-messaging-sw.js")
-          .catch((err) => console.warn("SW registration failed:", err));
+        navigator.serviceWorker.register("./firebase-messaging-sw.js").catch((err) => console.warn("SW registration failed:", err));
       });
     }
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
