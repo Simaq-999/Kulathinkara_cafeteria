@@ -240,6 +240,60 @@
     </div>
   </div>
 
+  <!-- Share App Modal (Fallback for desktop / community apps) -->
+  <div id="shareAppModal" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface rounded-3xl w-full max-w-md p-5 space-y-4 border border-amber-400/30">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Community Share</p>
+          <h3 class="font-display text-xl font-extrabold text-white">Share Kulathinkara</h3>
+          <p class="text-xs text-stone-400 mt-0.5">Send the app link to WhatsApp, Telegram, Discord, or copy it.</p>
+        </div>
+        <button onclick="closeShareModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <a id="shareWaLink" target="_blank" rel="noopener" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 py-2.5 px-3 rounded-xl text-center">WhatsApp</a>
+        <a id="shareTgLink" target="_blank" rel="noopener" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 py-2.5 px-3 rounded-xl text-center">Telegram</a>
+        <a id="shareXLink" target="_blank" rel="noopener" class="bg-stone-800 hover:bg-stone-700 border border-white/10 text-stone-100 py-2.5 px-3 rounded-xl text-center">X / Twitter</a>
+        <button type="button" onclick="copyShareLink()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 py-2.5 px-3 rounded-xl font-extrabold">Copy Link</button>
+      </div>
+
+      <div class="rounded-xl bg-stone-950 border border-white/10 p-2.5 flex items-center gap-2">
+        <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-amber-200 focus:outline-none" />
+        <button type="button" onclick="copyShareLink()" class="text-[11px] font-bold text-emerald-300 shrink-0">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Help Modal (for iOS / browsers without beforeinstallprompt) -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface rounded-3xl w-full max-w-md p-5 space-y-3 border border-emerald-400/30">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Install Web App</p>
+          <h3 class="font-display text-xl font-extrabold text-white">Add to Home Screen</h3>
+        </div>
+        <button onclick="closeInstallGuideModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="space-y-2 text-xs text-stone-300">
+        <div class="rounded-xl bg-stone-950 border border-white/10 p-3">
+          <p class="font-bold text-amber-300">Android (Chrome / Edge / Brave)</p>
+          <p class="mt-0.5">Tap the browser menu <span class="font-mono">⋮</span> → <span class="font-semibold text-white">Install app</span> or <span class="font-semibold text-white">Add to Home screen</span>.</p>
+        </div>
+        <div class="rounded-xl bg-stone-950 border border-white/10 p-3">
+          <p class="font-bold text-amber-300">iPhone / iPad (Safari)</p>
+          <p class="mt-0.5">Tap <span class="font-semibold text-white">Share</span> → <span class="font-semibold text-white">Add to Home Screen</span>.</p>
+        </div>
+        <div class="rounded-xl bg-stone-950 border border-white/10 p-3">
+          <p class="font-bold text-amber-300">Desktop (Chrome / Edge)</p>
+          <p class="mt-0.5">Click the install icon in the address bar or menu → <span class="font-semibold text-white">Install Kulathinkara</span>.</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeInstallGuideModal()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs py-2.5 rounded-xl">Got It</button>
+    </div>
+  </div>
+
   <!-- Offline Banner -->
   <div id="offlineBanner" class="hidden fixed inset-x-0 bottom-0 z-[90] bg-amber-950/95 border-t border-amber-400/40 text-amber-200 px-4 py-2 text-center text-xs font-semibold">
     You are currently offline. Cart &amp; menu browsing remain available; live orders will sync on reconnect.
@@ -279,9 +333,16 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- Always-visible Install App button (triggers native prompt when ready, otherwise shows guide) -->
         <button id="topInstallAppBtn" type="button" onclick="installPWA()"
-          class="hidden bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
+          class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
           ⬇ Install App
+        </button>
+
+        <!-- Share App button -->
+        <button id="topShareAppBtn" type="button" onclick="shareApp()"
+          class="bg-stone-800 hover:bg-stone-700 text-emerald-200 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/30 whitespace-nowrap shrink-0">
+          📤 Share
         </button>
 
         <button onclick="openStartupLoginModal()" id="accountBtn"
@@ -317,8 +378,12 @@
           🔊 Voice
         </button>
         <button id="installAppBtn" onclick="installPWA(); closeHeaderDrawer();"
-          class="hidden bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-bold px-3 py-2 rounded-xl">
+          class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-bold px-3 py-2 rounded-xl">
           ⬇ Install App
+        </button>
+        <button type="button" onclick="shareApp(); closeHeaderDrawer();"
+          class="bg-stone-800 hover:bg-stone-700 text-emerald-200 font-bold px-3 py-2 rounded-xl border border-emerald-500/30">
+          📤 Share App
         </button>
         <button type="button" onclick="dismissSplash(false); closeHeaderDrawer();"
           class="bg-stone-900 hover:bg-stone-800 text-stone-200 font-semibold px-3 py-2 rounded-xl border border-white/10">
@@ -1103,7 +1168,7 @@
     window.addEventListener("offline", syncNetworkBanner);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeHeaderDrawer();
+      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeShareModal(); closeInstallGuideModal(); closeHeaderDrawer();
     });
 
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
@@ -1172,12 +1237,26 @@
       setTimeout(() => el.remove(), 3000);
     }
 
+    // Install & Share Helpers
     let deferredInstallPrompt = null;
-    function syncInstallButtons() {
-      const show = Boolean(deferredInstallPrompt);
-      document.getElementById("topInstallAppBtn")?.classList.toggle("hidden", !show);
-      document.getElementById("installAppBtn")?.classList.toggle("hidden", !show);
+    function isStandaloneApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
+    function syncInstallButtons() {
+      const installed = isStandaloneApp();
+      const topBtn = document.getElementById("topInstallAppBtn");
+      const drawerBtn = document.getElementById("installAppBtn");
+      if (topBtn) {
+        topBtn.classList.toggle("hidden", installed);
+        topBtn.textContent = deferredInstallPrompt ? "⬇ Install App" : "📲 Install";
+      }
+      if (drawerBtn) {
+        drawerBtn.classList.toggle("hidden", installed);
+        drawerBtn.textContent = deferredInstallPrompt ? "⬇ Install App" : "📲 Install Guide";
+      }
+    }
+    function openInstallGuideModal() { document.getElementById("installGuideModal")?.classList.remove("hidden"); }
+    function closeInstallGuideModal() { document.getElementById("installGuideModal")?.classList.add("hidden"); }
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -1189,11 +1268,59 @@
       showToast("Kulathinkara app installed.", "emerald");
     });
     async function installPWA() {
-      if (!deferredInstallPrompt) return showToast("iOS Safari: Share → Add to Home Screen.");
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      syncInstallButtons();
+      if (isStandaloneApp()) return showToast("Already installed as an app.", "emerald");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        syncInstallButtons();
+        return;
+      }
+      openInstallGuideModal();
+    }
+
+    function getSharePayload() {
+      const url = window.location.href;
+      const text = "Order Al Faham, shawarma, shakes & fresh brews from Kulathinkara Cafeteria:";
+      return { title: "Kulathinkara Cafeteria", text, url };
+    }
+    function openShareModal() {
+      const { text, url } = getSharePayload();
+      const encodedText = encodeURIComponent(`${text} ${url}`);
+      const encodedUrl = encodeURIComponent(url);
+      const wa = document.getElementById("shareWaLink");
+      const tg = document.getElementById("shareTgLink");
+      const x = document.getElementById("shareXLink");
+      const inp = document.getElementById("shareUrlInput");
+      if (wa) wa.href = `https://wa.me/?text=${encodedText}`;
+      if (tg) tg.href = `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(text)}`;
+      if (x) x.href = `https://twitter.com/intent/tweet?text=${encodedText}`;
+      if (inp) inp.value = url;
+      document.getElementById("shareAppModal")?.classList.remove("hidden");
+    }
+    function closeShareModal() { document.getElementById("shareAppModal")?.classList.add("hidden"); }
+    async function copyShareLink() {
+      const { url } = getSharePayload();
+      try {
+        await navigator.clipboard?.writeText(url);
+        showToast("App link copied!", "emerald");
+      } catch (_) {
+        const inp = document.getElementById("shareUrlInput");
+        if (inp) { inp.select(); document.execCommand("copy"); }
+        showToast("App link copied!", "emerald");
+      }
+    }
+    async function shareApp() {
+      const payload = getSharePayload();
+      if (navigator.share) {
+        try {
+          await navigator.share(payload);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      openShareModal();
     }
 
     const firebaseConfig = {
@@ -1375,7 +1502,6 @@
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
     function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
 
-    // Combo Offers (Creatable & Deletable by Staff)
     function renderStaffCombos() {
       const box = document.getElementById("staffComboList");
       const badge = document.getElementById("comboCountBadge");
@@ -2268,7 +2394,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncSoundUI(); syncAuthControls(); renderPasswordRulesUI(); renderChangePasswordRulesUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    syncInstallButtons(); syncSoundUI(); syncAuthControls(); renderPasswordRulesUI(); renderChangePasswordRulesUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./firebase-messaging-sw.js").catch((err) => console.warn("SW registration failed:", err));
