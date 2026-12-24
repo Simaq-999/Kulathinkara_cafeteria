@@ -131,7 +131,6 @@
         <button onclick="continueAsGuest()" class="text-xs text-stone-400 hover:text-white bg-stone-900 border border-white/10 px-2.5 py-1 rounded-lg shrink-0">Skip</button>
       </div>
 
-      <!-- Account Email / Password Box -->
       <div class="bg-stone-950/90 border border-emerald-500/25 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex gap-1.5">
@@ -183,7 +182,6 @@
         </div>
       </div>
 
-      <!-- Saved Ordering Profile -->
       <div class="bg-stone-950/90 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-amber-300">Saved Ordering Info</span>
@@ -245,6 +243,11 @@
         <button onclick="openStartupLoginModal()" id="accountBtn"
           class="flex-1 sm:flex-none bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap truncate">
           Account
+        </button>
+
+        <button id="headerStaffQuickBtn" onclick="toggleView()"
+          class="hidden bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
+          Staff
         </button>
 
         <button onclick="openCart()"
@@ -570,7 +573,7 @@
     </section>
   </main>
 
-  <!-- Upgraded Interactive Map Picker Modal -->
+  <!-- Interactive Map Picker Modal -->
   <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="surface rounded-3xl w-full max-w-xl p-4 sm:p-5 space-y-3 border border-amber-400/25 max-h-[94vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -581,7 +584,6 @@
         <button onclick="closeMapModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
 
-      <!-- Search + Layer Switcher -->
       <div class="space-y-2">
         <div class="flex gap-2">
           <input id="mapSearchInput" type="text" placeholder="Search road, junction, town (e.g. Bovikanam, Kasaragod)..."
@@ -603,7 +605,6 @@
 
       <div id="mapPicker"></div>
 
-      <!-- Saved Pins -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-stone-400 font-semibold">Saved Pins</span>
@@ -769,7 +770,6 @@
       return typeof src === "string" && src.startsWith("data:audio/") ? src : "";
     }
 
-    // ======= HEADER DRAWER =======
     function toggleHeaderDrawer() {
       const drawer = document.getElementById("headerMoreDrawer");
       const btn = document.getElementById("headerMenuBtn");
@@ -785,7 +785,6 @@
       if (btn) btn.setAttribute("aria-expanded", "false");
     }
 
-    // ======= SAVED CUSTOMER PROFILE =======
     const PROFILE_KEY = "kc_saved_profile";
     const ONBOARDED_KEY = "kc_startup_done";
     let savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
@@ -794,6 +793,7 @@
     let authRequestInFlight = false;
     let authCooldownUntil = Number(sessionStorage.getItem(AUTH_COOLDOWN_KEY) || "0") || 0;
     let authCooldownTimer = null;
+    let autoEnteredStaffForUid = null;
 
     function setAuthFeedback(message = "", tone = "neutral") {
       const el = document.getElementById("authFeedbackText");
@@ -939,7 +939,6 @@
       else btn.textContent = "Sign In";
     }
 
-    // ======= INTRO SPLASH & NETWORK =======
     let splashTimer = null;
     function dismissSplash(instant = false) {
       const el = document.getElementById("introSplash");
@@ -965,7 +964,6 @@
       closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeHeaderDrawer();
     });
 
-    // ======= VOICE ASSISTANT =======
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
     let preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
 
@@ -1032,7 +1030,6 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // PWA
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installAppBtn")?.classList.remove("hidden"); });
     async function installPWA() {
@@ -1043,7 +1040,6 @@
       document.getElementById("installAppBtn")?.classList.add("hidden");
     }
 
-    // Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyCNyR5xsjy6A8X3-pqmwT1zOQZwzEvfulY",
       authDomain: "kulathinkara-cafeteria.firebaseapp.com",
@@ -1060,7 +1056,6 @@
       if (typeof firebase.analytics === "function") firebase.analytics();
     } catch (e) { console.error(e); }
 
-    // Config & Schedule
     const defaultShopConfig = {
       lat: 12.50754, lng: 75.09589, baseFee: 30, perKmFee: 10, maxKm: 10,
       minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
@@ -1188,7 +1183,6 @@
     async function setDeliveryOverride(mode) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = mode; await saveShopConfig(); }
     function setShopLocationFromGPS() { if (!currentUser?.isStaff || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => { shopConfig.lat = pos.coords.latitude; shopConfig.lng = pos.coords.longitude; saveShopConfig(); }); }
 
-    // ======= STAFF EMAIL ALLOWLIST =======
     function renderAllowlistChips() {
       const box = document.getElementById("staffAllowlistChips"); if (!box) return;
       if (!allowedStaffEmails.length) { box.innerHTML = `<span class="text-[11px] text-stone-500">No allowlisted staff emails yet.</span>`; return; }
@@ -1219,14 +1213,16 @@
     async function addStaffEmailButton() { const inp = document.getElementById("cfgAllowStaffEmail"); await addStaffEmail(inp?.value || ""); if (inp) inp.value = ""; }
     async function isEmailAllowlisted(rawEmail) {
       const norm = normalizeEmail(rawEmail); if (!norm || !db) return false;
-      try { const d = await db.collection("settings").doc("staffAllowlist").get(); const emails = (d.exists && Array.isArray(d.data().emails)) ? d.data().emails.map(normalizeEmail) : []; return emails.includes(norm); }
-      catch (_) { return false; }
+      try {
+        const d = await db.collection("settings").doc("staffAllowlist").get();
+        const emails = (d.exists && Array.isArray(d.data().emails)) ? d.data().emails.map(normalizeEmail) : [];
+        return emails.includes(norm);
+      } catch (_) { return false; }
     }
 
-    // ======= UPGRADED LEAFLET MAP PICKER =======
     let leafletMap = null, leafletMarker = null, shopMarker = null, zoneCircle = null, routeLine = null;
     let streetTileLayer = null, satTileLayer = null, currentMapLayerMode = "street";
-    let tempPickedCoords = null, mapSearchDebounce = null;
+    let tempPickedCoords = null;
 
     function createPinIcon(color = "#10b981", label = "PIN") {
       return L.divIcon({
@@ -1235,200 +1231,95 @@
           <div style="background:${color};color:#090807;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.5);white-space:nowrap;">${label}</div>
           <div style="width:12px;height:12px;background:${color};border:2px solid #fff;border-radius:999px;margin-top:-2px;"></div>
         </div>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
+        iconSize: [0, 0], iconAnchor: [0, 0]
       });
     }
-
     function setMapLayer(mode) {
       currentMapLayerMode = mode === "satellite" ? "satellite" : "street";
-      const streetBtn = document.getElementById("mapLayerStreetBtn");
-      const satBtn = document.getElementById("mapLayerSatBtn");
+      const streetBtn = document.getElementById("mapLayerStreetBtn"), satBtn = document.getElementById("mapLayerSatBtn");
       if (streetBtn) streetBtn.className = currentMapLayerMode === "street" ? "px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold";
       if (satBtn) satBtn.className = currentMapLayerMode === "satellite" ? "px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold";
       if (!leafletMap || !streetTileLayer || !satTileLayer) return;
-      if (currentMapLayerMode === "satellite") {
-        if (leafletMap.hasLayer(streetTileLayer)) leafletMap.removeLayer(streetTileLayer);
-        satTileLayer.addTo(leafletMap);
-      } else {
-        if (leafletMap.hasLayer(satTileLayer)) leafletMap.removeLayer(satTileLayer);
-        streetTileLayer.addTo(leafletMap);
-      }
+      if (currentMapLayerMode === "satellite") { if (leafletMap.hasLayer(streetTileLayer)) leafletMap.removeLayer(streetTileLayer); satTileLayer.addTo(leafletMap); }
+      else { if (leafletMap.hasLayer(satTileLayer)) leafletMap.removeLayer(satTileLayer); streetTileLayer.addTo(leafletMap); }
     }
-
     function ensureMapInitialized(centerLat, centerLng) {
       if (!window.L) return;
-      const shopLat = Number(shopConfig.lat), shopLng = Number(shopConfig.lng);
-      const radiusMeters = (Number(shopConfig.maxKm) || 10) * 1000;
-
+      const shopLat = Number(shopConfig.lat), shopLng = Number(shopConfig.lng), radiusMeters = (Number(shopConfig.maxKm) || 10) * 1000;
       if (!leafletMap) {
         leafletMap = L.map("mapPicker", { zoomControl: true }).setView([centerLat, centerLng], 15);
         streetTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 19 });
         satTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "© Esri", maxZoom: 19 });
         streetTileLayer.addTo(leafletMap);
-
         shopMarker = L.marker([shopLat, shopLng], { icon: createPinIcon("#f59e0b", "SHOP"), interactive: false }).addTo(leafletMap);
-        zoneCircle = L.circle([shopLat, shopLng], {
-          radius: radiusMeters,
-          color: "#f59e0b",
-          weight: 2,
-          dashArray: "6 6",
-          fillColor: "#f59e0b",
-          fillOpacity: 0.06
-        }).addTo(leafletMap);
-
+        zoneCircle = L.circle([shopLat, shopLng], { radius: radiusMeters, color: "#f59e0b", weight: 2, dashArray: "6 6", fillColor: "#f59e0b", fillOpacity: 0.06 }).addTo(leafletMap);
         leafletMarker = L.marker([centerLat, centerLng], { draggable: true, icon: createPinIcon("#10b981", "YOU") }).addTo(leafletMap);
         leafletMarker.on("dragend", () => { const p = leafletMarker.getLatLng(); setTempPin(p.lat, p.lng); });
         leafletMap.on("click", (e) => { leafletMarker.setLatLng(e.latlng); setTempPin(e.latlng.lat, e.latlng.lng); });
       } else {
-        shopMarker?.setLatLng([shopLat, shopLng]);
-        zoneCircle?.setLatLng([shopLat, shopLng]).setRadius(radiusMeters);
-        leafletMap.setView([centerLat, centerLng], 15);
-        leafletMarker.setLatLng([centerLat, centerLng]);
-        setMapLayer(currentMapLayerMode);
+        shopMarker?.setLatLng([shopLat, shopLng]); zoneCircle?.setLatLng([shopLat, shopLng]).setRadius(radiusMeters);
+        leafletMap.setView([centerLat, centerLng], 15); leafletMarker.setLatLng([centerLat, centerLng]); setMapLayer(currentMapLayerMode);
       }
-      setTempPin(centerLat, centerLng);
-      renderSavedPinsChips();
-      setTimeout(() => leafletMap.invalidateSize(), 130);
+      setTempPin(centerLat, centerLng); renderSavedPinsChips(); setTimeout(() => leafletMap.invalidateSize(), 130);
     }
-
     function setTempPin(lat, lng) {
       tempPickedCoords = { lat, lng };
-      const shopLat = Number(shopConfig.lat), shopLng = Number(shopConfig.lng);
-      const maxKm = Number(shopConfig.maxKm) || 10;
-      const km = calculateDistanceKm(shopLat, shopLng, lat, lng);
-      const inZone = km <= maxKm;
-      const etaMin = Math.max(18, Math.round(16 + km * 3.5));
-
+      const shopLat = Number(shopConfig.lat), shopLng = Number(shopConfig.lng), maxKm = Number(shopConfig.maxKm) || 10;
+      const km = calculateDistanceKm(shopLat, shopLng, lat, lng), inZone = km <= maxKm, etaMin = Math.max(18, Math.round(16 + km * 3.5));
       document.getElementById("mapPickedCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
       document.getElementById("mapPickedMeta").textContent = `${km.toFixed(2)} km from shop • Est. ${etaMin}–${etaMin + 12} min`;
-
       const badge = document.getElementById("mapZoneBadge");
       if (badge) {
         badge.textContent = inZone ? `IN ZONE (${km.toFixed(1)} km)` : `OUTSIDE (${km.toFixed(1)} km)`;
-        badge.className = inZone
-          ? "font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600"
-          : "font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600";
+        badge.className = inZone ? "font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600" : "font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600";
       }
-
       if (leafletMap) {
         if (routeLine) leafletMap.removeLayer(routeLine);
-        routeLine = L.polyline([[shopLat, shopLng], [lat, lng]], {
-          color: inZone ? "#10b981" : "#f43f5e",
-          weight: 3,
-          dashArray: "5 7",
-          opacity: 0.85
-        }).addTo(leafletMap);
+        routeLine = L.polyline([[shopLat, shopLng], [lat, lng]], { color: inZone ? "#10b981" : "#f43f5e", weight: 3, dashArray: "5 7", opacity: 0.85 }).addTo(leafletMap);
       }
     }
-
-    function centerMapOnShop() {
-      const sLat = Number(shopConfig.lat), sLng = Number(shopConfig.lng);
-      leafletMap?.setView([sLat, sLng], 15);
-    }
-
-    function copyPickedCoords() {
-      if (!tempPickedCoords) return;
-      navigator.clipboard?.writeText(`${tempPickedCoords.lat.toFixed(5)}, ${tempPickedCoords.lng.toFixed(5)}`);
-      showToast("Pin coordinates copied.", "emerald");
-    }
-
-    function clearCustomerPin() {
-      customerCoords = null;
-      localStorage.removeItem("kc_customer_pin");
-      document.getElementById("custLocationStatus").textContent = "Pin cleared. Tap Pick on Map or GPS.";
-      closeMapModal();
-      renderCart();
-      showToast("Delivery pin cleared.", "amber");
-    }
-
+    function centerMapOnShop() { leafletMap?.setView([Number(shopConfig.lat), Number(shopConfig.lng)], 15); }
+    function copyPickedCoords() { if (!tempPickedCoords) return; navigator.clipboard?.writeText(`${tempPickedCoords.lat.toFixed(5)}, ${tempPickedCoords.lng.toFixed(5)}`); showToast("Pin coordinates copied.", "emerald"); }
+    function clearCustomerPin() { customerCoords = null; localStorage.removeItem("kc_customer_pin"); document.getElementById("custLocationStatus").textContent = "Pin cleared. Tap Pick on Map or GPS."; closeMapModal(); renderCart(); showToast("Delivery pin cleared.", "amber"); }
     function renderSavedPinsChips() {
       const box = document.getElementById("savedPinsChips"); if (!box) return;
-      if (!savedPins.length) {
-        box.innerHTML = `<span class="text-[11px] text-stone-500">No saved pins yet.</span>`;
-        return;
-      }
-      box.innerHTML = savedPins.map((pin, idx) => `
-        <span class="inline-flex items-center gap-1 bg-stone-900 border border-white/10 text-amber-200 text-[11px] px-2.5 py-1 rounded-lg">
-          <button type="button" onclick="applySavedPin(${idx})" class="font-semibold hover:underline">${escapeHtml(pin.label || `Pin ${idx + 1}`)}</button>
-          <button type="button" onclick="removeSavedPin(${idx})" class="text-stone-400 hover:text-rose-300 font-bold">✕</button>
-        </span>
-      `).join("");
+      if (!savedPins.length) { box.innerHTML = `<span class="text-[11px] text-stone-500">No saved pins yet.</span>`; return; }
+      box.innerHTML = savedPins.map((pin, idx) => `<span class="inline-flex items-center gap-1 bg-stone-900 border border-white/10 text-amber-200 text-[11px] px-2.5 py-1 rounded-lg"><button type="button" onclick="applySavedPin(${idx})" class="font-semibold hover:underline">${escapeHtml(pin.label || `Pin ${idx + 1}`)}</button><button type="button" onclick="removeSavedPin(${idx})" class="text-stone-400 hover:text-rose-300 font-bold">✕</button></span>`).join("");
     }
     function saveCurrentPinPreset() {
       if (!tempPickedCoords) return;
       const label = prompt("Label for this pin (e.g. Home, Gate, Office):", `Pin ${savedPins.length + 1}`);
       if (label === null) return;
       savedPins = [{ label: (label || `Pin ${savedPins.length + 1}`).trim().slice(0, 20), lat: tempPickedCoords.lat, lng: tempPickedCoords.lng }, ...savedPins].slice(0, 4);
-      localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins));
-      renderSavedPinsChips();
-      showToast("Saved pin.", "emerald");
+      localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins)); renderSavedPinsChips(); showToast("Saved pin.", "emerald");
     }
-    function applySavedPin(idx) {
-      const pin = savedPins[idx]; if (!pin) return;
-      leafletMap?.setView([pin.lat, pin.lng], 16);
-      leafletMarker?.setLatLng([pin.lat, pin.lng]);
-      setTempPin(pin.lat, pin.lng);
-    }
-    function removeSavedPin(idx) {
-      savedPins.splice(idx, 1);
-      localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins));
-      renderSavedPinsChips();
-    }
-
+    function applySavedPin(idx) { const pin = savedPins[idx]; if (!pin) return; leafletMap?.setView([pin.lat, pin.lng], 16); leafletMarker?.setLatLng([pin.lat, pin.lng]); setTempPin(pin.lat, pin.lng); }
+    function removeSavedPin(idx) { savedPins.splice(idx, 1); localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins)); renderSavedPinsChips(); }
     async function searchMapPlace() {
-      const q = (document.getElementById("mapSearchInput")?.value || "").trim();
-      const box = document.getElementById("mapSearchResults");
+      const q = (document.getElementById("mapSearchInput")?.value || "").trim(), box = document.getElementById("mapSearchResults");
       if (!q || !box) return;
-      box.innerHTML = `<div class="p-2.5 text-stone-400">Searching...</div>`;
-      box.classList.remove("hidden");
+      box.innerHTML = `<div class="p-2.5 text-stone-400">Searching...</div>`; box.classList.remove("hidden");
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(q + " Kerala India")}`);
         const items = await res.json();
-        if (!Array.isArray(items) || !items.length) {
-          box.innerHTML = `<div class="p-2.5 text-stone-400">No places found.</div>`;
-          return;
-        }
-        box.innerHTML = items.map(it => `
-          <button type="button" onclick="selectSearchPlace(${Number(it.lat)}, ${Number(it.lon)})" class="w-full text-left p-2.5 hover:bg-stone-900 text-stone-200 truncate">
-            ${escapeHtml(it.display_name)}
-          </button>
-        `).join("");
-      } catch (_) {
-        box.innerHTML = `<div class="p-2.5 text-rose-300">Search unavailable. Tap map directly.</div>`;
-      }
+        if (!Array.isArray(items) || !items.length) { box.innerHTML = `<div class="p-2.5 text-stone-400">No places found.</div>`; return; }
+        box.innerHTML = items.map(it => `<button type="button" onclick="selectSearchPlace(${Number(it.lat)}, ${Number(it.lon)})" class="w-full text-left p-2.5 hover:bg-stone-900 text-stone-200 truncate">${escapeHtml(it.display_name)}</button>`).join("");
+      } catch (_) { box.innerHTML = `<div class="p-2.5 text-rose-300">Search unavailable. Tap map directly.</div>`; }
     }
-    function selectSearchPlace(lat, lng) {
-      document.getElementById("mapSearchResults")?.classList.add("hidden");
-      leafletMap?.setView([lat, lng], 16);
-      leafletMarker?.setLatLng([lat, lng]);
-      setTempPin(lat, lng);
-    }
-
-    function openMapPicker() {
-      const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng };
-      document.getElementById("mapSearchResults")?.classList.add("hidden");
-      document.getElementById("mapModal").classList.remove("hidden");
-      ensureMapInitialized(start.lat, start.lng);
-    }
+    function selectSearchPlace(lat, lng) { document.getElementById("mapSearchResults")?.classList.add("hidden"); leafletMap?.setView([lat, lng], 16); leafletMarker?.setLatLng([lat, lng]); setTempPin(lat, lng); }
+    function openMapPicker() { const start = customerCoords || { lat: shopConfig.lat, lng: shopConfig.lng }; document.getElementById("mapSearchResults")?.classList.add("hidden"); document.getElementById("mapModal").classList.remove("hidden"); ensureMapInitialized(start.lat, start.lng); }
     function closeMapModal() { document.getElementById("mapModal").classList.add("hidden"); }
     function centerMapOnGPS() { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(pos => ensureMapInitialized(pos.coords.latitude, pos.coords.longitude), () => showToast("GPS denied.", "rose")); }
     function persistCustomerPin(coords) {
-      customerCoords = coords;
-      localStorage.setItem("kc_customer_pin", JSON.stringify(coords));
+      customerCoords = coords; localStorage.setItem("kc_customer_pin", JSON.stringify(coords));
       const km = calculateDistanceKm(shopConfig.lat, shopConfig.lng, coords.lat, coords.lng);
-      document.getElementById("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10)
-        ? `Outside zone (${km.toFixed(1)} km)`
-        : `Pin saved (${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
+      document.getElementById("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `Pin saved (${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
       renderCart();
     }
     function confirmMapLocation() { if (!tempPickedCoords) return; persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); showToast("Delivery pin confirmed.", "emerald"); }
     function getCustomerLocation() {
       if (!navigator.geolocation) return openMapPicker();
-      navigator.geolocation.getCurrentPosition(pos => {
-        persistCustomerPin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        showToast("GPS pin updated.", "emerald");
-      }, () => openMapPicker(), { enableHighAccuracy: true });
+      navigator.geolocation.getCurrentPosition(pos => { persistCustomerPin({ lat: pos.coords.latitude, lng: pos.coords.longitude }); showToast("GPS pin updated.", "emerald"); }, () => openMapPicker(), { enableHighAccuracy: true });
     }
     function calculateDistanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
@@ -1445,7 +1336,6 @@
       return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, outOfRange, belowMinimum };
     }
 
-    // ======= VOICE NOTE RECORDER & CHIPS =======
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
     function appendNoteChip(text) { const cur = custNotes.value.trim(); custNotes.value = cur ? `${cur} • ${text}` : text; }
     async function toggleVoiceRecording() {
@@ -1457,12 +1347,10 @@
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(tr => tr.stop());
-          const blob = new Blob(recordedChunks, { type: "audio/webm" });
-          const reader = new FileReader();
+          const blob = new Blob(recordedChunks, { type: "audio/webm" }), reader = new FileReader();
           reader.onloadend = () => {
             if (typeof reader.result === "string" && reader.result.length > MAX_VOICE_DATA_URL_CHARS) { clearVoiceNote(); showToast("Voice note too long; keep it under ~30s.", "rose"); return; }
-            voiceNoteDataUrl = reader.result; voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden");
-            clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Voice ready";
+            voiceNoteDataUrl = reader.result; voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden"); clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Voice ready";
           };
           reader.readAsDataURL(blob); recordVoiceLabel.textContent = "Record Voice Note";
         };
@@ -1471,7 +1359,6 @@
     }
     function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
 
-    // ======= EMAIL/PASSWORD SIGN UP, SIGN IN, RESET & SHIFT =======
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
     function devLog(msg) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
@@ -1484,11 +1371,8 @@
     async function setStaffShift(active) {
       if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
       staffOnShift = !!active; renderShiftUI();
-      if (active) {
-        soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await ensureAudioReady();
-      } else {
-        turnOffSoundCompletely(false);
-      }
+      if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await ensureAudioReady(); }
+      else { turnOffSoundCompletely(false); }
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift, shiftUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
       showToast(active ? "Shift started — sound always ON." : "Shift ended — alerts turned off.", active ? "emerald" : "amber");
     }
@@ -1515,15 +1399,13 @@
       if (authRequestInFlight) return;
       const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000));
       if (left > 0) { setAuthFeedback(`Cooldown active. Please wait ${left}s before trying again.`, "warn"); return; }
-      const email = normalizeEmail(staffEmailInput?.value || "");
-      const password = staffPasswordInput?.value || "";
+      const email = normalizeEmail(staffEmailInput?.value || ""), password = staffPasswordInput?.value || "";
       if (!email || !password) { setAuthFeedback("Enter both email and password.", "warn"); return showToast("Enter email and password.", "rose"); }
       if (!email.includes("@")) { setAuthFeedback("Enter a valid email address.", "warn"); return; }
       if (!auth) return showToast("Auth not ready.", "rose");
 
       authRequestInFlight = true; syncAuthControls();
       setAuthFeedback(authMode === "signup" ? "Creating account..." : "Signing in...", "warn");
-
       try {
         if (authMode === "signup") {
           const confirmPass = authConfirmPasswordInput?.value || "";
@@ -1531,37 +1413,30 @@
           if (password !== confirmPass) { setAuthFeedback("Passwords do not match.", "warn"); return; }
           const cred = await auth.createUserWithEmailAndPassword(email, password);
           const uid = cred.user?.uid;
-          const profilePayload = {
-            name: startupName.value.trim() || savedProfile?.name || "",
-            phone: startupPhone.value.trim() || savedProfile?.phone || "",
-            address: startupAddress.value.trim() || savedProfile?.address || "",
-            payment: startupPayment.value || savedProfile?.payment || "Cash on Delivery"
-          };
+          const profilePayload = { name: startupName.value.trim() || savedProfile?.name || "", phone: startupPhone.value.trim() || savedProfile?.phone || "", address: startupAddress.value.trim() || savedProfile?.address || "", payment: startupPayment.value || savedProfile?.payment || "Cash on Delivery" };
           if (uid && db) {
             const isStaff = await isEmailAllowlisted(email);
             await db.collection("users").doc(uid).set({ email, role: isStaff ? "staff" : "customer", profile: profilePayload, createdAt: Date.now() }, { merge: true });
           }
-          staffPasswordInput.value = ""; authConfirmPasswordInput.value = "";
-          setAuthFeedback("", "neutral"); localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal();
-          showToast("Account created and signed in.", "emerald");
+          staffPasswordInput.value = ""; authConfirmPasswordInput.value = ""; setAuthFeedback("", "neutral");
+          localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); showToast("Account created and signed in.", "emerald");
         } else {
+          window.__wantAdminOnAuth = true;
           await auth.signInWithEmailAndPassword(email, password);
-          staffPasswordInput.value = ""; setAuthFeedback("", "neutral"); localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal();
-          showToast("Signed in.", "emerald");
+          staffPasswordInput.value = ""; setAuthFeedback("", "neutral");
+          localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); showToast("Signed in.", "emerald");
         }
       } catch (e) {
+        window.__wantAdminOnAuth = false;
         handleAuthError(e, authMode === "signup" ? "Sign-up failed" : "Sign-in failed");
-      } finally {
-        authRequestInFlight = false; syncAuthControls();
-      }
+      } finally { authRequestInFlight = false; syncAuthControls(); }
     }
 
     async function signOutUserAccount() {
-      turnOffSoundCompletely(false); stopOrderVoice(); staffOnShift = false; renderShiftUI();
+      turnOffSoundCompletely(false); stopOrderVoice(); staffOnShift = false; autoEnteredStaffForUid = null; renderShiftUI();
       orders = []; renderOrdersList(); renderStats(); setViewAdmin(false);
       if (auth) await auth.signOut();
-      switchAuthMode("signin"); syncAuthModalState();
-      showToast("Logged out. Enter your email & password to sign in again.", "amber");
+      switchAuthMode("signin"); syncAuthModalState(); showToast("Logged out. Enter your email & password to sign in again.", "amber");
     }
 
     async function sendStaffPasswordReset() {
@@ -1571,25 +1446,20 @@
       const email = normalizeEmail(staffEmailInput?.value || currentUser?.email || "");
       if (!email || !email.includes("@")) { setAuthFeedback("Enter your account email above, then tap Reset Password.", "warn"); return showToast("Enter your email first.", "rose"); }
       if (!auth) return showToast("Auth not ready.", "rose");
-
       authRequestInFlight = true; syncAuthControls();
       try {
-        await auth.sendPasswordResetEmail(email);
-        startAuthCooldown(30);
+        await auth.sendPasswordResetEmail(email); startAuthCooldown(30);
         const msg = `Reset link sent to ${email}. Check Inbox & Spam.`;
         setAuthFeedback(msg, "ok"); showToast(msg, "emerald");
-      } catch (e) {
-        handleAuthError(e, "Reset failed");
-      } finally {
-        authRequestInFlight = false; syncAuthControls();
-      }
+      } catch (e) { handleAuthError(e, "Reset failed"); }
+      finally { authRequestInFlight = false; syncAuthControls(); }
     }
 
     async function initAuthAndListeners() {
       if (!auth || !db) return;
       auth.onAuthStateChanged(async user => {
         if (!user) {
-          currentUser = null; staffOnShift = false; renderShiftUI(); detachOrderListeners(); attachAllowlistListener(); updateAuthUI();
+          currentUser = null; staffOnShift = false; autoEnteredStaffForUid = null; renderShiftUI(); detachOrderListeners(); attachAllowlistListener(); updateAuthUI();
           try { await auth.signInAnonymously(); } catch (_) {}
           return;
         }
@@ -1614,18 +1484,23 @@
           const uDoc = await db.collection("users").doc(user.uid).get();
           if (uDoc.exists && uDoc.data()?.profile) {
             savedProfile = { ...(savedProfile || {}), ...uDoc.data().profile };
-            localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile));
-            applySavedProfileToInputs();
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile)); applySavedProfileToInputs();
           }
         } catch (_) {}
         currentUser = { uid: user.uid, email: user.email || userEmailNorm, role, isStaff };
         renderShiftUI(); updateAuthUI(); attachAllowlistListener(); loadMenuFromFirestore(); attachOrderListeners();
-        if (isStaff && window.__wantAdminOnAuth) { window.__wantAdminOnAuth = false; setViewAdmin(true); }
+
+        if (isStaff && (window.__wantAdminOnAuth || autoEnteredStaffForUid !== user.uid)) {
+          window.__wantAdminOnAuth = false;
+          autoEnteredStaffForUid = user.uid;
+          setViewAdmin(true);
+        }
       });
     }
 
     function updateAuthUI() {
       const isStaff = !!currentUser?.isStaff;
+      document.getElementById("headerStaffQuickBtn")?.classList.toggle("hidden", !isStaff);
       document.getElementById("toggleAdminBtn")?.classList.toggle("hidden", !isStaff);
       document.getElementById("voiceToggleBtn")?.classList.toggle("hidden", !isStaff);
       devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
@@ -1656,9 +1531,7 @@
       devLog(`Ran: ${raw}`); if (!overrideRaw) devCmdInput.value = "";
     }
 
-    // ======= PERSISTENT ALWAYS-ON SOUND =======
-    let audioCtx = null;
-    let soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
+    let audioCtx = null, soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
     let retryFiveMinTimeout = null, activeAlarmOrder = null, alarmCycles = 0, knownOrderIds = new Set(), initialLoadDone = false;
 
     function syncSoundUI() {
@@ -1686,7 +1559,6 @@
     function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmCycles = 0; alarmBanner.classList.add("hidden"); }
     function requestBrowserNotifications() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
 
-    // Menu & Cart
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
       { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
@@ -1762,7 +1634,10 @@
     function setViewAdmin(show) {
       if (show && !currentUser?.isStaff) { isAdmin = false; customerView.classList.remove("hidden"); adminView.classList.add("hidden"); showToast("Staff login required.", "rose"); return; }
       isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
-      toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff"; updateFloatingCartBar();
+      toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff";
+      const qBtn = document.getElementById("headerStaffQuickBtn");
+      if (qBtn) qBtn.textContent = isAdmin ? "Menu" : "Staff";
+      updateFloatingCartBar();
       if (isAdmin) { requestBrowserNotifications(); refreshVoiceList(); syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
     function toggleView() { setViewAdmin(!isAdmin); }
@@ -1863,7 +1738,6 @@
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); showToast("History cleared.", "amber"); }
     function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast(`Copied ${id}`, "emerald"); } }
 
-    // Place Order & Tracker
     async function placeOrder() {
       const sched = getScheduleState(); if (!sched.deliveryOpen || !customerCoords) return showToast("Pin your location on the map first.", "rose");
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
@@ -1905,7 +1779,6 @@
       trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-full bg-rose-950/70 border border-rose-700 rounded-xl px-3 py-2 text-rose-200">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-xl px-2.5 py-2 border font-semibold ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${i + 1}. ${s}</div>`).join("");
     }
 
-    // Admin
     function setOrderFilter(f) { orderFilter = f; orderPage = 1; document.querySelectorAll(".order-filter-btn").forEach(b => b.className = `order-filter-btn px-2.5 py-1 rounded-lg text-xs ${b.dataset.filter === f ? "bg-amber-400 text-stone-950 font-bold" : "bg-stone-800 text-stone-300"}`); renderOrdersList(); }
     function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
     function nextOrderPage() { orderPage++; renderOrdersList(); }
