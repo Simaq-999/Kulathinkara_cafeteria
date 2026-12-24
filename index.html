@@ -240,28 +240,86 @@
     </div>
   </div>
 
-  <!-- Share App Modal (Fallback for desktop / community apps) -->
-  <div id="shareAppModal" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface rounded-3xl w-full max-w-md p-5 space-y-4 border border-amber-400/30">
+  <!-- Upgraded Share App Modal (Rich Preview Card + Community Apps + Presets) -->
+  <div id="shareAppModal" class="hidden fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="surface rounded-3xl w-full max-w-md p-5 space-y-4 border border-amber-400/30 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Community Share</p>
-          <h3 class="font-display text-xl font-extrabold text-white">Share Kulathinkara</h3>
-          <p class="text-xs text-stone-400 mt-0.5">Send the app link to WhatsApp, Telegram, Discord, or copy it.</p>
+          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Share &amp; Invite</p>
+          <h3 class="font-display text-2xl font-extrabold text-white">Share Kulathinkara</h3>
+          <p class="text-xs text-stone-400 mt-0.5">Send a crisp invite card with delivery perks to your community.</p>
         </div>
         <button onclick="closeShareModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-        <a id="shareWaLink" target="_blank" rel="noopener" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 py-2.5 px-3 rounded-xl text-center">WhatsApp</a>
-        <a id="shareTgLink" target="_blank" rel="noopener" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 py-2.5 px-3 rounded-xl text-center">Telegram</a>
-        <a id="shareXLink" target="_blank" rel="noopener" class="bg-stone-800 hover:bg-stone-700 border border-white/10 text-stone-100 py-2.5 px-3 rounded-xl text-center">X / Twitter</a>
-        <button type="button" onclick="copyShareLink()" class="bg-amber-400 hover:bg-amber-300 text-stone-950 py-2.5 px-3 rounded-xl font-extrabold">Copy Link</button>
+      <!-- Rich Link Preview Card -->
+      <div class="relative overflow-hidden rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/20 via-stone-950 to-emerald-950/50 p-4 space-y-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 text-stone-950 font-display font-black text-xl flex items-center justify-center shrink-0 shadow-lg">
+            K
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Flame-Grilled • Live Menu</p>
+            <p class="font-display text-base font-extrabold text-white truncate">Kulathinkara Cafeteria</p>
+            <p id="shareHostLabel" class="text-[11px] font-mono text-stone-400 truncate"></p>
+          </div>
+        </div>
+        <p id="sharePreviewCaption" class="text-xs text-stone-200 leading-relaxed bg-black/35 border border-white/10 rounded-xl p-2.5"></p>
+        <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Free ≥ ₹499 (&lt;3 km)</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">Free ≥ ₹1499 (In Zone)</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">Live Map Pin</span>
+        </div>
       </div>
 
+      <!-- Share Style Selector -->
+      <div class="flex items-center gap-1.5 text-[11px]">
+        <button id="sharePresetPerk" type="button" onclick="setSharePreset('perk')"
+          class="px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">With Perks</button>
+        <button id="sharePresetBbq" type="button" onclick="setSharePreset('bbq')"
+          class="px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold">BBQ &amp; Shawarma</button>
+        <button id="sharePresetShort" type="button" onclick="setSharePreset('short')"
+          class="px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold">Short Link</button>
+      </div>
+
+      <!-- Native System Share (when supported) -->
+      <button id="nativeShareBtn" type="button" onclick="triggerNativeShare()"
+        class="hidden w-full bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-stone-950 font-extrabold text-xs py-2.5 rounded-xl shadow-lg">
+        ✨ Share via Device Sheet (WhatsApp, IG, Discord...)
+      </button>
+
+      <!-- Community App Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
+        <a id="shareWaLink" target="_blank" rel="noopener"
+          class="flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 py-2.5 px-3 rounded-xl">
+          <span>💬</span><span>WhatsApp</span>
+        </a>
+        <a id="shareTgLink" target="_blank" rel="noopener"
+          class="flex items-center justify-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 py-2.5 px-3 rounded-xl">
+          <span>✈️</span><span>Telegram</span>
+        </a>
+        <button type="button" onclick="shareToDiscord()"
+          class="flex items-center justify-center gap-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 py-2.5 px-3 rounded-xl">
+          <span>🎮</span><span>Discord</span>
+        </button>
+        <a id="shareXLink" target="_blank" rel="noopener"
+          class="flex items-center justify-center gap-1.5 bg-stone-800 hover:bg-stone-700 border border-white/10 text-stone-100 py-2.5 px-3 rounded-xl">
+          <span>𝕏</span><span>X / Post</span>
+        </a>
+        <a id="shareMailLink"
+          class="flex items-center justify-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 py-2.5 px-3 rounded-xl">
+          <span>✉️</span><span>Email</span>
+        </a>
+        <button id="copyShareCardBtn" type="button" onclick="copyShareInvite()"
+          class="flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-stone-950 py-2.5 px-3 rounded-xl font-extrabold">
+          <span>📋</span><span id="copyShareCardLabel">Copy Invite</span>
+        </button>
+      </div>
+
+      <!-- Direct URL Bar -->
       <div class="rounded-xl bg-stone-950 border border-white/10 p-2.5 flex items-center gap-2">
         <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-amber-200 focus:outline-none" />
-        <button type="button" onclick="copyShareLink()" class="text-[11px] font-bold text-emerald-300 shrink-0">Copy</button>
+        <button type="button" onclick="copyShareLink()" class="text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-lg shrink-0">Copy URL</button>
       </div>
     </div>
   </div>
@@ -340,7 +398,7 @@
         </button>
 
         <!-- Share App button -->
-        <button id="topShareAppBtn" type="button" onclick="shareApp()"
+        <button id="topShareAppBtn" type="button" onclick="openShareModal()"
           class="bg-stone-800 hover:bg-stone-700 text-emerald-200 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/30 whitespace-nowrap shrink-0">
           📤 Share
         </button>
@@ -381,7 +439,7 @@
           class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-bold px-3 py-2 rounded-xl">
           ⬇ Install App
         </button>
-        <button type="button" onclick="shareApp(); closeHeaderDrawer();"
+        <button type="button" onclick="openShareModal(); closeHeaderDrawer();"
           class="bg-stone-800 hover:bg-stone-700 text-emerald-200 font-bold px-3 py-2 rounded-xl border border-emerald-500/30">
           📤 Share App
         </button>
@@ -1237,8 +1295,10 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // Install & Share Helpers
+    // Install & Upgraded Share Helpers
     let deferredInstallPrompt = null;
+    let sharePreset = "perk";
+
     function isStandaloneApp() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
@@ -1281,44 +1341,102 @@
 
     function getSharePayload() {
       const url = window.location.href;
-      const text = "Order Al Faham, shawarma, shakes & fresh brews from Kulathinkara Cafeteria:";
-      return { title: "Kulathinkara Cafeteria", text, url };
+      const freeTier = Number(shopConfig.freeDeliveryMin ?? 1499);
+      const localFreeKm = Number(shopConfig.localFreeKm ?? 3);
+      const localFreeMin = Number(shopConfig.localFreeMin ?? 499);
+      const captions = {
+        perk: `🔥 Kulathinkara Cafeteria — Order online with live map pinning! Free delivery on ₹${localFreeMin}+ under ${localFreeKm} km, or ₹${freeTier}+ anywhere in our delivery zone.`,
+        bbq: `🍗 Freshly flame-grilled Al Faham, shawarma, combos & shakes from Kulathinkara Cafeteria. Pin your gate & order live!`,
+        short: `Kulathinkara Cafeteria — Online Delivery & Live Menu`
+      };
+      const text = captions[sharePreset] || captions.perk;
+      return { title: "Kulathinkara Cafeteria", text, url, inviteText: `${text}\n${url}` };
     }
-    function openShareModal() {
-      const { text, url } = getSharePayload();
-      const encodedText = encodeURIComponent(`${text} ${url}`);
+    function setSharePreset(preset) {
+      sharePreset = preset;
+      const map = {
+        perk: "sharePresetPerk",
+        bbq: "sharePresetBbq",
+        short: "sharePresetShort"
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === preset
+          ? "px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold"
+          : "px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold";
+      });
+      syncShareModalUI();
+    }
+    function syncShareModalUI() {
+      const { title, text, url, inviteText } = getSharePayload();
+      const encodedInvite = encodeURIComponent(inviteText);
       const encodedUrl = encodeURIComponent(url);
+      const encodedText = encodeURIComponent(text);
+      const hostEl = document.getElementById("shareHostLabel");
+      const capEl = document.getElementById("sharePreviewCaption");
+      const inp = document.getElementById("shareUrlInput");
+      const nativeBtn = document.getElementById("nativeShareBtn");
+      if (hostEl) { try { hostEl.textContent = new URL(url).host; } catch (_) { hostEl.textContent = url; } }
+      if (capEl) capEl.textContent = text;
+      if (inp) inp.value = url;
+      if (nativeBtn) nativeBtn.classList.toggle("hidden", typeof navigator.share !== "function");
+
       const wa = document.getElementById("shareWaLink");
       const tg = document.getElementById("shareTgLink");
       const x = document.getElementById("shareXLink");
-      const inp = document.getElementById("shareUrlInput");
-      if (wa) wa.href = `https://wa.me/?text=${encodedText}`;
-      if (tg) tg.href = `https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(text)}`;
-      if (x) x.href = `https://twitter.com/intent/tweet?text=${encodedText}`;
-      if (inp) inp.value = url;
+      const mail = document.getElementById("shareMailLink");
+      if (wa) wa.href = `https://wa.me/?text=${encodedInvite}`;
+      if (tg) tg.href = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`;
+      if (x) x.href = `https://twitter.com/intent/tweet?text=${encodedInvite}`;
+      if (mail) mail.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodedInvite}`;
+    }
+    function openShareModal() {
+      syncShareModalUI();
       document.getElementById("shareAppModal")?.classList.remove("hidden");
     }
     function closeShareModal() { document.getElementById("shareAppModal")?.classList.add("hidden"); }
+    async function triggerNativeShare() {
+      const { title, text, url } = getSharePayload();
+      if (!navigator.share) return openShareModal();
+      try {
+        await navigator.share({ title, text, url });
+        showToast("Shared!", "emerald");
+      } catch (err) {
+        if (err && err.name !== "AbortError") openShareModal();
+      }
+    }
+    async function shareToDiscord() {
+      const { inviteText } = getSharePayload();
+      try { await navigator.clipboard?.writeText(inviteText); } catch (_) {}
+      showToast("Discord invite copied! Paste it in any channel.", "emerald");
+    }
+    async function copyShareInvite() {
+      const { inviteText } = getSharePayload();
+      const label = document.getElementById("copyShareCardLabel");
+      try {
+        await navigator.clipboard?.writeText(inviteText);
+      } catch (_) {
+        const inp = document.getElementById("shareUrlInput");
+        if (inp) { inp.select(); document.execCommand("copy"); }
+      }
+      if (label) { label.textContent = "Copied!"; setTimeout(() => { label.textContent = "Copy Invite"; }, 1800); }
+      showToast("Invite card copied!", "emerald");
+    }
     async function copyShareLink() {
       const { url } = getSharePayload();
       try {
         await navigator.clipboard?.writeText(url);
-        showToast("App link copied!", "emerald");
       } catch (_) {
         const inp = document.getElementById("shareUrlInput");
         if (inp) { inp.select(); document.execCommand("copy"); }
-        showToast("App link copied!", "emerald");
       }
+      showToast("App link copied!", "emerald");
     }
     async function shareApp() {
-      const payload = getSharePayload();
       if (navigator.share) {
-        try {
-          await navigator.share(payload);
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+        await triggerNativeShare();
+        return;
       }
       openShareModal();
     }
@@ -1341,8 +1459,8 @@
 
     const defaultShopConfig = {
       lat: 12.50754, lng: 75.09589, baseFee: 30, perKmFee: 10, maxKm: 10,
-      minDeliveryOrder: 299, freeDeliveryMin: 1499, drinksStartHour: 9,
-      bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
+      minDeliveryOrder: 299, localFreeMin: 499, localFreeKm: 3, freeDeliveryMin: 1499,
+      drinksStartHour: 9, bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
       staffPhone: "", staffWhatsapp: "", coupons: {}, customBanner: null, combos: []
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
@@ -1421,6 +1539,7 @@
       const sched = getScheduleState();
       const dLabel = formatHour12(shopConfig.drinksStartHour ?? 9), bLabel = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16), cLabel = formatHour12(shopConfig.closeHour ?? 22);
       const maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
+      const localFreeMin = shopConfig.localFreeMin ?? 499, localFreeKm = shopConfig.localFreeKm ?? 3;
       const coupons = Object.entries(shopConfig.coupons || {}).map(([k, v]) => `${k} ₹${v} off`).join(" • ");
       document.getElementById("istClock").textContent = `${sched.istLabel} IST`;
       document.getElementById("hoursSubtext").textContent = `Counter ${dLabel}–${cLabel} • BBQ & Delivery ${bLabel}–${cLabel} IST • ${maxKm} km`;
@@ -1429,15 +1548,15 @@
       pill.className = sched.shopOpen ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 whitespace-nowrap shrink-0" : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-700 whitespace-nowrap shrink-0";
       delPill.textContent = sched.deliveryOpen ? "DELIVERY ON" : "DELIVERY OFF";
       delPill.className = sched.deliveryOpen ? "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-700 whitespace-nowrap shrink-0" : "hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 whitespace-nowrap shrink-0";
-      document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Delivery active • Min ₹${minOrder} • Free ≥ ₹${freeMin}`);
+      document.getElementById("statusNoticeText").textContent = !sched.shopOpen ? `Closed • Opens ${dLabel} IST` : (!sched.deliveryOpen ? `Counter open • Delivery ${bLabel}–${cLabel} IST` : `Free ≥ ₹${localFreeMin} (<${localFreeKm}km) • Free ≥ ₹${freeMin} (≤${maxKm}km)`);
       const offerBadge = document.getElementById("offerStripBadge");
       if (coupons) { offerBadge.textContent = coupons; offerBadge.classList.remove("hidden"); } else { offerBadge.textContent = ""; offerBadge.classList.add("hidden"); }
-      document.getElementById("bannerMeta").textContent = `Min ₹${minOrder} • Free ≥ ₹${freeMin} • Max ${maxKm} km • ${bLabel}–${cLabel} IST`;
+      document.getElementById("bannerMeta").textContent = `Min ₹${minOrder} • Free ≥ ₹${localFreeMin} (<${localFreeKm}km) / ₹${freeMin} (≤${maxKm}km) • ${bLabel}–${cLabel} IST`;
       document.getElementById("cartLocTitle").textContent = `Map Pin (Max ${maxKm} km)`;
       document.getElementById("overrideStatusText").textContent = `Shop: ${sched.shopModeLabel}`;
       document.getElementById("deliveryOverrideText").textContent = `Del: ${sched.deliveryModeLabel}`;
       document.getElementById("shopLocationDisplay").textContent = `${Number(shopConfig.lat).toFixed(5)}, ${Number(shopConfig.lng).toFixed(5)} • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
-      syncStaffContactButtons(); syncDevInputsFromConfig(); renderStaffCombos();
+      syncStaffContactButtons(); syncDevInputsFromConfig(); renderStaffCombos(); syncShareModalUI();
     }
 
     async function saveShopConfig() {
@@ -1714,13 +1833,28 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
     function getDeliveryBreakdown(subtotal) {
-      const maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
+      const maxKm = Number(shopConfig.maxKm ?? 10);
+      const minOrder = Number(shopConfig.minDeliveryOrder ?? 299);
+      const localFreeMin = Number(shopConfig.localFreeMin ?? 499);
+      const localFreeKm = Number(shopConfig.localFreeKm ?? 3);
+      const freeMin = Number(shopConfig.freeDeliveryMin ?? 1499);
       const km = customerCoords ? calculateDistanceKm(shopConfig.lat, shopConfig.lng, customerCoords.lat, customerCoords.lng) : null;
-      const outOfRange = km !== null && km > maxKm, belowMinimum = subtotal > 0 && subtotal < minOrder;
-      if (subtotal === 0) return { distanceKm: 0, fee: 0, isFree: true, outOfRange: false, belowMinimum: false };
-      if (subtotal >= freeMin) return { distanceKm: km, fee: 0, isFree: true, outOfRange, belowMinimum: false };
-      if (km === null) return { distanceKm: null, fee: shopConfig.baseFee, isFree: false, outOfRange: false, belowMinimum };
-      return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, outOfRange, belowMinimum };
+      const outOfRange = km !== null && km > maxKm;
+      const belowMinimum = subtotal > 0 && subtotal < minOrder;
+
+      if (subtotal === 0) return { distanceKm: 0, fee: 0, isFree: true, freeReason: "", outOfRange: false, belowMinimum: false };
+      if (outOfRange) {
+        const fee = Math.round(shopConfig.baseFee + km * shopConfig.perKmFee);
+        return { distanceKm: km, fee, isFree: false, freeReason: "", outOfRange: true, belowMinimum };
+      }
+      if (subtotal >= freeMin) {
+        return { distanceKm: km, fee: 0, isFree: true, freeReason: `FREE ≥ ₹${freeMin}`, outOfRange: false, belowMinimum: false };
+      }
+      if (km !== null && km < localFreeKm && subtotal >= localFreeMin) {
+        return { distanceKm: km, fee: 0, isFree: true, freeReason: `FREE ₹${localFreeMin}+ <${localFreeKm}km`, outOfRange: false, belowMinimum: false };
+      }
+      if (km === null) return { distanceKm: null, fee: shopConfig.baseFee, isFree: false, freeReason: "", outOfRange: false, belowMinimum };
+      return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, freeReason: "", outOfRange: false, belowMinimum };
     }
 
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
@@ -2163,29 +2297,44 @@
     function closeCart() { cartModal.classList.add("hidden"); }
     function applyPromoCode() { const code = promoInput.value.trim().toUpperCase(), c = shopConfig.coupons || {}; appliedCoupon = c[code] ? { code, discount: Number(c[code]) } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
     function renderCart() {
-      const sched = getScheduleState(), maxKm = shopConfig.maxKm ?? 10, minOrder = shopConfig.minDeliveryOrder ?? 299, freeMin = shopConfig.freeDeliveryMin ?? 1499;
+      const sched = getScheduleState(), maxKm = Number(shopConfig.maxKm ?? 10), minOrder = Number(shopConfig.minDeliveryOrder ?? 299);
+      const localFreeMin = Number(shopConfig.localFreeMin ?? 499), localFreeKm = Number(shopConfig.localFreeKm ?? 3);
+      const freeMin = Number(shopConfig.freeDeliveryMin ?? 1499);
       if (!cart.length) {
         cartItems.innerHTML = `<p class="text-center text-stone-400 text-sm py-10">Cart is empty.</p>`;
         ["cartSubtotal", "cartDeliveryFee", "cartTotal"].forEach(id => (document.getElementById(id).textContent = "₹0"));
-        discountRow.classList.add("hidden"); freeDeliveryBar.style.width = "0%"; freeDeliveryPct.textContent = "0%"; freeDeliveryProgressText.textContent = `Add ₹${freeMin} for free delivery`;
+        discountRow.classList.add("hidden"); freeDeliveryBar.style.width = "0%"; freeDeliveryPct.textContent = "0%";
+        freeDeliveryProgressText.textContent = `Free ≥ ₹${localFreeMin} (<${localFreeKm}km) or ₹${freeMin} (≤${maxKm}km)`;
         cartEtaEstimate.textContent = ""; placeOrderBtn.disabled = true; return;
       }
       let sub = 0;
       cartItems.innerHTML = cart.map(i => { sub += i.price * i.qty; return `<div class="flex items-center justify-between surface rounded-xl p-3"><div><p class="text-sm font-semibold">${escapeHtml(i.name)}</p><p class="text-xs font-mono text-stone-400">₹${i.price} × ${i.qty}</p></div><div class="flex items-center gap-2"><button onclick="changeQty(${i.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold">-</button><span class="font-mono text-sm">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold">+</button></div></div>`; }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
-      const pct = Math.min(100, Math.round((dSub / Math.max(1, freeMin)) * 100));
+      const inLocalTier = d.distanceKm !== null && !d.outOfRange && d.distanceKm < localFreeKm;
+      const targetFree = (dSub >= freeMin || !inLocalTier) ? freeMin : localFreeMin;
+      const pct = Math.min(100, Math.round((dSub / Math.max(1, targetFree)) * 100));
       freeDeliveryBar.style.width = `${pct}%`; freeDeliveryPct.textContent = `${pct}%`;
-      freeDeliveryProgressText.textContent = dSub >= freeMin ? "Free delivery unlocked!" : `Add ₹${freeMin - dSub} more for free delivery`;
+      if (d.outOfRange) {
+        freeDeliveryProgressText.textContent = `Outside ${maxKm} km delivery zone`;
+      } else if (d.isFree) {
+        freeDeliveryProgressText.textContent = "Free delivery unlocked!";
+      } else if (d.distanceKm === null) {
+        freeDeliveryProgressText.textContent = `Pin map: Free ₹${localFreeMin}+ (<${localFreeKm}km) or ₹${freeMin}+`;
+      } else if (d.distanceKm < localFreeKm) {
+        freeDeliveryProgressText.textContent = `Add ₹${Math.max(0, localFreeMin - dSub)} for free delivery (<${localFreeKm} km)`;
+      } else {
+        freeDeliveryProgressText.textContent = `Add ₹${Math.max(0, freeMin - dSub)} for free delivery (≤${maxKm} km)`;
+      }
       discountRow.classList.toggle("hidden", !disc); discountRow.classList.toggle("flex", !!disc);
       if (disc) { discountLabel.textContent = `Promo (${appliedCoupon.code})`; cartDiscount.textContent = `-₹${disc}`; }
       cartSubtotal.textContent = `₹${sub}`;
-      deliveryFeeLabel.textContent = d.isFree ? `Delivery (FREE ≥ ₹${freeMin})` : (d.distanceKm !== null ? `Delivery (${d.distanceKm.toFixed(1)} km)` : "Delivery (Pin map)");
+      deliveryFeeLabel.textContent = d.isFree ? `Delivery (${d.freeReason || "FREE"})` : (d.distanceKm !== null ? `Delivery (${d.distanceKm.toFixed(1)} km)` : "Delivery (Pin map)");
       cartDeliveryFee.textContent = d.isFree ? "FREE" : `₹${d.fee}`;
       cartTotal.textContent = `₹${dSub + d.fee}`;
       if (d.distanceKm !== null && !d.outOfRange) { const minEta = Math.max(20, Math.round(18 + d.distanceKm * 3.5)); cartEtaEstimate.textContent = `Est. delivery: ${minEta}–${minEta + 12} mins`; } else { cartEtaEstimate.textContent = ""; }
       const err = !sched.deliveryOpen ? "Delivery OFF" : (!customerCoords ? "Tap Pick on Map or GPS" : (d.belowMinimum ? `Min ₹${minOrder}` : (d.outOfRange ? `Max ${maxKm} km` : "")));
       deliveryRuleMsg.className = err ? "text-[11px] text-red-400 font-semibold" : "text-[11px] text-emerald-400";
-      deliveryRuleMsg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free delivery at ₹${freeMin}`);
+      deliveryRuleMsg.textContent = err || (d.isFree ? "Free delivery unlocked" : `Free ₹${localFreeMin}+ (<${localFreeKm}km) • Free ₹${freeMin}+ (≤${maxKm}km)`);
       placeOrderBtn.disabled = !!err;
     }
     function renderCustomerHistory() {
