@@ -52,7 +52,7 @@
       100% { transform: translate3d(18px, -22px, 0) scale(1.06); }
     }
     .surface {
-      background: linear-gradient(165deg, rgba(32, 28, 25, 0.88), rgba(16, 14, 13, 0.92));
+      background: linear-gradient(165deg, rgba(32, 28, 25, 0.9), rgba(16, 14, 13, 0.94));
       border: 1px solid rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(14px);
       box-shadow: 0 16px 36px -26px rgba(0, 0, 0, 0.9);
@@ -130,7 +130,7 @@
         <button onclick="continueAsGuest()" class="text-xs text-stone-400 hover:text-white bg-stone-900 border border-white/10 px-2.5 py-1 rounded-lg shrink-0">Skip</button>
       </div>
 
-      <!-- Account Email / Password Box (Everyone) -->
+      <!-- Account Email / Password Box -->
       <div class="bg-stone-950/90 border border-emerald-500/25 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex gap-1.5">
@@ -146,20 +146,28 @@
           <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Email address (e.g. you@example.com)"
             onkeydown="if(event.key==='Enter') submitEmailAuth()"
             class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
-          <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)"
-            onkeydown="if(event.key==='Enter') submitEmailAuth()"
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+          <div class="relative">
+            <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)"
+              onkeydown="if(event.key==='Enter') submitEmailAuth()"
+              class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 pr-14 text-xs" />
+            <button type="button" onclick="togglePasswordVisibility()"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-amber-300 hover:text-amber-200">
+              <span id="togglePassLabel">Show</span>
+            </button>
+          </div>
           <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm password"
             onkeydown="if(event.key==='Enter') submitEmailAuth()"
             class="hidden w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
 
+          <p id="authFeedbackText" class="hidden text-[11px] rounded-lg px-2.5 py-1.5 border"></p>
+
           <div class="flex flex-wrap gap-2">
             <button id="staffEmailSignInBtn" type="button" onclick="submitEmailAuth()"
-              class="flex-1 bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">
+              class="flex-1 bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-stone-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">
               Sign In
             </button>
-            <button type="button" onclick="sendStaffPasswordReset()"
-              class="bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 shrink-0">
+            <button id="resetPassBtn" type="button" onclick="sendStaffPasswordReset()"
+              class="bg-stone-800 hover:bg-stone-700 disabled:opacity-50 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 shrink-0">
               Reset Password
             </button>
           </div>
@@ -712,6 +720,7 @@
     const ORDERS_PER_PAGE = 5;
     const MAX_VOICE_DATA_URL_CHARS = 700000;
     const SOUND_PREF_KEY = "kc_sound_enabled";
+    const AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -744,6 +753,66 @@
     let savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
     let startupModalShownThisSession = false;
     let authMode = "signin"; // "signin" | "signup"
+    let authRequestInFlight = false;
+    let authCooldownUntil = Number(sessionStorage.getItem(AUTH_COOLDOWN_KEY) || "0") || 0;
+    let authCooldownTimer = null;
+
+    function setAuthFeedback(message = "", tone = "neutral") {
+      const el = document.getElementById("authFeedbackText");
+      if (!el) return;
+      if (!message) {
+        el.textContent = "";
+        el.className = "hidden text-[11px] rounded-lg px-2.5 py-1.5 border";
+        return;
+      }
+      const tones = {
+        ok: "text-emerald-200 bg-emerald-950/70 border-emerald-500/40",
+        warn: "text-amber-200 bg-amber-950/70 border-amber-500/40",
+        err: "text-rose-200 bg-rose-950/70 border-rose-500/40"
+      };
+      el.textContent = message;
+      el.className = `text-[11px] rounded-lg px-2.5 py-1.5 border ${tones[tone] || tones.warn}`;
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("staffPasswordInput");
+      const label = document.getElementById("togglePassLabel");
+      if (!input || !label) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      label.textContent = show ? "Hide" : "Show";
+    }
+
+    function syncAuthControls() {
+      const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000));
+      const blocked = authRequestInFlight || left > 0;
+      if (staffEmailSignInBtn) {
+        staffEmailSignInBtn.disabled = blocked;
+        staffEmailSignInBtn.textContent = left > 0
+          ? `Wait ${left}s`
+          : (authMode === "signup" ? "Create Account" : "Sign In");
+      }
+      if (resetPassBtn) {
+        resetPassBtn.disabled = blocked;
+        resetPassBtn.textContent = left > 0 ? `Reset (${left}s)` : "Reset Password";
+      }
+      if (left > 0 && !authCooldownTimer) {
+        authCooldownTimer = setInterval(() => {
+          syncAuthControls();
+          if (Date.now() >= authCooldownUntil) {
+            clearInterval(authCooldownTimer);
+            authCooldownTimer = null;
+            setAuthFeedback("", "neutral");
+          }
+        }, 1000);
+      }
+    }
+
+    function startAuthCooldown(seconds = 120) {
+      authCooldownUntil = Math.max(authCooldownUntil, Date.now() + seconds * 1000);
+      sessionStorage.setItem(AUTH_COOLDOWN_KEY, String(authCooldownUntil));
+      syncAuthControls();
+    }
 
     function applySavedProfileToInputs() {
       if (!savedProfile) { savedProfileBadge.textContent = "Not saved"; return; }
@@ -770,7 +839,8 @@
       staffPasswordInput.autocomplete = isSignUp ? "new-password" : "current-password";
       authConfirmPasswordInput.classList.toggle("hidden", !isSignUp);
       authConfirmPasswordInput.value = "";
-      staffEmailSignInBtn.textContent = isSignUp ? "Create Account" : "Sign In";
+      setAuthFeedback("", "neutral");
+      syncAuthControls();
     }
 
     function syncAuthModalState() {
@@ -785,6 +855,7 @@
         authAccountBadge.textContent = "GUEST";
         accountSessionBanner.textContent = "Create an email & password once, log out anytime, and sign back in on any device.";
       }
+      syncAuthControls();
     }
 
     function openStartupLoginModal() {
@@ -844,6 +915,7 @@
     function maybeShowStartupLogin() {
       if (startupModalShownThisSession) return;
       startupModalShownThisSession = true;
+      if (Date.now() < authCooldownUntil) return;
       if (localStorage.getItem(ONBOARDED_KEY) !== "1" && !currentUser?.isStaff) openStartupLoginModal();
     }
 
@@ -1189,7 +1261,7 @@
     }
     function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
 
-    // ======= EMAIL/PASSWORD SIGN UP, SIGN IN & SHIFT =======
+    // ======= EMAIL/PASSWORD SIGN UP, SIGN IN, RESET & SHIFT =======
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
     function devLog(msg) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
@@ -1214,18 +1286,61 @@
       showToast(active ? "Shift started — sound always ON." : "Shift ended — alerts turned off.", active ? "emerald" : "amber");
     }
 
+    function handleAuthError(e, fallback) {
+      const code = e?.code || "";
+      if (code === "auth/too-many-requests") {
+        startAuthCooldown(120);
+        const msg = "Too many attempts from this device/network. Wait 2 minutes or try another network/VPN.";
+        setAuthFeedback(msg, "err");
+        showToast(msg, "rose");
+        return;
+      }
+      const friendly = {
+        "auth/invalid-email": "Enter a valid email address.",
+        "auth/user-not-found": "No account found with this email. Use Sign Up first.",
+        "auth/wrong-password": "Incorrect password.",
+        "auth/invalid-credential": "Invalid email or password.",
+        "auth/email-already-in-use": "This email already has an account. Switch to Sign In."
+      }[code];
+      const msg = friendly || (code ? `${code}: ${e.message}` : (e?.message || fallback));
+      setAuthFeedback(msg, "err");
+      showToast(msg, "rose");
+    }
+
     async function submitEmailAuth() {
+      if (authRequestInFlight) return;
+      const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000));
+      if (left > 0) {
+        setAuthFeedback(`Cooldown active. Please wait ${left}s before trying again.`, "warn");
+        return;
+      }
       const email = normalizeEmail(staffEmailInput?.value || "");
       const password = staffPasswordInput?.value || "";
-      if (!email || !password) return showToast("Enter email and password.", "rose");
+      if (!email || !password) {
+        setAuthFeedback("Enter both email and password.", "warn");
+        return showToast("Enter email and password.", "rose");
+      }
+      if (!email.includes("@")) {
+        setAuthFeedback("Enter a valid email address.", "warn");
+        return;
+      }
       if (!auth) return showToast("Auth not ready.", "rose");
 
-      if (authMode === "signup") {
-        const confirmPass = authConfirmPasswordInput?.value || "";
-        if (password.length < 6) return showToast("Password must be at least 6 characters.", "rose");
-        if (password !== confirmPass) return showToast("Passwords do not match.", "rose");
-        try {
-          staffEmailSignInBtn.disabled = true;
+      authRequestInFlight = true;
+      syncAuthControls();
+      setAuthFeedback(authMode === "signup" ? "Creating account..." : "Signing in...", "warn");
+
+      try {
+        if (authMode === "signup") {
+          const confirmPass = authConfirmPasswordInput?.value || "";
+          if (password.length < 6) {
+            setAuthFeedback("Password must be at least 6 characters.", "warn");
+            return;
+          }
+          if (password !== confirmPass) {
+            setAuthFeedback("Passwords do not match.", "warn");
+            return;
+          }
           const cred = await auth.createUserWithEmailAndPassword(email, password);
           const uid = cred.user?.uid;
           const profilePayload = {
@@ -1245,28 +1360,23 @@
           }
           staffPasswordInput.value = "";
           authConfirmPasswordInput.value = "";
+          setAuthFeedback("", "neutral");
           localStorage.setItem(ONBOARDED_KEY, "1");
           closeStartupLoginModal();
           showToast("Account created and signed in.", "emerald");
-        } catch (e) {
-          showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Sign-up failed"), "rose");
-        } finally {
-          staffEmailSignInBtn.disabled = false;
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+          staffPasswordInput.value = "";
+          setAuthFeedback("", "neutral");
+          localStorage.setItem(ONBOARDED_KEY, "1");
+          closeStartupLoginModal();
+          showToast("Signed in.", "emerald");
         }
-        return;
-      }
-
-      try {
-        staffEmailSignInBtn.disabled = true;
-        await auth.signInWithEmailAndPassword(email, password);
-        staffPasswordInput.value = "";
-        localStorage.setItem(ONBOARDED_KEY, "1");
-        closeStartupLoginModal();
-        showToast("Signed in.", "emerald");
       } catch (e) {
-        showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Sign-in failed"), "rose");
+        handleAuthError(e, authMode === "signup" ? "Sign-up failed" : "Sign-in failed");
       } finally {
-        staffEmailSignInBtn.disabled = false;
+        authRequestInFlight = false;
+        syncAuthControls();
       }
     }
 
@@ -1286,14 +1396,32 @@
     }
 
     async function sendStaffPasswordReset() {
+      if (authRequestInFlight) return;
+      const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000));
+      if (left > 0) {
+        setAuthFeedback(`Cooldown active. Please wait ${left}s before resetting.`, "warn");
+        return;
+      }
       const email = normalizeEmail(staffEmailInput?.value || currentUser?.email || "");
-      if (!email) return showToast("Enter your email first.", "rose");
+      if (!email || !email.includes("@")) {
+        setAuthFeedback("Enter your account email above, then tap Reset Password.", "warn");
+        return showToast("Enter your email first.", "rose");
+      }
       if (!auth) return showToast("Auth not ready.", "rose");
+
+      authRequestInFlight = true;
+      syncAuthControls();
       try {
         await auth.sendPasswordResetEmail(email);
-        showToast(`Password reset email sent to ${email}`, "emerald");
+        startAuthCooldown(30);
+        const msg = `Reset link sent to ${email}. Check Inbox & Spam (allowlisted domains must match).`;
+        setAuthFeedback(msg, "ok");
+        showToast(msg, "emerald");
       } catch (e) {
-        showToast(e?.code ? `${e.code}: ${e.message}` : (e?.message || "Reset failed"), "rose");
+        handleAuthError(e, "Reset failed");
+      } finally {
+        authRequestInFlight = false;
+        syncAuthControls();
       }
     }
 
@@ -1885,7 +2013,7 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncSoundUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    syncSoundUI(); syncAuthControls(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker
