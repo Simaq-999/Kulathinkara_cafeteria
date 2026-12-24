@@ -887,7 +887,7 @@
       signedInAccountActions.classList.toggle("hidden", !signedIn);
       if (signedIn) {
         signedInEmailText.textContent = currentUser.email;
-        authAccountBadge.textContent = currentUser.isStaff ? "STAFF" : "SIGNED IN";
+        authAccountBadge.textContent = currentUser.role === "dev" ? "DEV" : (currentUser.isStaff ? "STAFF" : "SIGNED IN");
         accountSessionBanner.textContent = "You are signed in. Log out anytime to switch accounts or re-enter your password.";
       } else {
         authAccountBadge.textContent = "GUEST";
@@ -933,7 +933,8 @@
     function updateAccountButtonLabel() {
       const btn = document.getElementById("accountBtn");
       if (!btn) return;
-      if (currentUser?.isStaff) btn.textContent = "Staff Account";
+      if (currentUser?.role === "dev") btn.textContent = "Dev Account";
+      else if (currentUser?.isStaff) btn.textContent = "Staff Account";
       else if (currentUser?.email) btn.textContent = savedProfile?.name ? savedProfile.name.split(" ")[0] : currentUser.email.split("@")[0];
       else if (savedProfile?.name) btn.textContent = savedProfile.name.split(" ")[0];
       else btn.textContent = "Sign In";
@@ -1469,16 +1470,31 @@
           loadMenuFromFirestore(); attachCustomerOrderTracker();
           return;
         }
-        let role = "customer", isStaff = false;
+        let role = "customer", isStaff = false, hasStaffDoc = false;
         const userEmailNorm = normalizeEmail(user.email || "");
         try {
           const d = await db.collection("staffUsers").doc(user.uid).get();
-          if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = Boolean(d.data().onShift); }
+          if (d.exists) {
+            hasStaffDoc = true;
+            role = d.data().role || "staff";
+            isStaff = role === "staff" || role === "dev";
+            staffOnShift = Boolean(d.data().onShift);
+          }
         } catch (_) {}
         if (userEmailNorm && await isEmailAllowlisted(userEmailNorm)) {
-          if (!isStaff || role === "customer") { role = "staff"; isStaff = true; }
-          try { await db.collection("staffUsers").doc(user.uid).set({ role: role === "dev" ? "dev" : "staff", email: userEmailNorm, promotedAt: Date.now() }, { merge: true }); }
-          catch (_) { showToast("Allowlisted, but Firestore rules blocked staffUsers write.", "amber"); }
+          if (!isStaff || role === "customer") {
+            role = "staff";
+            isStaff = true;
+          }
+          // Preserve existing "dev" role; only seed/promote if not already dev
+          const docPayload = hasStaffDoc
+            ? { email: userEmailNorm, promotedAt: Date.now() }
+            : { role: "staff", email: userEmailNorm, onShift: false, promotedAt: Date.now() };
+          try {
+            await db.collection("staffUsers").doc(user.uid).set(docPayload, { merge: true });
+          } catch (_) {
+            showToast("Allowlisted, but Firestore rules blocked staffUsers write.", "amber");
+          }
         }
         try {
           const uDoc = await db.collection("users").doc(user.uid).get();
@@ -1504,7 +1520,7 @@
       document.getElementById("toggleAdminBtn")?.classList.toggle("hidden", !isStaff);
       document.getElementById("voiceToggleBtn")?.classList.toggle("hidden", !isStaff);
       devConsole.classList.toggle("hidden", currentUser?.role !== "dev");
-      authStatus.textContent = isStaff ? `${currentUser.email || currentUser.uid} • Staff` : "Customer";
+      authStatus.textContent = isStaff ? `${currentUser.email || currentUser.uid} • ${currentUser.role.toUpperCase()}` : "Customer";
       updateAccountButtonLabel(); syncAuthModalState();
       if (!isStaff && isAdmin) setViewAdmin(false);
       if (isStaff) { syncSoundUI(); renderAdmin(); }
