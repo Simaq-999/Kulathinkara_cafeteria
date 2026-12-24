@@ -495,6 +495,36 @@
       </div>
     </section>
 
+    <!-- Inline Share Banner -->
+    <section id="inlineShareBanner" class="relative overflow-hidden rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-950/60 via-stone-900/90 to-amber-950/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+      <button type="button" onclick="dismissShareBanner()" aria-label="Dismiss share banner"
+        class="absolute top-2.5 right-2.5 text-stone-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-white/10">✕</button>
+      <div class="flex items-center gap-3 pr-6 sm:pr-0 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-300 text-stone-950 font-black text-xl flex items-center justify-center shrink-0 shadow-md">
+          📤
+        </div>
+        <div class="min-w-0">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Share With Friends &amp; Family</p>
+          <h3 class="font-display text-base sm:text-lg font-extrabold text-white truncate">Spread the word about Kulathinkara</h3>
+          <p id="inlineShareBannerSub" class="text-xs text-stone-300 truncate sm:whitespace-normal">Send our live menu with free delivery perks to your WhatsApp &amp; Discord groups.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a id="bannerShareWaLink" target="_blank" rel="noopener"
+          class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span>💬</span><span>WhatsApp</span>
+        </a>
+        <button type="button" onclick="shareToDiscord()"
+          class="bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span>🎮</span><span>Discord</span>
+        </button>
+        <button type="button" onclick="openShareModal()"
+          class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl">
+          More Options →
+        </button>
+      </div>
+    </section>
+
     <section class="space-y-3">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
@@ -959,6 +989,7 @@
     const SOUND_PREF_KEY = "kc_sound_enabled";
     const AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
     const SAVED_PINS_KEY = "kc_saved_pins";
+    const SHARE_BANNER_DISMISSED_KEY = "kc_share_banner_dismissed";
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -1339,6 +1370,28 @@
       openInstallGuideModal();
     }
 
+    function dismissShareBanner() {
+      localStorage.setItem(SHARE_BANNER_DISMISSED_KEY, "1");
+      document.getElementById("inlineShareBanner")?.classList.add("hidden");
+    }
+    function syncInlineShareBanner() {
+      const banner = document.getElementById("inlineShareBanner");
+      if (!banner) return;
+      banner.classList.toggle("hidden", localStorage.getItem(SHARE_BANNER_DISMISSED_KEY) === "1");
+      const freeTier = Number(shopConfig.freeDeliveryMin ?? 1499);
+      const localFreeKm = Number(shopConfig.localFreeKm ?? 3);
+      const localFreeMin = Number(shopConfig.localFreeMin ?? 499);
+      const sub = document.getElementById("inlineShareBannerSub");
+      if (sub) {
+        sub.textContent = `Invite friends — Free delivery on ₹${localFreeMin}+ (<${localFreeKm} km) or ₹${freeTier}+ in zone!`;
+      }
+      const waBtn = document.getElementById("bannerShareWaLink");
+      if (waBtn) {
+        const { inviteText } = getSharePayload();
+        waBtn.href = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
+      }
+    }
+
     function getSharePayload() {
       const url = window.location.href;
       const freeTier = Number(shopConfig.freeDeliveryMin ?? 1499);
@@ -1390,6 +1443,7 @@
       if (tg) tg.href = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`;
       if (x) x.href = `https://twitter.com/intent/tweet?text=${encodedInvite}`;
       if (mail) mail.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodedInvite}`;
+      syncInlineShareBanner();
     }
     function openShareModal() {
       syncShareModalUI();
