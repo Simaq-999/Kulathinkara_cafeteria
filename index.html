@@ -63,6 +63,7 @@
       background-attachment: fixed;
       padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
     }
+    button:active:not(:disabled) { transform: scale(0.97); }
     .safe-header { padding-top: env(safe-area-inset-top, 0px); }
     .safe-dock { bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
     .ambient-orb {
@@ -826,6 +827,7 @@
         <div class="flex gap-2">
           <input id="mapSearchInput" type="text" placeholder="Search road, junction, town (e.g. Bovikanam, Kasaragod)..."
             onkeydown="if(event.key==='Enter') searchMapPlace()"
+            onblur="setTimeout(() => leafletMap?.invalidateSize(), 250)"
             class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
           <button type="button" onclick="searchMapPlace()" class="bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl shrink-0">Search</button>
         </div>
@@ -999,9 +1001,11 @@
     const AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
     const SAVED_PINS_KEY = "kc_saved_pins";
     const SHARE_BANNER_DISMISSED_KEY = "kc_share_banner_dismissed";
+    const PENDING_FCM_TOKEN_KEY = "kc_pending_fcm_token";
     const WEBSITE_URL = "https://simaq-999.github.io/Kulathinkara_cafeteria/";
 
     let deferredInstallPrompt = null;
+    let pendingFcmToken = localStorage.getItem(PENDING_FCM_TOKEN_KEY) || "";
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -1311,6 +1315,20 @@
       if (e.key === "Escape") closeTopmostModal();
     });
 
+    async function flushPendingFcmToken(uid) {
+      if (!db || !uid || !pendingFcmToken) return;
+      const token = pendingFcmToken;
+      try {
+        await db.collection("users").doc(uid).set({
+          fcmToken: token,
+          platform: "android",
+          updatedAt: Date.now()
+        }, { merge: true });
+        pendingFcmToken = "";
+        localStorage.removeItem(PENDING_FCM_TOKEN_KEY);
+      } catch (_) {}
+    }
+
     function initCapacitorBridge() {
       const appPlugin = window.Capacitor?.Plugins?.App;
       if (appPlugin?.addListener) {
@@ -1326,9 +1344,26 @@
           if (res.receive === "granted") pushPlugin.register?.();
         }).catch(() => {});
         pushPlugin.addListener?.("registration", (token) => {
+          if (!token?.value) return;
+          pendingFcmToken = token.value;
+          localStorage.setItem(PENDING_FCM_TOKEN_KEY, token.value);
           const uid = auth?.currentUser?.uid;
-          if (db && uid && token?.value) {
-            db.collection("users").doc(uid).set({ fcmToken: token.value, platform: "android", updatedAt: Date.now() }, { merge: true }).catch(() => {});
+          if (uid) flushPendingFcmToken(uid);
+        });
+        pushPlugin.addListener?.("pushNotificationReceived", (notification) => {
+          const title = notification?.title || "Kulathinkara Update";
+          const body = notification?.body || "";
+          showToast(body ? `${title}: ${body}` : title, "emerald");
+        });
+        pushPlugin.addListener?.("pushNotificationActionPerformed", (action) => {
+          const data = action?.notification?.data || {};
+          if (data?.view === "admin" && currentUser?.isStaff) {
+            setViewAdmin(true);
+          } else if (data?.orderDocId) {
+            activeCustomerOrderId = data.orderDocId;
+            localStorage.setItem("kc_last_order_doc", data.orderDocId);
+            setViewAdmin(false);
+            attachCustomerOrderTracker();
           }
         });
       }
@@ -1760,7 +1795,7 @@
       shopConfig.combos = [combo, ...(Array.isArray(shopConfig.combos) ? shopConfig.combos : [])];
 
       const prodId = Date.now();
-      const comboProduct = { id: prodId, comboId: id, name: `${name} (${itemsText})`, price, category: "Combos", inStock: true };
+      const comboProduct = { id: prodId, comboId: id, name, itemsText, price, category: "Combos", inStock: true };
       products = [comboProduct, ...products.filter(p => p.comboId !== id)];
       saveLocal(); await saveShopConfig(); await saveMenuToFirestore();
 
@@ -1947,11 +1982,13 @@
       if (!navigator.mediaDevices?.getUserMedia) return showToast("Mic not supported on this browser.", "rose");
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = []; mediaRecorder = new MediaRecorder(stream);
+        recordedChunks = [];
+        const preferredMime = (typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported("audio/webm")) ? "audio/webm" : "audio/mp4";
+        mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(tr => tr.stop());
-          const blob = new Blob(recordedChunks, { type: "audio/webm" }), reader = new FileReader();
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || preferredMime }), reader = new FileReader();
           reader.onloadend = () => {
             if (typeof reader.result === "string" && reader.result.length > MAX_VOICE_DATA_URL_CHARS) { clearVoiceNote(); showToast("Voice note too long; keep it under ~30s.", "rose"); return; }
             voiceNoteDataUrl = reader.result; voiceNotePreview.src = voiceNoteDataUrl; voiceNotePreview.classList.remove("hidden"); clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Voice ready";
@@ -2104,6 +2141,7 @@
           try { await auth.signInAnonymously(); } catch (_) {}
           return;
         }
+        flushPendingFcmToken(user.uid);
         if (user.isAnonymous) {
           currentUser = { uid: user.uid, role: "customer", isStaff: false };
           staffOnShift = false; renderShiftUI(); attachAllowlistListener(); updateAuthUI();
@@ -2304,8 +2342,8 @@
     function renderProducts() {
       const sched = getScheduleState(), q = (searchInput?.value || "").toLowerCase(), sort = sortSelect?.value || "default";
       let list = products.filter(p => {
-        const cat = p.category || "Special Additions", name = String(p.name || "");
-        return (activeCategory === "All" || cat === activeCategory) && name.toLowerCase().includes(q) && (!inStockOnly || p.inStock);
+        const cat = p.category || "Special Additions", name = String(p.name || ""), itemsText = String(p.itemsText || "");
+        return (activeCategory === "All" || cat === activeCategory) && (name.toLowerCase().includes(q) || itemsText.toLowerCase().includes(q)) && (!inStockOnly || p.inStock);
       });
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
@@ -2315,12 +2353,13 @@
         const cat = p.category || "Special Additions", canAdd = p.inStock && isCategoryAvailable(cat, sched);
         const badge = !p.inStock ? "Sold Out" : (cat === "BBQ & Shawarma" && sched.shopOpen && !sched.bbqOpen ? `From ${bbqLabel}` : "Closed");
         const inCart = cart.find(i => i.id === p.id);
+        const subtitleHtml = p.itemsText ? `<p class="text-[11px] text-stone-400 mt-0.5 line-clamp-2">${escapeHtml(p.itemsText)}</p>` : "";
         const actionHtml = !canAdd
           ? `<span class="text-[11px] bg-red-950 text-red-300 border border-red-800 px-2.5 py-1 rounded-xl shrink-0">${badge}</span>`
           : inCart
             ? `<div class="flex items-center gap-1.5 shrink-0"><button onclick="changeQty(${p.id},-1)" class="w-7 h-7 rounded-lg bg-stone-800 font-bold text-sm">-</button><span class="font-mono text-xs font-bold w-5 text-center text-amber-300">${inCart.qty}</span><button onclick="addToCart(${p.id})" class="w-7 h-7 rounded-lg bg-amber-400 text-stone-950 font-bold text-sm">+</button></div>`
             : `<button onclick="addToCart(${p.id})" class="bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">+ Add</button>`;
-        return `<div class="surface menu-card rounded-2xl p-4 flex items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider ${cat === "Combos" ? "text-emerald-300" : "text-amber-300"} font-bold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3><p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
+        return `<div class="surface menu-card rounded-2xl p-4 flex items-center justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><span class="text-[10px] uppercase tracking-wider ${cat === "Combos" ? "text-emerald-300" : "text-amber-300"} font-bold">${escapeHtml(cat)}</span><button onclick="toggleFav(${p.id})" class="text-xs ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-500'}">${favorites.has(p.id) ? '♥' : '♡'}</button></div><h3 class="font-bold text-sm mt-0.5">${escapeHtml(p.name)}</h3>${subtitleHtml}<p class="font-mono text-sm text-amber-300 mt-1">₹${p.price}</p></div>${actionHtml}</div>`;
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-sm">No matching items.</p>`;
     }
     function updateFloatingCartBar() { const count = cart.reduce((s, i) => s + i.qty, 0), sub = cart.reduce((s, i) => s + i.price * i.qty, 0); floatCartCount.textContent = count; floatCartSubtotal.textContent = `₹${sub}`; floatingCartBar?.classList.toggle("hidden", isAdmin || count === 0); }
@@ -2389,7 +2428,7 @@
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); showToast("History cleared.", "amber"); }
     function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast(`Copied ${id}`, "emerald"); } }
 
-    async function verifyCartStockBeforeOrder() {
+    async function verifyAndSyncCartBeforeOrder(sched) {
       let latestItems = products;
       if (db) {
         try {
@@ -2401,20 +2440,33 @@
           }
         } catch (_) {}
       }
-      const soldOut = cart.filter(ci => {
+      const unavailable = [];
+      let priceUpdated = false;
+      cart = cart.map(ci => {
         const prod = latestItems.find(p => p.id === ci.id);
-        return !prod || prod.inStock === false;
+        if (!prod || prod.inStock === false || !isCategoryAvailable(prod.category || "Special Additions", sched)) {
+          unavailable.push(ci);
+          return ci;
+        }
+        if (Number(prod.price) !== Number(ci.price)) priceUpdated = true;
+        return { ...ci, name: prod.name, price: Number(prod.price) };
       });
-      return soldOut;
+      if (priceUpdated) saveLocal();
+      return { unavailable, priceUpdated };
     }
 
     async function placeOrder() {
       const sched = getScheduleState(); if (!sched.deliveryOpen || !customerCoords) return showToast("Pin your location on the map first.", "rose");
-      const soldOut = await verifyCartStockBeforeOrder();
-      if (soldOut.length) {
+      const { unavailable, priceUpdated } = await verifyAndSyncCartBeforeOrder(sched);
+      if (unavailable.length) {
         renderProducts();
         renderCart();
-        return showToast(`Sold out: ${soldOut.map(s => s.name).join(", ")}`, "rose");
+        return showToast(`Unavailable now: ${unavailable.map(s => s.name).join(", ")}`, "rose");
+      }
+      if (priceUpdated) {
+        renderProducts();
+        renderCart();
+        showToast("Prices synced with latest live menu.", "amber");
       }
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const name = custName.value.trim(), phone = custPhone.value.trim(), landmark = custAddress.value.trim();
@@ -2604,7 +2656,7 @@
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
     syncInstallButtons(); syncSoundUI(); syncAuthControls(); renderPasswordRulesUI(); renderChangePasswordRulesUI(); syncNetworkBanner(); renderAllCustomer(); initCapacitorBridge(); initAuthAndListeners(); loadShopConfigFromFirestore();
-    if ("serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator && !isNativeApk()) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./firebase-messaging-sw.js").then(reg => {
           reg.addEventListener("updatefound", () => {
