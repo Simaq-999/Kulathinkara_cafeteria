@@ -1,9 +1,16 @@
 {
+  "id": "./",
   "name": "Kulathinkara Cafeteria",
   "short_name": "Kulathinkara",
+  "description": "Order flame-grilled Al Faham, shawarma, combos, shakes, and live delivery from Kulathinkara Cafeteria in Kasaragod.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["food", "shopping"],
   "background_color": "#090807",
   "theme_color": "#1c1917",
   "icons": [
@@ -20,10 +27,19 @@
       "purpose": "any"
     },
     {
-      "src": "./icon-512-maskable.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./banner_1.png",
+      "sizes": "1200x675",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Kulathinkara Cafeteria Banner"
     }
   ]
 }
