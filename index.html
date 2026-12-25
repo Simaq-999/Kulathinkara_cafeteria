@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1c1917" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -33,6 +33,12 @@
   </script>
   <style>
     :root { --bg-base: #0b0908; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: manipulation;
+    }
     body {
       background-color: var(--bg-base);
       background-image:
@@ -240,14 +246,14 @@
     </div>
   </div>
 
-  <!-- Upgraded Share App Modal (Rich Preview Card + Community Apps + Presets) -->
+  <!-- Upgraded Share App Modal (Rich Preview Card + Community Apps + Direct APK Download) -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="surface rounded-3xl w-full max-w-md p-5 space-y-4 border border-amber-400/30 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
           <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Share &amp; Invite</p>
           <h3 class="font-display text-2xl font-extrabold text-white">Share Kulathinkara</h3>
-          <p class="text-xs text-stone-400 mt-0.5">Send a crisp invite card with delivery perks to your community.</p>
+          <p class="text-xs text-stone-400 mt-0.5">Send both the live menu link and Android APK to your community.</p>
         </div>
         <button onclick="closeShareModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
@@ -259,7 +265,7 @@
             K
           </div>
           <div class="min-w-0">
-            <p class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Flame-Grilled • Live Menu</p>
+            <p class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Flame-Grilled • Live Menu + APK</p>
             <p class="font-display text-base font-extrabold text-white truncate">Kulathinkara Cafeteria</p>
             <p id="shareHostLabel" class="text-[11px] font-mono text-stone-400 truncate"></p>
           </div>
@@ -268,7 +274,7 @@
         <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Free ≥ ₹499 (&lt;3 km)</span>
           <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">Free ≥ ₹1499 (In Zone)</span>
-          <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">Live Map Pin</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">Android APK Included</span>
         </div>
       </div>
 
@@ -316,39 +322,17 @@
         </button>
       </div>
 
+      <!-- Direct Android APK Download Button -->
+      <a id="shareApkLink" href="https://github.com/Simaq-999/Kulathinkara_cafeteria/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
+        class="flex items-center justify-center gap-2 w-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-extrabold py-2.5 px-3 rounded-xl">
+        <span>📦</span><span>Download Android APK</span>
+      </a>
+
       <!-- Direct URL Bar -->
       <div class="rounded-xl bg-stone-950 border border-white/10 p-2.5 flex items-center gap-2">
         <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-amber-200 focus:outline-none" />
         <button type="button" onclick="copyShareLink()" class="text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-lg shrink-0">Copy URL</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Install Help Modal (for iOS / browsers without beforeinstallprompt) -->
-  <div id="installGuideModal" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface rounded-3xl w-full max-w-md p-5 space-y-3 border border-emerald-400/30">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Install Web App</p>
-          <h3 class="font-display text-xl font-extrabold text-white">Add to Home Screen</h3>
-        </div>
-        <button onclick="closeInstallGuideModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
-      </div>
-      <div class="space-y-2 text-xs text-stone-300">
-        <div class="rounded-xl bg-stone-950 border border-white/10 p-3">
-          <p class="font-bold text-amber-300">Android (Chrome / Edge / Brave)</p>
-          <p class="mt-0.5">Tap the browser menu <span class="font-mono">⋮</span> → <span class="font-semibold text-white">Install app</span> or <span class="font-semibold text-white">Add to Home screen</span>.</p>
-        </div>
-        <div class="rounded-xl bg-stone-950 border border-white/10 p-3">
-          <p class="font-bold text-amber-300">iPhone / iPad (Safari)</p>
-          <p class="mt-0.5">Tap <span class="font-semibold text-white">Share</span> → <span class="font-semibold text-white">Add to Home Screen</span>.</p>
-        </div>
-        <div class="rounded-xl bg-stone-950 border border-white/10 p-3">
-          <p class="font-bold text-amber-300">Desktop (Chrome / Edge)</p>
-          <p class="mt-0.5">Click the install icon in the address bar or menu → <span class="font-semibold text-white">Install Kulathinkara</span>.</p>
-        </div>
-      </div>
-      <button type="button" onclick="closeInstallGuideModal()" class="w-full bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-extrabold text-xs py-2.5 rounded-xl">Got It</button>
     </div>
   </div>
 
@@ -390,11 +374,11 @@
         <p id="hoursSubtext" class="hidden md:block text-[11px] text-stone-400 truncate max-w-xs"></p>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Always-visible Install App button (triggers native prompt when ready, otherwise shows guide) -->
-        <button id="topInstallAppBtn" type="button" onclick="installPWA()"
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Website-only Install APK button (auto-hidden inside Capacitor APK) -->
+        <button id="topInstallAppBtn" type="button" onclick="downloadApk()"
           class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
-          ⬇ Install App
+          ⬇ Install APK
         </button>
 
         <!-- Share App button -->
@@ -404,7 +388,7 @@
         </button>
 
         <button onclick="openStartupLoginModal()" id="accountBtn"
-          class="flex-1 sm:flex-none bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap truncate">
+          class="flex-1 sm:flex-none min-w-0 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10 whitespace-nowrap truncate">
           Account
         </button>
 
@@ -414,7 +398,7 @@
         </button>
 
         <button onclick="openCart()"
-          class="flex-1 sm:flex-none bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap">
+          class="flex-1 sm:flex-none min-w-0 bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[11px] px-1.5 py-0.5 rounded-full">0</span>
         </button>
@@ -435,9 +419,9 @@
           class="hidden bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold px-3 py-2 rounded-xl border border-emerald-500/30" title="Toggle voice reader">
           🔊 Voice
         </button>
-        <button id="installAppBtn" onclick="installPWA(); closeHeaderDrawer();"
+        <button id="installAppBtn" onclick="downloadApk(); closeHeaderDrawer();"
           class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 font-bold px-3 py-2 rounded-xl">
-          ⬇ Install App
+          ⬇ Install APK
         </button>
         <button type="button" onclick="openShareModal(); closeHeaderDrawer();"
           class="bg-stone-800 hover:bg-stone-700 text-emerald-200 font-bold px-3 py-2 rounded-xl border border-emerald-500/30">
@@ -506,7 +490,7 @@
         <div class="min-w-0">
           <p class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Share With Friends &amp; Family</p>
           <h3 class="font-display text-base sm:text-lg font-extrabold text-white truncate">Spread the word about Kulathinkara</h3>
-          <p id="inlineShareBannerSub" class="text-xs text-stone-300 truncate sm:whitespace-normal">Send our live menu with free delivery perks to your WhatsApp &amp; Discord groups.</p>
+          <p id="inlineShareBannerSub" class="text-xs text-stone-300 truncate sm:whitespace-normal">Send our live menu &amp; Android APK with free delivery perks.</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -990,6 +974,8 @@
     const AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
     const SAVED_PINS_KEY = "kc_saved_pins";
     const SHARE_BANNER_DISMISSED_KEY = "kc_share_banner_dismissed";
+    const WEBSITE_URL = "https://simaq-999.github.io/Kulathinkara_cafeteria/";
+    const APK_DOWNLOAD_URL = "https://github.com/Simaq-999/Kulathinkara_cafeteria/releases/latest/download/app-debug.apk";
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -1257,7 +1243,7 @@
     window.addEventListener("offline", syncNetworkBanner);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeShareModal(); closeInstallGuideModal(); closeHeaderDrawer();
+      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeShareModal(); closeHeaderDrawer();
     });
 
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
@@ -1326,48 +1312,31 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // Install & Upgraded Share Helpers
-    let deferredInstallPrompt = null;
+    // Native APK Detection & Direct APK Download (Website Only)
     let sharePreset = "perk";
 
+    function isNativeApk() {
+      return Boolean(window.Capacitor?.isNativePlatform?.()) || window.location.protocol === "capacitor:";
+    }
     function isStandaloneApp() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      return isNativeApk() || window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
     function syncInstallButtons() {
-      const installed = isStandaloneApp();
+      const hideInstall = isStandaloneApp();
       const topBtn = document.getElementById("topInstallAppBtn");
       const drawerBtn = document.getElementById("installAppBtn");
-      if (topBtn) {
-        topBtn.classList.toggle("hidden", installed);
-        topBtn.textContent = deferredInstallPrompt ? "⬇ Install App" : "📲 Install";
-      }
-      if (drawerBtn) {
-        drawerBtn.classList.toggle("hidden", installed);
-        drawerBtn.textContent = deferredInstallPrompt ? "⬇ Install App" : "📲 Install Guide";
-      }
+      if (topBtn) topBtn.classList.toggle("hidden", hideInstall);
+      if (drawerBtn) drawerBtn.classList.toggle("hidden", hideInstall);
     }
-    function openInstallGuideModal() { document.getElementById("installGuideModal")?.classList.remove("hidden"); }
-    function closeInstallGuideModal() { document.getElementById("installGuideModal")?.classList.add("hidden"); }
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      syncInstallButtons();
-    });
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      syncInstallButtons();
-      showToast("Kulathinkara app installed.", "emerald");
-    });
-    async function installPWA() {
-      if (isStandaloneApp()) return showToast("Already installed as an app.", "emerald");
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        syncInstallButtons();
-        return;
-      }
-      openInstallGuideModal();
+    function downloadApk() {
+      const a = document.createElement("a");
+      a.href = APK_DOWNLOAD_URL;
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Downloading Kulathinkara Android APK...", "emerald");
     }
 
     function dismissShareBanner() {
@@ -1383,7 +1352,7 @@
       const localFreeMin = Number(shopConfig.localFreeMin ?? 499);
       const sub = document.getElementById("inlineShareBannerSub");
       if (sub) {
-        sub.textContent = `Invite friends — Free delivery on ₹${localFreeMin}+ (<${localFreeKm} km) or ₹${freeTier}+ in zone!`;
+        sub.textContent = `Invite friends — Free delivery on ₹${localFreeMin}+ (<${localFreeKm} km) or ₹${freeTier}+ in zone! Includes APK link.`;
       }
       const waBtn = document.getElementById("bannerShareWaLink");
       if (waBtn) {
@@ -1393,17 +1362,18 @@
     }
 
     function getSharePayload() {
-      const url = window.location.href;
+      const url = WEBSITE_URL;
       const freeTier = Number(shopConfig.freeDeliveryMin ?? 1499);
       const localFreeKm = Number(shopConfig.localFreeKm ?? 3);
       const localFreeMin = Number(shopConfig.localFreeMin ?? 499);
       const captions = {
-        perk: `🔥 Kulathinkara Cafeteria — Order online with live map pinning! Free delivery on ₹${localFreeMin}+ under ${localFreeKm} km, or ₹${freeTier}+ anywhere in our delivery zone.`,
+        perk: `🔥 Kulathinkara Cafeteria — Order online with live map pinning! Free delivery on ₹${localFreeMin}+ under ${localFreeKm} km, or ₹${freeTier}+ in zone.`,
         bbq: `🍗 Freshly flame-grilled Al Faham, shawarma, combos & shakes from Kulathinkara Cafeteria. Pin your gate & order live!`,
-        short: `Kulathinkara Cafeteria — Online Delivery & Live Menu`
+        short: `Kulathinkara Cafeteria — Live Menu & Android APK`
       };
       const text = captions[sharePreset] || captions.perk;
-      return { title: "Kulathinkara Cafeteria", text, url, inviteText: `${text}\n${url}` };
+      const inviteText = `${text}\n🌐 Web: ${url}\n📦 Android APK: ${APK_DOWNLOAD_URL}`;
+      return { title: "Kulathinkara Cafeteria", text, url, apkUrl: APK_DOWNLOAD_URL, inviteText };
     }
     function setSharePreset(preset) {
       sharePreset = preset;
@@ -1425,14 +1395,16 @@
       const { title, text, url, inviteText } = getSharePayload();
       const encodedInvite = encodeURIComponent(inviteText);
       const encodedUrl = encodeURIComponent(url);
-      const encodedText = encodeURIComponent(text);
+      const encodedText = encodeURIComponent(`${text}\n📦 APK: ${APK_DOWNLOAD_URL}`);
       const hostEl = document.getElementById("shareHostLabel");
       const capEl = document.getElementById("sharePreviewCaption");
       const inp = document.getElementById("shareUrlInput");
       const nativeBtn = document.getElementById("nativeShareBtn");
+      const apkLink = document.getElementById("shareApkLink");
       if (hostEl) { try { hostEl.textContent = new URL(url).host; } catch (_) { hostEl.textContent = url; } }
       if (capEl) capEl.textContent = text;
       if (inp) inp.value = url;
+      if (apkLink) apkLink.href = APK_DOWNLOAD_URL;
       if (nativeBtn) nativeBtn.classList.toggle("hidden", typeof navigator.share !== "function");
 
       const wa = document.getElementById("shareWaLink");
@@ -1451,10 +1423,10 @@
     }
     function closeShareModal() { document.getElementById("shareAppModal")?.classList.add("hidden"); }
     async function triggerNativeShare() {
-      const { title, text, url } = getSharePayload();
+      const { title, inviteText } = getSharePayload();
       if (!navigator.share) return openShareModal();
       try {
-        await navigator.share({ title, text, url });
+        await navigator.share({ title, text: inviteText });
         showToast("Shared!", "emerald");
       } catch (err) {
         if (err && err.name !== "AbortError") openShareModal();
@@ -1463,7 +1435,7 @@
     async function shareToDiscord() {
       const { inviteText } = getSharePayload();
       try { await navigator.clipboard?.writeText(inviteText); } catch (_) {}
-      showToast("Discord invite copied! Paste it in any channel.", "emerald");
+      showToast("Discord invite (web + APK) copied!", "emerald");
     }
     async function copyShareInvite() {
       const { inviteText } = getSharePayload();
@@ -1475,7 +1447,7 @@
         if (inp) { inp.select(); document.execCommand("copy"); }
       }
       if (label) { label.textContent = "Copied!"; setTimeout(() => { label.textContent = "Copy Invite"; }, 1800); }
-      showToast("Invite card copied!", "emerald");
+      showToast("Invite (web + APK) copied!", "emerald");
     }
     async function copyShareLink() {
       const { url } = getSharePayload();
@@ -1485,7 +1457,7 @@
         const inp = document.getElementById("shareUrlInput");
         if (inp) { inp.select(); document.execCommand("copy"); }
       }
-      showToast("App link copied!", "emerald");
+      showToast("Website link copied!", "emerald");
     }
     async function shareApp() {
       if (navigator.share) {
