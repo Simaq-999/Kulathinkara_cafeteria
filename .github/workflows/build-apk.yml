@@ -34,9 +34,17 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install --save-dev @capacitor/assets
           npx cap init "Kulathinkara Cafeteria" "com.kulathinkara.cafeteria" --web-dir www
           npx cap add android
           npx cap sync android
+
+      - name: Generate Android App Icon from icon-512.png
+        run: |
+          mkdir -p assets
+          cp icon-512.png assets/icon.png
+          cp icon-512.png assets/icon-foreground.png
+          npx @capacitor/assets generate --android --iconBackgroundColor '#1c1917' --iconBackgroundColorDark '#090807'
 
       - name: Build Debug APK
         run: |
