@@ -380,7 +380,7 @@
       </div>
     </section>
 
-    <!-- Quick Reorder Strip (New Feature) -->
+    <!-- Quick Reorder Strip -->
     <section id="quickReorderStrip" class="hidden surface rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] border border-amber-400/20">
       <div class="min-w-0 truncate">
         <span class="text-amber-300 font-bold">Reorder last:</span>
@@ -452,7 +452,7 @@
     <!-- Staff Tabs -->
     <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold">
       <button data-stab="orders" onclick="switchStaffTab('orders')" class="staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0">Orders</button>
-      <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu &amp; Combos</button>
+      <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu &amp; Stock</button>
       <button data-stab="counter" onclick="switchStaffTab('counter')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Counter &amp; Controls</button>
       <button id="devTabBtn" data-stab="dev" onclick="switchStaffTab('dev')" class="hidden staff-tab-btn px-3 py-1.5 rounded-xl surface text-emerald-300 shrink-0">Dev Settings</button>
     </div>
@@ -492,7 +492,7 @@
       </section>
     </div>
 
-    <!-- TAB 2: MENU & COMBOS -->
+    <!-- TAB 2: MENU & STOCK -->
     <div id="staffTab-menu" class="hidden space-y-3">
       <section class="surface rounded-2xl p-3 space-y-2.5 border border-amber-400/25">
         <div class="flex items-center justify-between">
@@ -510,18 +510,22 @@
 
       <section class="surface rounded-2xl p-3 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-amber-300">Menu &amp; Bulk Stock</h2>
+          <div>
+            <h2 class="text-sm font-bold text-amber-300">Menu &amp; Stock Manager</h2>
+            <p class="text-[10px] text-stone-400">Set qty to track stock (auto-deducts on orders) or tap <span class="font-mono text-emerald-300">∞</span> for unlimited.</p>
+          </div>
           <div class="flex gap-1.5 text-[11px]">
             <button onclick="seedMenuToFirestore()" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2.5 py-1 rounded-lg">Sync All</button>
             <button onclick="restockAllProducts()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2.5 py-1 rounded-lg">Restock All</button>
           </div>
         </div>
         <div id="bulkCatStockBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 text-[10px]"></div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
           <input id="newProdName" type="text" placeholder="Item name" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
           <input id="newProdPrice" type="number" placeholder="Price ₹" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 font-mono" />
           <input id="newProdCat" type="text" placeholder="Category" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
-          <button onclick="addProduct()" class="bg-amber-400 text-stone-950 font-bold rounded-xl py-1.5">+ Add Item</button>
+          <input id="newProdStock" type="number" min="0" placeholder="Qty (opt)" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 font-mono" />
+          <button onclick="addProduct()" class="col-span-2 sm:col-span-1 bg-amber-400 text-stone-950 font-bold rounded-xl py-1.5">+ Add Item</button>
         </div>
         <div id="adminProductList" class="space-y-1.5 max-h-[55vh] overflow-y-auto pr-1"></div>
       </section>
@@ -641,7 +645,7 @@
           </div>
         </div>
         <div class="flex gap-1.5">
-          <input id="devCmdInput" type="text" placeholder="/help, /addstaff email..." onkeydown="if(event.key==='Enter') executeCommand()" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs font-mono text-emerald-300" />
+          <input id="devCmdInput" type="text" placeholder="/help, /addstaff email, /resetcounter..." onkeydown="if(event.key==='Enter') executeCommand()" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs font-mono text-emerald-300" />
           <button onclick="executeCommand()" class="bg-stone-800 text-emerald-300 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/10">Run</button>
         </div>
         <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-2 h-24 overflow-y-auto font-mono text-[10px] text-emerald-300"></pre>
@@ -1032,7 +1036,7 @@
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
       speechSynthesis.speak(u);
     }
-    function testVoiceReader() { speakOrder({ orderId: "KC-1042", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 }); }
+    function testVoiceReader() { speakOrder({ orderId: "KC-1", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 }); }
     function speakOrderById(id) { const o = orders.find(x => x.docId === id); if (o) speakOrder(o); }
 
     function showToast(msg, tone = "amber") {
@@ -1188,7 +1192,7 @@
       if (!name || !itemsText || !price) return showToast("Fill combo fields.", "rose");
       const id = `combo-${Date.now()}`;
       shopConfig.combos = [{ id, name, itemsText, price }, ...(shopConfig.combos || [])];
-      products = [{ id: Date.now(), comboId: id, name, itemsText, price, category: "Combos", inStock: true }, ...products];
+      products = [{ id: Date.now(), comboId: id, name, itemsText, price, category: "Combos", inStock: true, stockQty: null }, ...products];
       saveLocal(); await saveShopConfig(); await saveMenuToFirestore();
       comboNameInput.value = comboItemsInput.value = comboPriceInput.value = "";
       renderCategories(); renderProducts(); renderAdmin(); showToast(`Added ${name}`, "emerald");
@@ -1385,7 +1389,11 @@
       if (cmd === "/addstaff") await addStaffEmail(p[1]);
       else if (cmd === "/removestaff") await removeStaffEmail(p[1]);
       else if (cmd === "/removebanner") await removeBannerButton();
-      else if (cmd === "/help") devLog("/addstaff email | /removestaff email | /removebanner");
+      else if (cmd === "/resetcounter") {
+        await db.collection("settings").doc("orderCounter").set({ lastNumber: 0 }, { merge: true });
+        showToast("Order counter reset to 0 (next: KC-1).", "emerald");
+      }
+      else if (cmd === "/help") devLog("/addstaff email | /removestaff email | /removebanner | /resetcounter");
       devLog(`Ran: ${raw}`); devCmdInput.value = "";
     }
 
@@ -1402,42 +1410,42 @@
     function stopAlarm() { if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout); activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
 
     const defaultProducts = [
-      { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true },
-      { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true },
-      { id: 3, name: "Pepper Al Faham (Half)", price: 280, category: "BBQ & Shawarma", inStock: true },
-      { id: 4, name: "Al Faham Quarter (Leg)", price: 130, category: "BBQ & Shawarma", inStock: true },
-      { id: 5, name: "Al Faham Quarter (Chest)", price: 140, category: "BBQ & Shawarma", inStock: true },
-      { id: 6, name: "Kuboose (Packet)", price: 40, category: "BBQ & Shawarma", inStock: true },
-      { id: 7, name: "Kuboose (Single)", price: 10, category: "BBQ & Shawarma", inStock: true },
-      { id: 8, name: "Mayonnaise (Big)", price: 40, category: "BBQ & Shawarma", inStock: true },
-      { id: 11, name: "Mayonnaise (Small)", price: 20, category: "BBQ & Shawarma", inStock: true },
-      { id: 9, name: "Shawarma", price: 90, category: "BBQ & Shawarma", inStock: true },
-      { id: 10, name: "Shawarma Plate", price: 120, category: "BBQ & Shawarma", inStock: true },
-      { id: 12, name: "Special Shawarma Roll", price: 120, category: "BBQ & Shawarma", inStock: true },
-      { id: 13, name: "Special Shawarma Plate", price: 160, category: "BBQ & Shawarma", inStock: true },
-      { id: 15, name: "Pineapple Juice", price: 70, category: "Fresh Juices", inStock: true },
-      { id: 16, name: "Orange Juice", price: 60, category: "Fresh Juices", inStock: true },
-      { id: 17, name: "Watermelon Juice", price: 60, category: "Fresh Juices", inStock: true },
-      { id: 18, name: "Grape Juice", price: 60, category: "Fresh Juices", inStock: true },
-      { id: 19, name: "Fresh Lime", price: 30, category: "Lime Juices", inStock: true },
-      { id: 20, name: "Mint Lime", price: 35, category: "Lime Juices", inStock: true },
-      { id: 21, name: "Cashew Shake", price: 100, category: "Shakes", inStock: true },
-      { id: 22, name: "Dates Shake", price: 100, category: "Shakes", inStock: true },
-      { id: 23, name: "Avocado Shake", price: 100, category: "Shakes", inStock: true },
-      { id: 24, name: "Tender Coconut Shake", price: 90, category: "Shakes", inStock: true },
-      { id: 25, name: "Cold Coffee", price: 70, category: "Shakes", inStock: true },
-      { id: 26, name: "Mango Shake", price: 80, category: "Shakes", inStock: true },
-      { id: 27, name: "Strawberry Shake", price: 80, category: "Shakes", inStock: true },
-      { id: 28, name: "Chocolate Shake", price: 80, category: "Shakes", inStock: true },
-      { id: 29, name: "Oreo Shake", price: 80, category: "Shakes", inStock: true },
-      { id: 30, name: "Horlicks Shake", price: 80, category: "Shakes", inStock: true },
-      { id: 31, name: "Boost Shake", price: 80, category: "Shakes", inStock: true },
-      { id: 32, name: "Chikku Shake", price: 70, category: "Shakes", inStock: true },
-      { id: 39, name: "Tea", price: 15, category: "Hot", inStock: true },
-      { id: 40, name: "Black Coffee", price: 20, category: "Hot", inStock: true },
-      { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true },
-      { id: 44, name: "Sharjah Shake", price: 70, category: "Special Additions", inStock: true },
-      { id: 45, name: "Avil Milk Special", price: 60, category: "Special Additions", inStock: true }
+      { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 2, name: "Al Faham (Half)", price: 260, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 3, name: "Pepper Al Faham (Half)", price: 280, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 4, name: "Al Faham Quarter (Leg)", price: 130, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 5, name: "Al Faham Quarter (Chest)", price: 140, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 6, name: "Kuboose (Packet)", price: 40, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 7, name: "Kuboose (Single)", price: 10, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 8, name: "Mayonnaise (Big)", price: 40, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 11, name: "Mayonnaise (Small)", price: 20, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 9, name: "Shawarma", price: 90, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 10, name: "Shawarma Plate", price: 120, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 12, name: "Special Shawarma Roll", price: 120, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 13, name: "Special Shawarma Plate", price: 160, category: "BBQ & Shawarma", inStock: true, stockQty: null },
+      { id: 15, name: "Pineapple Juice", price: 70, category: "Fresh Juices", inStock: true, stockQty: null },
+      { id: 16, name: "Orange Juice", price: 60, category: "Fresh Juices", inStock: true, stockQty: null },
+      { id: 17, name: "Watermelon Juice", price: 60, category: "Fresh Juices", inStock: true, stockQty: null },
+      { id: 18, name: "Grape Juice", price: 60, category: "Fresh Juices", inStock: true, stockQty: null },
+      { id: 19, name: "Fresh Lime", price: 30, category: "Lime Juices", inStock: true, stockQty: null },
+      { id: 20, name: "Mint Lime", price: 35, category: "Lime Juices", inStock: true, stockQty: null },
+      { id: 21, name: "Cashew Shake", price: 100, category: "Shakes", inStock: true, stockQty: null },
+      { id: 22, name: "Dates Shake", price: 100, category: "Shakes", inStock: true, stockQty: null },
+      { id: 23, name: "Avocado Shake", price: 100, category: "Shakes", inStock: true, stockQty: null },
+      { id: 24, name: "Tender Coconut Shake", price: 90, category: "Shakes", inStock: true, stockQty: null },
+      { id: 25, name: "Cold Coffee", price: 70, category: "Shakes", inStock: true, stockQty: null },
+      { id: 26, name: "Mango Shake", price: 80, category: "Shakes", inStock: true, stockQty: null },
+      { id: 27, name: "Strawberry Shake", price: 80, category: "Shakes", inStock: true, stockQty: null },
+      { id: 28, name: "Chocolate Shake", price: 80, category: "Shakes", inStock: true, stockQty: null },
+      { id: 29, name: "Oreo Shake", price: 80, category: "Shakes", inStock: true, stockQty: null },
+      { id: 30, name: "Horlicks Shake", price: 80, category: "Shakes", inStock: true, stockQty: null },
+      { id: 31, name: "Boost Shake", price: 80, category: "Shakes", inStock: true, stockQty: null },
+      { id: 32, name: "Chikku Shake", price: 70, category: "Shakes", inStock: true, stockQty: null },
+      { id: 39, name: "Tea", price: 15, category: "Hot", inStock: true, stockQty: null },
+      { id: 40, name: "Black Coffee", price: 20, category: "Hot", inStock: true, stockQty: null },
+      { id: 43, name: "Avil Milk", price: 50, category: "Special Additions", inStock: true, stockQty: null },
+      { id: 44, name: "Sharjah Shake", price: 70, category: "Special Additions", inStock: true, stockQty: null },
+      { id: 45, name: "Avil Milk Special", price: 60, category: "Special Additions", inStock: true, stockQty: null }
     ];
     const defaultBanners = [
       { title: "Freshly Flame-Grilled Evening", sub: "Pin your gate or choose Takeaway." },
@@ -1445,6 +1453,9 @@
     ];
     let products = JSON.parse(localStorage.getItem("kc_products")) || defaultProducts;
     let orders = [], cart = JSON.parse(localStorage.getItem("kc_cart")) || [], activeCategory = "All", bannerIndex = 0, isAdmin = false;
+
+    function isQtyTracked(p) { return typeof p?.stockQty === "number" && !Number.isNaN(p.stockQty); }
+    function isProductAvailable(p) { return Boolean(p?.inStock) && (!isQtyTracked(p) || p.stockQty > 0); }
 
     async function saveMenuToFirestore() { if (db && currentUser?.isStaff) await db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {}); }
     async function seedMenuToFirestore() { await saveMenuToFirestore(); showToast("Menu synced!", "emerald"); }
@@ -1484,13 +1495,14 @@
     }
     function renderProducts() {
       const s = getScheduleState(), q = (searchInput?.value || "").toLowerCase(), sort = sortSelect?.value || "default";
-      let list = products.filter(p => (activeCategory === "All" || (p.category || "Special Additions") === activeCategory) && `${p.name} ${p.itemsText || ""}`.toLowerCase().includes(q) && (!inStockOnly || p.inStock) && (sort !== "under100" || p.price <= 100));
+      let list = products.filter(p => (activeCategory === "All" || (p.category || "Special Additions") === activeCategory) && `${p.name} ${p.itemsText || ""}`.toLowerCase().includes(q) && (!inStockOnly || isProductAvailable(p)) && (sort !== "under100" || p.price <= 100));
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
       if (sort === "fav") list.sort((a, b) => (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0));
       productGrid.innerHTML = list.map(p => {
-        const cat = p.category || "Special Additions", ok = p.inStock && isCategoryAvailable(cat, s), inC = cart.find(i => i.id === p.id);
-        const btn = !ok ? `<span class="text-[9px] bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded-lg">${p.inStock ? "Later" : "Out"}</span>`
+        const cat = p.category || "Special Additions", avail = isProductAvailable(p), ok = avail && isCategoryAvailable(cat, s), inC = cart.find(i => i.id === p.id);
+        const lowBadge = avail && isQtyTracked(p) && p.stockQty <= 5 ? `<span class="text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.2 rounded">${p.stockQty} left</span>` : "";
+        const btn = !ok ? `<span class="text-[9px] bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded-lg">${avail ? "Later" : "Out"}</span>`
           : inC ? `<div class="flex items-center gap-1"><button onclick="changeQty(${p.id},-1)" class="w-6 h-6 rounded-md bg-stone-800 font-bold text-xs">-</button><span class="font-mono text-xs font-bold text-amber-300 w-4 text-center">${inC.qty}</span><button onclick="addToCart(${p.id})" class="w-6 h-6 rounded-md bg-amber-400 text-stone-950 font-bold text-xs">+</button></div>`
           : `<button onclick="addToCart(${p.id})" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">+ Add</button>`;
         return `<div class="surface menu-card rounded-2xl p-2.5 flex flex-col justify-between gap-2">
@@ -1503,7 +1515,7 @@
             ${p.itemsText ? `<p class="text-[9px] text-stone-400 line-clamp-1 mt-0.5">${escapeHtml(p.itemsText)}</p>` : ""}
           </div>
           <div class="flex items-center justify-between gap-1 pt-1">
-            <span class="font-mono text-xs font-bold text-amber-300">₹${p.price}</span>
+            <div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-amber-300">₹${p.price}</span>${lowBadge}</div>
             ${btn}
           </div>
         </div>`;
@@ -1512,9 +1524,24 @@
 
     function updateFloatingCartBar() { const c = cart.reduce((s, i) => s + i.qty, 0); floatCartCount.textContent = c; floatCartSubtotal.textContent = `₹${cart.reduce((s, i) => s + i.price * i.qty, 0)}`; floatingCartBar.classList.toggle("hidden", isAdmin || c === 0); }
     function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
-    function addToCart(id) { const p = products.find(x => x.id === id); if (!p) return; const ex = cart.find(x => x.id === id); ex ? ex.qty++ : cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: "" }); saveLocal(); updateCartBadge(); renderProducts(); hapticTap("light"); }
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || !isProductAvailable(p)) return showToast("Out of stock.", "rose");
+      const ex = cart.find(x => x.id === id);
+      if (isQtyTracked(p) && (ex ? ex.qty : 0) + 1 > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "amber");
+      ex ? ex.qty++ : cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: "" });
+      saveLocal(); updateCartBadge(); renderProducts(); hapticTap("light");
+    }
     function editCartItemNote(id) { const it = cart.find(x => x.id === id); if (!it) return; const n = prompt(`Note for ${it.name} (e.g. Less spicy, No ice):`, it.note || ""); if (n !== null) { it.note = n.trim().slice(0, 60); saveLocal(); renderCart(); } }
-    function changeQty(id, d) { const it = cart.find(x => x.id === id); if (!it) return; it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id); saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart(); }
+    function changeQty(id, d) {
+      const it = cart.find(x => x.id === id); if (!it) return;
+      if (d > 0) {
+        const p = products.find(x => x.id === id);
+        if (p && isQtyTracked(p) && it.qty + d > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "amber");
+      }
+      it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id);
+      saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart();
+    }
     function clearCart() { cart = []; appliedCoupon = null; saveLocal(); updateCartBadge(); renderProducts(); renderCart(); }
     function openCart() { applySavedProfileToInputs(); renderCart(); cartModal.classList.remove("hidden"); }
     function closeCart() { cartModal.classList.add("hidden"); }
@@ -1566,23 +1593,72 @@
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); }
     function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast("Copied ID", "emerald"); } }
 
+    // Atomic sequential order counter: KC-1, KC-2, KC-3...
+    async function getNextOrderNumber() {
+      const counterRef = db.collection("settings").doc("orderCounter");
+      return db.runTransaction(async tx => {
+        const snap = await tx.get(counterRef);
+        const current = snap.exists && Number.isFinite(Number(snap.data().lastNumber)) ? Number(snap.data().lastNumber) : 0;
+        const next = current + 1;
+        tx.set(counterRef, { lastNumber: next, updatedAt: Date.now() }, { merge: true });
+        return next;
+      });
+    }
+
     async function placeOrder() {
       const isPickup = fulfillmentMode === "pickup";
       if (!isPickup && !customerCoords) return showToast("Pin location or switch to Takeaway.", "rose");
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const name = custName.value.trim(), phone = custPhone.value.trim();
       if (!name || !phone) return showToast("Enter name & phone.", "rose");
-      const orderId = "KC-" + Date.now().toString().slice(-5);
-      const data = {
-        customerUid: auth?.currentUser?.uid, orderId, name, phone, fulfillment: fulfillmentMode,
-        address: isPickup ? "TAKEAWAY / PICKUP" : (custAddress.value.trim() || `Pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`),
-        notes: custNotes.value.trim(), voiceNote: voiceNoteDataUrl || null, payment: custPayment.value,
-        items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee, location: isPickup ? null : customerCoords,
-        total: dSub + d.fee, status: "Pending", cancelReason: "", eta: isPickup ? "15-20m" : "", createdAt: Date.now(), time: new Date().toLocaleString()
-      };
+
+      // Check tracked stock before placing order
+      for (const item of cart) {
+        const p = products.find(x => x.id === item.id);
+        if (p && !isProductAvailable(p)) return showToast(`${p.name} is out of stock.`, "rose");
+        if (p && isQtyTracked(p) && item.qty > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "rose");
+      }
+
       try {
         placeOrderBtn.disabled = true;
+        let orderNum = 1;
+        try {
+          orderNum = await getNextOrderNumber();
+        } catch (_) {
+          // Fallback if Firestore rules block orderCounter transaction for anonymous users
+          const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(1).get();
+          const lastId = snap.empty ? "" : String(snap.docs[0].data().orderId || "");
+          const match = lastId.match(/^KC-(\d+)$/);
+          orderNum = match ? Number(match[1]) + 1 : 1;
+        }
+        const orderId = `KC-${orderNum}`;
+
+        const data = {
+          customerUid: auth?.currentUser?.uid, orderId, orderNumber: orderNum, name, phone, fulfillment: fulfillmentMode,
+          address: isPickup ? "TAKEAWAY / PICKUP" : (custAddress.value.trim() || `Pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`),
+          notes: custNotes.value.trim(), voiceNote: voiceNoteDataUrl || null, payment: custPayment.value,
+          items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee, location: isPickup ? null : customerCoords,
+          total: dSub + d.fee, status: "Pending", cancelReason: "", eta: isPickup ? "15-20m" : "", createdAt: Date.now(), time: new Date().toLocaleString()
+        };
+
         const ref = await db.collection("orders").add(data);
+
+        // Auto-deduct tracked stock quantities
+        let stockChanged = false;
+        products = products.map(p => {
+          const ordered = cart.find(i => i.id === p.id);
+          if (ordered && isQtyTracked(p)) {
+            stockChanged = true;
+            const nextQty = Math.max(0, p.stockQty - ordered.qty);
+            return { ...p, stockQty: nextQty, inStock: nextQty > 0 };
+          }
+          return p;
+        });
+        if (stockChanged) {
+          saveLocal();
+          db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        }
+
         activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
         customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
         cart = []; appliedCoupon = null; clearVoiceNote(); custNotes.value = ""; saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
@@ -1643,8 +1719,8 @@
       document.getElementById("bulkCatStockBar").innerHTML = cats.map(c => `<button onclick="toggleCategoryStock('${escapeHtml(c).replace(/'/g,"\\'")}')" class="bg-stone-900 border border-white/10 text-amber-200 px-2.5 py-1 rounded-lg shrink-0">Toggle ${escapeHtml(c)}</button>`).join("");
     }
     function toggleCategoryStock(cat) {
-      const inCat = products.filter(p => (p.category || "Special Additions") === cat), setTo = inCat.some(p => p.inStock) ? false : true;
-      products = products.map(p => (p.category || "Special Additions") === cat ? { ...p, inStock: setTo } : p);
+      const inCat = products.filter(p => (p.category || "Special Additions") === cat), setTo = inCat.some(p => isProductAvailable(p)) ? false : true;
+      products = products.map(p => (p.category || "Special Additions") === cat ? { ...p, inStock: setTo, stockQty: setTo && p.stockQty === 0 ? null : p.stockQty } : p);
       saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast(`${cat}: ${setTo ? "In Stock" : "Sold Out"}`, "amber");
     }
     function exportOrdersCSV() {
@@ -1655,16 +1731,69 @@
     function closePriceModal() { priceModal.classList.add("hidden"); }
     function confirmEditPrice() { const p = products.find(x => x.id === pendingPriceProductId); if (p && +priceModalInput.value > 0) { p.price = +priceModalInput.value; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); } closePriceModal(); }
     function setCancelPreset(t) { cancelReasonInput.value = t; }
-    function openCancelModal(id) { pendingCancelDocId = id; cancelModal.classList.remove("hidden"); }
+    function openCancelModal(id) {
+      pendingCancelDocId = id;
+      const o = orders.find(x => x.docId === id);
+      if (cancelModalOrderLabel) cancelModalOrderLabel.textContent = o ? `${o.orderId} • ${o.name}` : "";
+      cancelModal.classList.remove("hidden");
+    }
     function closeCancelModal() { cancelModal.classList.add("hidden"); }
     async function confirmCancelOrder() {
+      const o = orders.find(x => x.docId === pendingCancelDocId);
       await db.collection("orders").doc(pendingCancelDocId).update({ status: "Cancelled", cancelReason: cancelReasonInput.value.trim() });
+      if (document.getElementById("cancelMarkSoldOut")?.checked && o?.items?.length) {
+        const ids = new Set(o.items.map(i => i.id));
+        products = products.map(p => ids.has(p.id) ? { ...p, inStock: false, stockQty: isQtyTracked(p) ? 0 : p.stockQty } : p);
+        saveLocal(); await saveMenuToFirestore(); renderAdmin(); renderProducts();
+        showToast("Order cancelled & items marked Sold Out.", "amber");
+      } else {
+        showToast("Order cancelled.", "amber");
+      }
       closeCancelModal();
     }
     async function updateOrderStatus(id, s) { if (s === "Cancelled") return openCancelModal(id); await db.collection("orders").doc(id).update({ status: s, updatedAt: Date.now() }); showToast(`→ ${s}`, "emerald"); }
-    function addProduct() { const n = newProdName.value.trim(), pr = +newProdPrice.value; if (!n || !pr) return; products.unshift({ id: Date.now(), name: n, price: pr, category: newProdCat.value.trim() || "Special Additions", inStock: true }); saveLocal(); saveMenuToFirestore(); newProdName.value = newProdPrice.value = newProdCat.value = ""; renderAdmin(); renderCategories(); renderProducts(); }
-    function toggleStock(id) { const p = products.find(x => x.id === id); if (p) p.inStock = !p.inStock; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
-    function restockAllProducts() { products = products.map(p => ({ ...p, inStock: true })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
+
+    function addProduct() {
+      const n = newProdName.value.trim(), pr = +newProdPrice.value;
+      if (!n || !pr) return;
+      const rawQty = document.getElementById("newProdStock")?.value.trim();
+      const stockQty = rawQty === "" ? null : Math.max(0, parseInt(rawQty, 10));
+      products.unshift({ id: Date.now(), name: n, price: pr, category: newProdCat.value.trim() || "Special Additions", inStock: stockQty === null ? true : stockQty > 0, stockQty });
+      saveLocal(); saveMenuToFirestore();
+      newProdName.value = newProdPrice.value = newProdCat.value = "";
+      if (document.getElementById("newProdStock")) document.getElementById("newProdStock").value = "";
+      renderAdmin(); renderCategories(); renderProducts();
+    }
+    function setProductStockQty(id, val) {
+      const p = products.find(x => x.id === id); if (!p) return;
+      const str = String(val ?? "").trim();
+      if (str === "") { p.stockQty = null; p.inStock = true; }
+      else {
+        const q = Math.max(0, parseInt(str, 10) || 0);
+        p.stockQty = q;
+        p.inStock = q > 0;
+      }
+      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
+    }
+    function adjustProductStock(id, delta) {
+      const p = products.find(x => x.id === id); if (!p) return;
+      const base = isQtyTracked(p) ? p.stockQty : (p.inStock ? 10 : 0);
+      const next = Math.max(0, base + delta);
+      p.stockQty = next;
+      p.inStock = next > 0;
+      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
+    }
+    function toggleStock(id) {
+      const p = products.find(x => x.id === id); if (!p) return;
+      p.inStock = !p.inStock;
+      if (p.inStock && p.stockQty === 0) p.stockQty = null;
+      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
+    }
+    function restockAllProducts() {
+      products = products.map(p => ({ ...p, inStock: true, stockQty: p.stockQty === 0 ? null : p.stockQty }));
+      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
+      showToast("All items restocked!", "emerald");
+    }
     function deleteProduct(id) { products = products.filter(x => x.id !== id); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderCategories(); renderProducts(); }
     async function deleteOrder(id) { if (confirm("Delete order?")) await db.collection("orders").doc(id).delete(); }
 
@@ -1704,7 +1833,26 @@
     }
     function renderAdmin() {
       renderStaffCombos(); renderOrdersList(); renderStats(); renderBulkCatStockBar();
-      adminProductList.innerHTML = products.map(p => `<div class="flex items-center justify-between gap-2 border-b border-white/5 pb-1.5 text-xs"><div class="truncate"><span class="font-semibold">${escapeHtml(p.name)}</span> <span class="font-mono text-amber-300">₹${p.price}</span></div><div class="flex gap-1 shrink-0"><button onclick="openPriceModal(${p.id})" class="text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded">₹</button><button onclick="toggleStock(${p.id})" class="text-[10px] px-2 py-0.5 rounded ${p.inStock ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}">${p.inStock ? 'In' : 'Out'}</button><button onclick="deleteProduct(${p.id})" class="text-[10px] text-rose-400 px-1">✕</button></div></div>`).join("");
+      adminProductList.innerHTML = products.map(p => {
+        const tracked = isQtyTracked(p), avail = isProductAvailable(p);
+        return `<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-white/5 pb-1.5 text-xs">
+          <div class="truncate min-w-0 flex-1">
+            <span class="font-semibold">${escapeHtml(p.name)}</span>
+            <span class="font-mono text-amber-300 ml-1">₹${p.price}</span>
+            ${tracked ? `<span class="text-[9px] font-mono ml-1 ${p.stockQty <= 5 ? 'text-rose-300' : 'text-emerald-300'}">(${p.stockQty})</span>` : `<span class="text-[9px] font-mono ml-1 text-stone-500">(∞)</span>`}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="adjustProductStock(${p.id},-1)" title="-1 stock" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">-</button>
+            <input type="number" min="0" value="${tracked ? p.stockQty : ''}" placeholder="∞" onchange="setProductStockQty(${p.id}, this.value)"
+              class="w-11 text-center rounded bg-stone-950 border border-white/10 py-0.5 text-[10px] font-mono text-amber-200" />
+            <button onclick="adjustProductStock(${p.id},1)" title="+1 stock" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">+</button>
+            <button onclick="setProductStockQty(${p.id}, '')" title="Unlimited" class="text-[10px] bg-stone-900 text-emerald-300 border border-white/10 px-1.5 py-0.5 rounded font-mono">∞</button>
+            <button onclick="openPriceModal(${p.id})" class="text-[10px] bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded">₹</button>
+            <button onclick="toggleStock(${p.id})" class="text-[10px] px-2 py-0.5 rounded ${avail ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}">${avail ? 'In' : 'Out'}</button>
+            <button onclick="deleteProduct(${p.id})" class="text-[10px] text-rose-400 px-1">✕</button>
+          </div>
+        </div>`;
+      }).join("");
     }
     function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); applySavedProfileToInputs(); updateAccountButtonLabel(); if (customerCoords) persistCustomerPin(customerCoords); }
 
