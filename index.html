@@ -8,6 +8,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kulathinkara" />
+
+  <!-- Open Graph & Social Preview Meta Tags -->
+  <meta name="description" content="Flame-grilled Al Faham, shawarma, combos, shakes & hot brews from Kulathinkara Cafeteria. Pin your gate on the map for live delivery." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kulathinkara Cafeteria" />
+  <meta property="og:title" content="Kulathinkara Cafeteria — Online Delivery &amp; APK" />
+  <meta property="og:description" content="Fresh Al Faham, shawarma, combos &amp; shakes with live map pinning and free delivery tiers." />
+  <meta property="og:url" content="https://simaq-999.github.io/Kulathinkara_cafeteria/" />
+  <meta property="og:image" content="https://simaq-999.github.io/Kulathinkara_cafeteria/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kulathinkara Cafeteria — Online Delivery" />
+  <meta name="twitter:description" content="Flame-grilled Al Faham, shawarma, combos &amp; shakes—pinned straight to your doorstep." />
+  <meta name="twitter:image" content="https://simaq-999.github.io/Kulathinkara_cafeteria/icon-512.png" />
+
   <title>Kulathinkara Cafeteria — Online Delivery</title>
 
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -47,7 +61,10 @@
         radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 28px 28px;
       background-attachment: fixed;
+      padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
     }
+    .safe-header { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-dock { bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
     .ambient-orb {
       position: fixed; border-radius: 9999px; filter: blur(110px);
       pointer-events: none; z-index: 0; opacity: 0.55;
@@ -84,7 +101,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-stone-100 pb-28 antialiased relative">
+<body class="text-stone-100 antialiased relative">
 
   <div class="ambient-orb w-80 h-80 -top-24 -left-24 bg-amber-500/15"></div>
   <div class="ambient-orb w-80 h-80 bottom-10 -right-24 bg-emerald-500/10" style="animation-delay: -9s;"></div>
@@ -246,7 +263,7 @@
     </div>
   </div>
 
-  <!-- Upgraded Share App Modal (Rich Preview Card + Community Apps + Direct APK Download) -->
+  <!-- Upgraded Share App Modal -->
   <div id="shareAppModal" class="hidden fixed inset-0 z-[92] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="surface rounded-3xl w-full max-w-md p-5 space-y-4 border border-amber-400/30 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
@@ -258,7 +275,6 @@
         <button onclick="closeShareModal()" class="text-stone-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
 
-      <!-- Rich Link Preview Card -->
       <div class="relative overflow-hidden rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/20 via-stone-950 to-emerald-950/50 p-4 space-y-2.5">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 text-stone-950 font-display font-black text-xl flex items-center justify-center shrink-0 shadow-lg">
@@ -278,7 +294,6 @@
         </div>
       </div>
 
-      <!-- Share Style Selector -->
       <div class="flex items-center gap-1.5 text-[11px]">
         <button id="sharePresetPerk" type="button" onclick="setSharePreset('perk')"
           class="px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">With Perks</button>
@@ -288,13 +303,11 @@
           class="px-2.5 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10 font-semibold">Short Link</button>
       </div>
 
-      <!-- Native System Share (when supported) -->
       <button id="nativeShareBtn" type="button" onclick="triggerNativeShare()"
         class="hidden w-full bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-stone-950 font-extrabold text-xs py-2.5 rounded-xl shadow-lg">
         ✨ Share via Device Sheet (WhatsApp, IG, Discord...)
       </button>
 
-      <!-- Community App Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
         <a id="shareWaLink" target="_blank" rel="noopener"
           class="flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 py-2.5 px-3 rounded-xl">
@@ -322,13 +335,11 @@
         </button>
       </div>
 
-      <!-- Direct Android APK Download Button -->
       <a id="shareApkLink" href="https://github.com/Simaq-999/Kulathinkara_cafeteria/releases/latest/download/app-debug.apk" target="_blank" rel="noopener"
         class="flex items-center justify-center gap-2 w-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-extrabold py-2.5 px-3 rounded-xl">
         <span>📦</span><span>Download Android APK</span>
       </a>
 
-      <!-- Direct URL Bar -->
       <div class="rounded-xl bg-stone-950 border border-white/10 p-2.5 flex items-center gap-2">
         <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-amber-200 focus:outline-none" />
         <button type="button" onclick="copyShareLink()" class="text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-1 rounded-lg shrink-0">Copy URL</button>
@@ -345,7 +356,7 @@
   <div id="toastHost" class="fixed bottom-24 sm:bottom-5 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Staff Alert Banner -->
-  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl">
+  <div id="alarmBanner" class="hidden fixed inset-x-0 top-0 z-50 bg-red-600 text-white px-4 py-3 shadow-2xl safe-header">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold flex items-center gap-2">
         <span class="h-2.5 w-2.5 rounded-full bg-white animate-ping"></span>
@@ -361,7 +372,7 @@
   </div>
 
   <!-- Top Bar -->
-  <header class="sticky top-0 z-30 surface border-b border-amber-500/20">
+  <header class="sticky top-0 z-30 surface border-b border-amber-500/20 safe-header">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
@@ -375,13 +386,11 @@
       </div>
 
       <div class="flex items-center gap-2 min-w-0">
-        <!-- Website-only Install APK button (auto-hidden inside Capacitor APK) -->
         <button id="topInstallAppBtn" type="button" onclick="downloadApk()"
           class="bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-extrabold px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
           ⬇ Install APK
         </button>
 
-        <!-- Share App button -->
         <button id="topShareAppBtn" type="button" onclick="openShareModal()"
           class="bg-stone-800 hover:bg-stone-700 text-emerald-200 text-xs font-bold px-3 py-2 rounded-xl border border-emerald-500/30 whitespace-nowrap shrink-0">
           📤 Share
@@ -544,7 +553,7 @@
   </main>
 
   <!-- Mobile Bottom Cart Dock -->
-  <div id="floatingCartBar" class="hidden sm:hidden fixed inset-x-3 bottom-3 z-30">
+  <div id="floatingCartBar" class="hidden sm:hidden fixed inset-x-3 safe-dock z-30">
     <button onclick="openCart()" class="w-full bg-amber-400 text-stone-950 font-extrabold px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between text-sm">
       <span><span id="floatCartCount" class="font-mono bg-stone-950 text-amber-300 px-2 py-0.5 rounded-lg mr-2">0</span>View Order</span>
       <span id="floatCartSubtotal" class="font-mono">₹0</span>
@@ -880,7 +889,7 @@
   <!-- Cart Drawer -->
   <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/75 flex justify-end">
     <div class="bg-stone-950 border-l border-white/10 w-full max-w-md h-full flex flex-col">
-      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between safe-header">
         <h2 class="font-bold text-lg text-amber-300">Your Order</h2>
         <div class="flex items-center gap-2">
           <button onclick="clearCart()" class="text-[11px] text-stone-400 hover:text-rose-300 px-2 py-1">Clear</button>
@@ -888,7 +897,7 @@
         </div>
       </div>
       <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-      <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5 overflow-y-auto max-h-[68vh]">
+      <div class="p-4 border-t border-white/10 bg-stone-900/90 space-y-2.5 overflow-y-auto max-h-[68vh]" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
         <div class="space-y-1">
           <div class="flex justify-between text-[11px] text-stone-300">
             <span id="freeDeliveryProgressText">Free delivery progress</span>
@@ -984,6 +993,17 @@
     }
     function safeAudioSrc(src) {
       return typeof src === "string" && src.startsWith("data:audio/") ? src : "";
+    }
+
+    function hapticTap(style = "light") {
+      try {
+        const h = window.Capacitor?.Plugins?.Haptics;
+        if (h?.impact) {
+          h.impact({ style: style === "medium" ? "MEDIUM" : "LIGHT" }).catch(() => {});
+          return;
+        }
+        if (navigator.vibrate) navigator.vibrate(style === "medium" ? 18 : 10);
+      } catch (_) {}
     }
 
     function toggleHeaderDrawer() {
@@ -1241,10 +1261,57 @@
     function syncNetworkBanner() { document.getElementById("offlineBanner")?.classList.toggle("hidden", navigator.onLine); }
     window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); });
     window.addEventListener("offline", syncNetworkBanner);
+
+    function closeTopmostModal() {
+      const order = [
+        ["startupLoginModal", closeStartupLoginModal],
+        ["shareAppModal", closeShareModal],
+        ["mapModal", closeMapModal],
+        ["priceModal", closePriceModal],
+        ["cancelModal", closeCancelModal],
+        ["cartModal", closeCart]
+      ];
+      for (const [id, fn] of order) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains("hidden")) {
+          fn();
+          return true;
+        }
+      }
+      const drawer = document.getElementById("headerMoreDrawer");
+      if (drawer && !drawer.classList.contains("hidden")) {
+        closeHeaderDrawer();
+        return true;
+      }
+      return false;
+    }
+
     document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      closeCart(); closeMapModal(); closePriceModal(); closeCancelModal(); closeStartupLoginModal(); closeShareModal(); closeHeaderDrawer();
+      if (e.key === "Escape") closeTopmostModal();
     });
+
+    function initCapacitorBridge() {
+      const appPlugin = window.Capacitor?.Plugins?.App;
+      if (appPlugin?.addListener) {
+        appPlugin.addListener("backButton", ({ canGoBack }) => {
+          if (closeTopmostModal()) return;
+          if (isAdmin) { setViewAdmin(false); return; }
+          if (!canGoBack && appPlugin.minimizeApp) appPlugin.minimizeApp().catch(() => {});
+        }).catch(() => {});
+      }
+      const pushPlugin = window.Capacitor?.Plugins?.PushNotifications;
+      if (pushPlugin?.requestPermissions && isNativeApk()) {
+        pushPlugin.requestPermissions().then(res => {
+          if (res.receive === "granted") pushPlugin.register?.();
+        }).catch(() => {});
+        pushPlugin.addListener?.("registration", (token) => {
+          const uid = auth?.currentUser?.uid;
+          if (db && uid && token?.value) {
+            db.collection("users").doc(uid).set({ fcmToken: token.value, platform: "android", updatedAt: Date.now() }, { merge: true }).catch(() => {});
+          }
+        });
+      }
+    }
 
     let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
     let preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
@@ -1312,7 +1379,6 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // Native APK Detection & Direct APK Download (Website Only)
     let sharePreset = "perk";
 
     function isNativeApk() {
@@ -1377,11 +1443,7 @@
     }
     function setSharePreset(preset) {
       sharePreset = preset;
-      const map = {
-        perk: "sharePresetPerk",
-        bbq: "sharePresetBbq",
-        short: "sharePresetShort"
-      };
+      const map = { perk: "sharePresetPerk", bbq: "sharePresetBbq", short: "sharePresetShort" };
       Object.entries(map).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1417,10 +1479,7 @@
       if (mail) mail.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodedInvite}`;
       syncInlineShareBanner();
     }
-    function openShareModal() {
-      syncShareModalUI();
-      document.getElementById("shareAppModal")?.classList.remove("hidden");
-    }
+    function openShareModal() { syncShareModalUI(); document.getElementById("shareAppModal")?.classList.remove("hidden"); }
     function closeShareModal() { document.getElementById("shareAppModal")?.classList.add("hidden"); }
     async function triggerNativeShare() {
       const { title, inviteText } = getSharePayload();
@@ -1440,9 +1499,7 @@
     async function copyShareInvite() {
       const { inviteText } = getSharePayload();
       const label = document.getElementById("copyShareCardLabel");
-      try {
-        await navigator.clipboard?.writeText(inviteText);
-      } catch (_) {
+      try { await navigator.clipboard?.writeText(inviteText); } catch (_) {
         const inp = document.getElementById("shareUrlInput");
         if (inp) { inp.select(); document.execCommand("copy"); }
       }
@@ -1451,20 +1508,11 @@
     }
     async function copyShareLink() {
       const { url } = getSharePayload();
-      try {
-        await navigator.clipboard?.writeText(url);
-      } catch (_) {
+      try { await navigator.clipboard?.writeText(url); } catch (_) {
         const inp = document.getElementById("shareUrlInput");
         if (inp) { inp.select(); document.execCommand("copy"); }
       }
       showToast("Website link copied!", "emerald");
-    }
-    async function shareApp() {
-      if (navigator.share) {
-        await triggerNativeShare();
-        return;
-      }
-      openShareModal();
     }
 
     const firebaseConfig = {
@@ -1550,13 +1598,8 @@
       setV("cfgStaffPhone", shopConfig.staffPhone || ""); setV("cfgStaffWa", shopConfig.staffWhatsapp || "");
       const firstCoupon = Object.entries(shopConfig.coupons || {})[0];
       if (firstCoupon) { setV("cfgCouponCode", firstCoupon[0]); setV("cfgCouponOff", firstCoupon[1]); }
-      if (shopConfig.customBanner) {
-        setV("cfgPromoTitle", shopConfig.customBanner.title || "");
-        setV("cfgPromoSub", shopConfig.customBanner.sub || "");
-      } else {
-        setV("cfgPromoTitle", "");
-        setV("cfgPromoSub", "");
-      }
+      if (shopConfig.customBanner) { setV("cfgPromoTitle", shopConfig.customBanner.title || ""); setV("cfgPromoSub", shopConfig.customBanner.sub || ""); }
+      else { setV("cfgPromoTitle", ""); setV("cfgPromoSub", ""); }
       const rmBtn = document.getElementById("removeBannerBtn");
       if (rmBtn) rmBtn.classList.toggle("opacity-50", !shopConfig.customBanner);
     }
@@ -1601,21 +1644,17 @@
       const title = cfgPromoTitle.value.trim(), sub = cfgPromoSub.value.trim();
       if (!title && !sub) return removeBannerButton();
       shopConfig.customBanner = { title: title || "Special Offer", sub: sub || "" };
-      await saveShopConfig();
-      showToast("Banner updated.", "emerald");
+      await saveShopConfig(); showToast("Banner updated.", "emerald");
     }
     async function removeBannerButton() {
       if (!currentUser?.isStaff) return;
-      shopConfig.customBanner = null;
-      bannerIndex = 0;
+      shopConfig.customBanner = null; bannerIndex = 0;
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
       if (db) {
         try { await db.collection("settings").doc("shop").set({ customBanner: firebase.firestore.FieldValue.delete() }, { merge: true }); }
         catch (e) { showToast(`Banner remove failed: ${e?.message || "permission denied"}`, "rose"); }
       }
-      syncAllDynamicCopy(); renderBanner();
-      devLog("Removed custom banner.");
-      showToast("Banner removed.", "emerald");
+      syncAllDynamicCopy(); renderBanner(); devLog("Removed custom banner."); showToast("Banner removed.", "emerald");
     }
     async function saveCouponButtons() { if (!currentUser?.isStaff) return; const code = cfgCouponCode.value.trim().toUpperCase(), off = +cfgCouponOff.value; if (!code || !off) return; shopConfig.coupons = { ...(shopConfig.coupons || {}), [code]: off }; await saveShopConfig(); showToast(`Saved ${code}`, "emerald"); }
     async function clearCouponsButton() {
@@ -1632,10 +1671,8 @@
         if (d.exists) {
           const data = d.data() || {};
           shopConfig = {
-            ...defaultShopConfig,
-            ...data,
-            coupons: data.coupons || {},
-            customBanner: data.customBanner || null,
+            ...defaultShopConfig, ...data,
+            coupons: data.coupons || {}, customBanner: data.customBanner || null,
             combos: Array.isArray(data.combos) ? data.combos : []
           };
           localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
@@ -1685,18 +1722,9 @@
       shopConfig.combos = [combo, ...(Array.isArray(shopConfig.combos) ? shopConfig.combos : [])];
 
       const prodId = Date.now();
-      const comboProduct = {
-        id: prodId,
-        comboId: id,
-        name: `${name} (${itemsText})`,
-        price,
-        category: "Combos",
-        inStock: true
-      };
+      const comboProduct = { id: prodId, comboId: id, name: `${name} (${itemsText})`, price, category: "Combos", inStock: true };
       products = [comboProduct, ...products.filter(p => p.comboId !== id)];
-      saveLocal();
-      await saveShopConfig();
-      await saveMenuToFirestore();
+      saveLocal(); await saveShopConfig(); await saveMenuToFirestore();
 
       document.getElementById("comboNameInput").value = "";
       document.getElementById("comboItemsInput").value = "";
@@ -1708,9 +1736,7 @@
       if (!currentUser?.isStaff) return showToast("Staff login required.", "rose");
       shopConfig.combos = (Array.isArray(shopConfig.combos) ? shopConfig.combos : []).filter(c => c.id !== comboId);
       products = products.filter(p => p.comboId !== comboId);
-      saveLocal();
-      await saveShopConfig();
-      await saveMenuToFirestore();
+      saveLocal(); await saveShopConfig(); await saveMenuToFirestore();
       renderCategories(); renderProducts(); renderAdmin();
       showToast("Combo deleted.", "amber");
     }
@@ -1848,7 +1874,7 @@
       document.getElementById("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `Pin saved (${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)} • ${km.toFixed(1)} km)`;
       renderCart();
     }
-    function confirmMapLocation() { if (!tempPickedCoords) return; persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); showToast("Delivery pin confirmed.", "emerald"); }
+    function confirmMapLocation() { if (!tempPickedCoords) return; persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); hapticTap("light"); showToast("Delivery pin confirmed.", "emerald"); }
     function getCustomerLocation() {
       if (!navigator.geolocation) return openMapPicker();
       navigator.geolocation.getCurrentPosition(pos => { persistCustomerPin({ lat: pos.coords.latitude, lng: pos.coords.longitude }); showToast("GPS pin updated.", "emerald"); }, () => openMapPicker(), { enableHighAccuracy: true });
@@ -1869,16 +1895,9 @@
       const belowMinimum = subtotal > 0 && subtotal < minOrder;
 
       if (subtotal === 0) return { distanceKm: 0, fee: 0, isFree: true, freeReason: "", outOfRange: false, belowMinimum: false };
-      if (outOfRange) {
-        const fee = Math.round(shopConfig.baseFee + km * shopConfig.perKmFee);
-        return { distanceKm: km, fee, isFree: false, freeReason: "", outOfRange: true, belowMinimum };
-      }
-      if (subtotal >= freeMin) {
-        return { distanceKm: km, fee: 0, isFree: true, freeReason: `FREE ≥ ₹${freeMin}`, outOfRange: false, belowMinimum: false };
-      }
-      if (km !== null && km < localFreeKm && subtotal >= localFreeMin) {
-        return { distanceKm: km, fee: 0, isFree: true, freeReason: `FREE ₹${localFreeMin}+ <${localFreeKm}km`, outOfRange: false, belowMinimum: false };
-      }
+      if (outOfRange) return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, freeReason: "", outOfRange: true, belowMinimum };
+      if (subtotal >= freeMin) return { distanceKm: km, fee: 0, isFree: true, freeReason: `FREE ≥ ₹${freeMin}`, outOfRange: false, belowMinimum: false };
+      if (km !== null && km < localFreeKm && subtotal >= localFreeMin) return { distanceKm: km, fee: 0, isFree: true, freeReason: `FREE ₹${localFreeMin}+ <${localFreeKm}km`, outOfRange: false, belowMinimum: false };
       if (km === null) return { distanceKm: null, fee: shopConfig.baseFee, isFree: false, freeReason: "", outOfRange: false, belowMinimum };
       return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, freeReason: "", outOfRange: false, belowMinimum };
     }
@@ -1960,8 +1979,7 @@
           const policy = evaluatePasswordPolicy(password, confirmPass);
           renderPasswordRulesUI();
           if (!policy.valid) {
-            const msg = `Password problem: ${policy.missing.join(", ")}.`;
-            setAuthFeedback(msg, "err");
+            setAuthFeedback(`Password problem: ${policy.missing.join(", ")}.`, "err");
             showToast("Fix password requirements to create account.", "rose");
             return;
           }
@@ -1989,42 +2007,21 @@
     async function changeAccountPassword() {
       if (changePassInFlight) return;
       const user = auth?.currentUser;
-      if (!user || user.isAnonymous || !user.email) {
-        setChangePassFeedback("Sign in with an email & password account first.", "warn");
-        return;
-      }
-      const currentPw = currentPasswordInput?.value || "";
-      const newPw = newPasswordInput?.value || "";
-      const confirmPw = confirmNewPasswordInput?.value || "";
-
+      if (!user || user.isAnonymous || !user.email) { setChangePassFeedback("Sign in with an email & password account first.", "warn"); return; }
+      const currentPw = currentPasswordInput?.value || "", newPw = newPasswordInput?.value || "", confirmPw = confirmNewPasswordInput?.value || "";
       renderChangePasswordRulesUI();
-      if (!currentPw) {
-        setChangePassFeedback("Enter your current password to verify your account.", "warn");
-        return;
-      }
+      if (!currentPw) { setChangePassFeedback("Enter your current password to verify your account.", "warn"); return; }
       const policy = evaluatePasswordPolicy(newPw, confirmPw);
-      if (!policy.valid) {
-        setChangePassFeedback(`Password problem: ${policy.missing.join(", ")}.`, "err");
-        return;
-      }
-      if (newPw === currentPw) {
-        setChangePassFeedback("New password must be different from your current password.", "warn");
-        return;
-      }
+      if (!policy.valid) { setChangePassFeedback(`Password problem: ${policy.missing.join(", ")}.`, "err"); return; }
+      if (newPw === currentPw) { setChangePassFeedback("New password must be different from your current password.", "warn"); return; }
 
-      changePassInFlight = true;
-      syncAuthControls();
-      setChangePassFeedback("Updating password...", "warn");
+      changePassInFlight = true; syncAuthControls(); setChangePassFeedback("Updating password...", "warn");
       try {
         const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPw);
         await user.reauthenticateWithCredential(cred);
         await user.updatePassword(newPw);
-        currentPasswordInput.value = "";
-        newPasswordInput.value = "";
-        confirmNewPasswordInput.value = "";
-        renderChangePasswordRulesUI();
-        setChangePassFeedback("Password updated successfully.", "ok");
-        showToast("Password updated.", "emerald");
+        currentPasswordInput.value = ""; newPasswordInput.value = ""; confirmNewPasswordInput.value = "";
+        renderChangePasswordRulesUI(); setChangePassFeedback("Password updated successfully.", "ok"); showToast("Password updated.", "emerald");
       } catch (e) {
         const code = e?.code || "";
         const friendly = {
@@ -2034,12 +2031,8 @@
           "auth/requires-recent-login": "Please log out and sign in again, then retry."
         }[code];
         const msg = friendly || (e?.message || "Could not update password.");
-        setChangePassFeedback(msg, "err");
-        showToast(msg, "rose");
-      } finally {
-        changePassInFlight = false;
-        syncAuthControls();
-      }
+        setChangePassFeedback(msg, "err"); showToast(msg, "rose");
+      } finally { changePassInFlight = false; syncAuthControls(); }
     }
 
     async function signOutUserAccount() {
@@ -2083,26 +2076,13 @@
         const userEmailNorm = normalizeEmail(user.email || "");
         try {
           const d = await db.collection("staffUsers").doc(user.uid).get();
-          if (d.exists) {
-            hasStaffDoc = true;
-            role = d.data().role || "staff";
-            isStaff = role === "staff" || role === "dev";
-            staffOnShift = Boolean(d.data().onShift);
-          }
+          if (d.exists) { hasStaffDoc = true; role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = Boolean(d.data().onShift); }
         } catch (_) {}
         if (userEmailNorm && await isEmailAllowlisted(userEmailNorm)) {
-          if (!isStaff || role === "customer") {
-            role = "staff";
-            isStaff = true;
-          }
-          const docPayload = hasStaffDoc
-            ? { email: userEmailNorm, promotedAt: Date.now() }
-            : { role: "staff", email: userEmailNorm, onShift: false, promotedAt: Date.now() };
-          try {
-            await db.collection("staffUsers").doc(user.uid).set(docPayload, { merge: true });
-          } catch (_) {
-            showToast("Allowlisted, but Firestore rules blocked staffUsers write.", "amber");
-          }
+          if (!isStaff || role === "customer") { role = "staff"; isStaff = true; }
+          const docPayload = hasStaffDoc ? { email: userEmailNorm, promotedAt: Date.now() } : { role: "staff", email: userEmailNorm, onShift: false, promotedAt: Date.now() };
+          try { await db.collection("staffUsers").doc(user.uid).set(docPayload, { merge: true }); }
+          catch (_) { showToast("Allowlisted, but Firestore rules blocked staffUsers write.", "amber"); }
         }
         try {
           const uDoc = await db.collection("users").doc(user.uid).get();
@@ -2113,11 +2093,8 @@
         } catch (_) {}
         currentUser = { uid: user.uid, email: user.email || userEmailNorm, role, isStaff };
         renderShiftUI(); updateAuthUI(); attachAllowlistListener(); loadMenuFromFirestore(); attachOrderListeners();
-
         if (isStaff && (window.__wantAdminOnAuth || autoEnteredStaffForUid !== user.uid)) {
-          window.__wantAdminOnAuth = false;
-          autoEnteredStaffForUid = user.uid;
-          setViewAdmin(true);
+          window.__wantAdminOnAuth = false; autoEnteredStaffForUid = user.uid; setViewAdmin(true);
         }
       });
     }
@@ -2315,9 +2292,9 @@
       if (!p || !p.inStock || !isCategoryAvailable(p.category || "Special Additions", getScheduleState())) return showToast("Item unavailable right now.", "rose");
       const ex = cart.find(x => x.id === id);
       if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-      saveLocal(); updateCartBadge(); renderProducts(); showToast(`Added ${p.name}`, "emerald");
+      saveLocal(); updateCartBadge(); renderProducts(); hapticTap("light"); showToast(`Added ${p.name}`, "emerald");
     }
-    function changeQty(id, d) { const it = cart.find(x => x.id === id); if (!it) return; it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id); saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart(); }
+    function changeQty(id, d) { const it = cart.find(x => x.id === id); if (!it) return; it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id); saveLocal(); updateCartBadge(); renderProducts(); hapticTap("light"); if (!cartModal.classList.contains("hidden")) renderCart(); }
     function clearCart() { cart = []; appliedCoupon = null; saveLocal(); updateCartBadge(); renderProducts(); renderCart(); showToast("Cart cleared.", "amber"); }
     function openCart() { applySavedProfileToInputs(); renderCart(); cartModal.classList.remove("hidden"); }
     function closeCart() { cartModal.classList.add("hidden"); }
@@ -2340,17 +2317,11 @@
       const targetFree = (dSub >= freeMin || !inLocalTier) ? freeMin : localFreeMin;
       const pct = Math.min(100, Math.round((dSub / Math.max(1, targetFree)) * 100));
       freeDeliveryBar.style.width = `${pct}%`; freeDeliveryPct.textContent = `${pct}%`;
-      if (d.outOfRange) {
-        freeDeliveryProgressText.textContent = `Outside ${maxKm} km delivery zone`;
-      } else if (d.isFree) {
-        freeDeliveryProgressText.textContent = "Free delivery unlocked!";
-      } else if (d.distanceKm === null) {
-        freeDeliveryProgressText.textContent = `Pin map: Free ₹${localFreeMin}+ (<${localFreeKm}km) or ₹${freeMin}+`;
-      } else if (d.distanceKm < localFreeKm) {
-        freeDeliveryProgressText.textContent = `Add ₹${Math.max(0, localFreeMin - dSub)} for free delivery (<${localFreeKm} km)`;
-      } else {
-        freeDeliveryProgressText.textContent = `Add ₹${Math.max(0, freeMin - dSub)} for free delivery (≤${maxKm} km)`;
-      }
+      if (d.outOfRange) freeDeliveryProgressText.textContent = `Outside ${maxKm} km delivery zone`;
+      else if (d.isFree) freeDeliveryProgressText.textContent = "Free delivery unlocked!";
+      else if (d.distanceKm === null) freeDeliveryProgressText.textContent = `Pin map: Free ₹${localFreeMin}+ (<${localFreeKm}km) or ₹${freeMin}+`;
+      else if (d.distanceKm < localFreeKm) freeDeliveryProgressText.textContent = `Add ₹${Math.max(0, localFreeMin - dSub)} for free delivery (<${localFreeKm} km)`;
+      else freeDeliveryProgressText.textContent = `Add ₹${Math.max(0, freeMin - dSub)} for free delivery (≤${maxKm} km)`;
       discountRow.classList.toggle("hidden", !disc); discountRow.classList.toggle("flex", !!disc);
       if (disc) { discountLabel.textContent = `Promo (${appliedCoupon.code})`; cartDiscount.textContent = `-₹${disc}`; }
       cartSubtotal.textContent = `₹${sub}`;
@@ -2380,8 +2351,33 @@
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); showToast("History cleared.", "amber"); }
     function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast(`Copied ${id}`, "emerald"); } }
 
+    async function verifyCartStockBeforeOrder() {
+      let latestItems = products;
+      if (db) {
+        try {
+          const doc = await db.collection("settings").doc("menu").get();
+          if (doc.exists && Array.isArray(doc.data()?.items) && doc.data().items.length) {
+            latestItems = doc.data().items;
+            products = latestItems;
+            saveLocal();
+          }
+        } catch (_) {}
+      }
+      const soldOut = cart.filter(ci => {
+        const prod = latestItems.find(p => p.id === ci.id);
+        return !prod || prod.inStock === false;
+      });
+      return soldOut;
+    }
+
     async function placeOrder() {
       const sched = getScheduleState(); if (!sched.deliveryOpen || !customerCoords) return showToast("Pin your location on the map first.", "rose");
+      const soldOut = await verifyCartStockBeforeOrder();
+      if (soldOut.length) {
+        renderProducts();
+        renderCart();
+        return showToast(`Sold out: ${soldOut.map(s => s.name).join(", ")}`, "rose");
+      }
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const name = custName.value.trim(), phone = custPhone.value.trim(), landmark = custAddress.value.trim();
       if (!name || !phone) return showToast("Enter name and phone.", "rose");
@@ -2405,7 +2401,7 @@
         activeCustomerOrderId = ref.id; lastTrackedStatus = "Pending"; localStorage.setItem("kc_last_order_doc", ref.id);
         customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
         cart = []; appliedCoupon = null; clearVoiceNote(); custNotes.value = ""; saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
-        renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); showToast(`Placed ${orderId}`, "emerald");
+        renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); hapticTap("medium"); showToast(`Placed ${orderId}`, "emerald");
       } catch (e) { showToast(e.message || "Order failed", "rose"); }
       finally { placeOrderBtn.disabled = false; }
     }
@@ -2569,14 +2565,25 @@
     if (new URLSearchParams(location.search).get("view") === "admin") window.__wantAdminOnAuth = true;
     voiceToggleBtn.classList.toggle("opacity-50", !voiceAssistantEnabled);
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
-    syncInstallButtons(); syncSoundUI(); syncAuthControls(); renderPasswordRulesUI(); renderChangePasswordRulesUI(); syncNetworkBanner(); renderAllCustomer(); initAuthAndListeners(); loadShopConfigFromFirestore();
+    syncInstallButtons(); syncSoundUI(); syncAuthControls(); renderPasswordRulesUI(); renderChangePasswordRulesUI(); syncNetworkBanner(); renderAllCustomer(); initCapacitorBridge(); initAuthAndListeners(); loadShopConfigFromFirestore();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./firebase-messaging-sw.js").catch((err) => console.warn("SW registration failed:", err));
+        navigator.serviceWorker.register("./firebase-messaging-sw.js").then(reg => {
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            nw?.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) showToast("App update ready — reload to refresh.", "amber");
+            });
+          });
+        }).catch((err) => console.warn("SW registration failed:", err));
       });
     }
     setTimeout(() => { const t = document.getElementById("splashStatusText"); if (t) t.textContent = "Syncing live menu & hours..."; }, 700);
-    splashTimer = setTimeout(() => dismissSplash(false), 1850);
+    if (isNativeApk()) {
+      dismissSplash(true);
+    } else {
+      splashTimer = setTimeout(() => dismissSplash(false), 1850);
+    }
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
   </script>
 </body>
