@@ -33,11 +33,18 @@ jobs:
       - name: Initialize Capacitor & Android platform
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/push-notifications
           npm install --save-dev @capacitor/assets
           npx cap init "Kulathinkara Cafeteria" "com.kulathinkara.cafeteria" --web-dir www
           npx cap add android
           npx cap sync android
+
+      - name: Add POST_NOTIFICATIONS permission to AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.POST_NOTIFICATIONS" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>\n    <application/' "$MANIFEST"
+          fi
 
       - name: Generate Android App Icon from icon-512.png
         run: |
@@ -46,13 +53,26 @@ jobs:
           cp icon-512.png assets/icon-foreground.png
           npx @capacitor/assets generate --android --iconBackgroundColor '#1c1917' --iconBackgroundColorDark '#090807'
 
-      - name: Build Debug APK
+      - name: Bump versionCode and versionName
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Decode Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.jks
+
+      - name: Build Signed Release APK
         run: |
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=release.jks \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Kulathinkara-Cafeteria-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
