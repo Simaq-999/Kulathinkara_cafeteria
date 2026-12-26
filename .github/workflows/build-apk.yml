@@ -54,47 +54,45 @@ jobs:
           printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > android/app/release.jks
           test -s android/app/release.jks
 
-      - name: Configure AndroidManifest, Gradle signing, FCM plugin & version
+      - name: Write Gradle & Manifest patcher script
         run: |
-          python3 - <<'EOF'
+          cat <<'PYEOF' > patch_android.py
           from pathlib import Path
-          import os, re
+          import os
+          import re
 
           # 1. POST_NOTIFICATIONS permission
           manifest = Path("android/app/src/main/AndroidManifest.xml")
-          m_txt = manifest.read_text()
-          perm = '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
-          if "android.permission.POST_NOTIFICATIONS" not in m_txt:
-              m_txt = m_txt.replace("<application", f"{perm}\n    <application", 1)
-              manifest.write_text(m_txt)
+          if manifest.exists():
+              m_txt = manifest.read_text(encoding="utf-8")
+              perm = '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+              if "android.permission.POST_NOTIFICATIONS" not in m_txt:
+                  m_txt = m_txt.replace("<application", perm + "\n    <application", 1)
+                  manifest.write_text(m_txt, encoding="utf-8")
 
-          # 2. Version bump & R8 off in app/build.gradle
+          # 2. Version bump, R8 off, release signingConfig, and google-services plugin
           gradle = Path("android/app/build.gradle")
-          g_txt = gradle.read_text()
-          run_num = os.environ["GITHUB_RUN_NUMBER"]
+          g_txt = gradle.read_text(encoding="utf-8")
+          run_num = os.environ.get("GITHUB_RUN_NUMBER", "1")
           g_txt = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", g_txt, count=1)
           g_txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.0.{run_num}"', g_txt, count=1)
           g_txt = g_txt.replace("minifyEnabled true", "minifyEnabled false")
           g_txt = g_txt.replace("shrinkResources true", "shrinkResources false")
 
-          # 3. Always attach release signingConfig inside android { ... }
-          signing_block = """    signingConfigs {
-        release {
-            storeFile file("release.jks")
-            storePassword System.getenv("KEYSTORE_PASSWORD")
-            keyAlias System.getenv("KEY_ALIAS")
-            keyPassword System.getenv("KEY_PASSWORD")
-        }
-    }
-"""
+          release_block = "\n".join([
+              "        release {",
+              '            storeFile file("release.jks")',
+              '            storePassword System.getenv("KEYSTORE_PASSWORD")',
+              '            keyAlias System.getenv("KEY_ALIAS")',
+              '            keyPassword System.getenv("KEY_PASSWORD")',
+              "        }",
+          ])
+
           if "signingConfigs {" not in g_txt:
-              g_txt = re.sub(r"(buildTypes\s*\{)", signing_block + r"\n    \1", g_txt, count=1)
+              signing_block = "    signingConfigs {\n" + release_block + "\n    }\n"
+              g_txt = re.sub(r"(\n\s*buildTypes\s*\{)", "\n" + signing_block + r"\1", g_txt, count=1)
           elif "release {" not in g_txt:
-              g_txt = g_txt.replace(
-                  "signingConfigs {",
-                  "signingConfigs {\n        release {\n            storeFile file(\"release.jks\")\n            storePassword System.getenv(\"KEYSTORE_PASSWORD\")\n            keyAlias System.getenv(\"KEY_ALIAS\")\n            keyPassword System.getenv(\"KEY_PASSWORD\")\n        }",
-                  1,
-              )
+              g_txt = g_txt.replace("signingConfigs {", "signingConfigs {\n" + release_block, 1)
 
           if "signingConfig signingConfigs.release" not in g_txt:
               g_txt = re.sub(
@@ -104,26 +102,28 @@ jobs:
                   count=1,
               )
 
-          # 4. Apply google-services plugin if google-services.json exists
           if Path("android/app/google-services.json").exists() and "com.google.gms.google-services" not in g_txt:
               g_txt += "\napply plugin: 'com.google.gms.google-services'\n"
 
-          gradle.write_text(g_txt)
+          gradle.write_text(g_txt, encoding="utf-8")
 
-          # 5. Add google-services classpath if missing in root build.gradle
+          # 3. Root build.gradle google-services classpath
           root_gradle = Path("android/build.gradle")
           if root_gradle.exists():
-              r_txt = root_gradle.read_text()
+              r_txt = root_gradle.read_text(encoding="utf-8")
               if "com.google.gms:google-services" not in r_txt and "dependencies {" in r_txt:
                   r_txt = r_txt.replace(
                       "dependencies {",
                       "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'",
                       1,
                   )
-                  root_gradle.write_text(r_txt)
-          EOF
+                  root_gradle.write_text(r_txt, encoding="utf-8")
+          PYEOF
+
+      - name: Configure AndroidManifest, Gradle signing, FCM plugin & version
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: python3 patch_android.py
 
       - name: Generate Android App Icon from icon-512.png
         run: |
