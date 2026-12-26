@@ -326,7 +326,7 @@
         <span id="alarmEscalationNote" class="text-[10px] bg-black/25 px-2 py-0.5 rounded-full font-mono"></span>
       </div>
       <div class="flex gap-1.5">
-        <button onclick="stopAlarm(); stopOrderVoice();" class="bg-white text-red-700 font-bold px-3 py-1 rounded-lg">Silence</button>
+        <button onclick="stopAlarm()" class="bg-white text-red-700 font-bold px-3 py-1 rounded-lg">Silence</button>
         <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold px-2.5 py-1 rounded-lg">Sound Off</button>
       </div>
     </div>
@@ -352,7 +352,6 @@
     </div>
     <div id="headerMoreDrawer" class="hidden max-w-5xl mx-auto px-3 pb-2.5 pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
       <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();" class="hidden bg-stone-800 text-amber-200 font-semibold py-1.5 rounded-lg border border-white/10">Staff Panel</button>
-      <button onclick="toggleVoiceAssistant(); closeHeaderDrawer();" id="voiceToggleBtn" class="hidden bg-stone-800 text-emerald-300 font-bold py-1.5 rounded-lg border border-emerald-500/30">🔊 Voice</button>
       <button id="installAppBtn" onclick="installWebApp(); closeHeaderDrawer();" class="bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">＋ Add Shortcut</button>
       <button type="button" onclick="openShareModal(); closeHeaderDrawer();" class="bg-stone-800 text-emerald-200 font-bold py-1.5 rounded-lg border border-emerald-500/30">📤 Share</button>
       <button type="button" onclick="openMapPicker(); closeHeaderDrawer();" class="bg-stone-800 text-amber-200 font-bold py-1.5 rounded-lg border border-white/10">📍 Pin Location</button>
@@ -494,7 +493,7 @@
     </section>
 
     <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] sm:text-xs font-bold">
-      <button data-stab="orders" onclick="switchStaffTab('orders')" class="staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0">Orders</button>
+      <button data-stab="orders" onclick="switchStaffTab('orders')" class="staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0">Orders <span id="pendingOrdersNavBadge" class="hidden ml-1 bg-red-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">0</span></button>
       <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu <span id="lowStockNavBadge" class="hidden ml-1 bg-rose-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">0</span></button>
       <button data-stab="counter" onclick="switchStaffTab('counter')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Controls</button>
       <button id="devTabBtn" data-stab="dev" onclick="switchStaffTab('dev')" class="hidden staff-tab-btn px-3 py-1.5 rounded-xl surface text-emerald-300 shrink-0">Dev</button>
@@ -546,7 +545,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 text-xs">
           <input id="comboNameInput" type="text" placeholder="Combo name" class="sm:col-span-4 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
           <input id="comboItemsInput" type="text" placeholder="Included items (comma-separated)" class="sm:col-span-5 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
-          <input id="comboPriceInput" type="number" min="1" placeholder="₹" class="sm:col-span-1 rounded-xl bg-stone-950 border border-white/10 px-2 py-1.5 font-mono" />
+          <input id="comboPriceInput" type="number" min="1" placeholder="₹" class="sm:col-span-1 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 font-mono" />
           <button type="button" onclick="addComboOffer()" class="sm:col-span-2 bg-amber-400 text-stone-950 font-extrabold rounded-xl py-1.5">+ Add</button>
         </div>
         <div id="staffComboList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -627,18 +626,19 @@
         </div>
       </section>
       <section class="surface rounded-2xl p-3 space-y-2">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Sound &amp; Voice Alerts</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Notifications &amp; Ring</h2>
+          <span id="notifPermBadge" class="text-[9px] font-mono px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">Checking...</span>
+        </div>
         <p id="soundStatusText" class="text-[11px] text-stone-400"></p>
         <div class="flex flex-wrap gap-1.5 items-center text-xs">
-          <select id="voiceSelect" onchange="setPreferredVoice(this.value)" class="bg-stone-950 border border-white/10 text-emerald-200 rounded-xl px-2 py-1.5 max-w-[180px]"></select>
-          <button onclick="testVoiceReader()" class="bg-stone-800 border border-white/10 px-2.5 py-1.5 rounded-xl">Test Voice</button>
           <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-xl">Sound ON</button>
           <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 font-bold px-2.5 py-1.5 rounded-xl">Off</button>
-          <button onclick="playFiveSecondBurst()" class="bg-stone-800 border border-white/10 px-2.5 py-1.5 rounded-xl">Chime</button>
+          <button onclick="testOrderAlert()" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2.5 py-1.5 rounded-xl">🔔 Test Ring &amp; Notif</button>
+          <button onclick="requestAllNotificationPermissions()" class="bg-stone-800 border border-white/10 px-2.5 py-1.5 rounded-xl">Allow Notifs</button>
         </div>
       </section>
     </div>
-
     <!-- TAB 4: DEV SETTINGS -->
     <div id="staffTab-dev" class="hidden space-y-3">
       <section id="devConsole" class="surface rounded-2xl p-3 border-emerald-500/35 space-y-3">
@@ -1102,7 +1102,7 @@
           : "staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0 font-semibold";
       });
       if (tab === "menu") renderBulkCatStockBar();
-      if (tab === "counter") renderShiftReportsHistory();
+      if (tab === "counter") { renderShiftReportsHistory(); syncSoundUI(); }
     }
 
     function setFulfillmentMode(mode) {
@@ -1279,13 +1279,55 @@
       } catch (_) {}
     }
 
+    async function setupAndroidNotificationChannel() {
+      const Push = window.Capacitor?.Plugins?.PushNotifications;
+      if (!Push || !isNativeApk() || !Push.createChannel) return;
+      try {
+        await Push.createChannel({
+          id: "kc_orders",
+          name: "New Orders",
+          description: "High-priority alerts for incoming orders",
+          importance: 5,
+          visibility: 1,
+          sound: "default",
+          vibration: true,
+          lights: true,
+          lightColor: "#f59e0b"
+        });
+      } catch (e) {
+        console.warn("createChannel error:", e);
+      }
+    }
+
+    async function requestAllNotificationPermissions() {
+      if (isNativeApk()) {
+        const Push = window.Capacitor?.Plugins?.PushNotifications;
+        if (Push?.requestPermissions) {
+          const r = await Push.requestPermissions().catch(() => null);
+          if (r?.receive === "granted") {
+            await setupAndroidNotificationChannel();
+            await Push.register?.().catch(() => {});
+            showToast("APK notifications enabled!", "emerald");
+          }
+        }
+      } else if ("Notification" in window) {
+        try {
+          const res = await Notification.requestPermission();
+          showToast(res === "granted" ? "Notifications allowed!" : "Notifications blocked in browser settings.", res === "granted" ? "emerald" : "rose");
+        } catch (_) {}
+      }
+      syncSoundUI();
+    }
+
     function initCapacitorBridge() {
       window.Capacitor?.Plugins?.App?.addListener("backButton", ({ canGoBack }) => {
-        if (closeTopmostModal()) return; if (isAdmin) { setViewAdmin(false); return; }
+        if (closeTopmostModal()) return;
+        if (isAdmin) { setViewAdmin(false); return; }
         if (!canGoBack) window.Capacitor?.Plugins?.App?.minimizeApp?.().catch(() => {});
       }).catch(() => {});
       const p = window.Capacitor?.Plugins?.PushNotifications;
       if (p?.requestPermissions && isNativeApk()) {
+        setupAndroidNotificationChannel();
         p.requestPermissions().then(r => { if (r.receive === "granted") p.register?.(); }).catch(() => {});
         p.addListener?.("registration", t => {
           if (t?.value) {
@@ -1295,70 +1337,17 @@
           }
         });
         p.addListener?.("pushNotificationReceived", n => {
-          const title = n?.title || "Order Update";
+          const title = n?.title || "New Order";
           const body = n?.body || "";
           showToast(body ? `${title}: ${body}` : title, "emerald");
-          if (soundEnabled && currentUser?.isStaff && staffOnShift) playFiveSecondBurst();
+          if (soundEnabled && currentUser?.isStaff && staffOnShift) playOrderRing();
+        });
+        p.addListener?.("pushNotificationActionPerformed", () => {
+          if (currentUser?.isStaff) setViewAdmin(true);
         });
       }
     }
 
-    let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
-    let preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
-    let cachedVoices = [];
-
-    function getSortedVoices() {
-      if (!("speechSynthesis" in window)) return [];
-      const live = speechSynthesis.getVoices() || [];
-      if (live.length) cachedVoices = live;
-      return [...cachedVoices].sort((a, b) => {
-        const aScore = (a.lang === "en-IN" ? 3 : a.lang?.startsWith("en-") ? 2 : 0) + (a.default ? 1 : 0);
-        const bScore = (b.lang === "en-IN" ? 3 : b.lang?.startsWith("en-") ? 2 : 0) + (b.default ? 1 : 0);
-        return bScore - aScore;
-      });
-    }
-
-    function refreshVoiceList() {
-      const sel = document.getElementById("voiceSelect");
-      if (!sel || !("speechSynthesis" in window)) return;
-      const voices = getSortedVoices();
-      sel.innerHTML = `<option value="">Auto Best Voice</option>` + voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
-      if (preferredVoiceURI && voices.some(v => v.voiceURI === preferredVoiceURI)) {
-        sel.value = preferredVoiceURI;
-      } else {
-        sel.value = "";
-      }
-    }
-
-    function setPreferredVoice(uri) { preferredVoiceURI = uri || ""; localStorage.setItem("kc_voice_uri", preferredVoiceURI); }
-    function toggleVoiceAssistant() { voiceAssistantEnabled = !voiceAssistantEnabled; localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled)); if (!voiceAssistantEnabled) stopOrderVoice(); showToast(voiceAssistantEnabled ? "Voice ON" : "Voice OFF", "emerald"); }
-    function stopOrderVoice() { if (!("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); } catch (_) {} }
-
-    function speakOrder(o) {
-      if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !o) return;
-      try {
-        if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); }
-        const itemsText = (o.items || []).map(i => `${i.qty} ${i.name}`).join(", ");
-        const u = new SpeechSynthesisUtterance(
-          `New order ${o.orderId} for ${o.name}. ${itemsText}. Total ${o.total} rupees.`
-        );
-        const voices = getSortedVoices();
-        const chosen = (preferredVoiceURI && voices.find(x => x.voiceURI === preferredVoiceURI))
-          || voices.find(x => x.lang === "en-IN")
-          || voices.find(x => x.lang?.startsWith("en-"))
-          || null;
-        if (chosen) { u.voice = chosen; u.lang = chosen.lang; }
-        else { u.lang = "en-IN"; }
-        u.rate = 0.98; u.pitch = 1;
-        u.onerror = () => { try { speechSynthesis.cancel(); } catch (_) {} };
-        setTimeout(() => { try { speechSynthesis.speak(u); } catch (_) {} }, 80);
-      } catch (err) {
-        console.warn("speechSynthesis error:", err);
-      }
-    }
-
-    function testVoiceReader() { speakOrder({ orderId: "KC-1", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 }); }
-    function speakOrderById(id) { const o = orders.find(x => x.docId === id); if (o) speakOrder(o); }
     function showToast(msg, tone = "amber") {
       const host = document.getElementById("toastHost"); if (!host) return;
       const el = document.createElement("div");
@@ -1753,13 +1742,7 @@
     function appendNoteChip(t) { custNotes.value = custNotes.value.trim() ? `${custNotes.value.trim()} • ${t}` : t; }
     function getSupportedAudioMimeType() {
       if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
-      const candidates = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4;codecs=mp4a.40.2",
-        "audio/mp4",
-        "audio/ogg;codecs=opus"
-      ];
+      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"];
       return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
     }
     async function toggleVoiceRecording() {
@@ -1774,52 +1757,30 @@
         const preferredMime = getSupportedAudioMimeType();
         mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
         mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onerror = () => {
-          stream?.getTracks().forEach(t => t.stop());
-          recordVoiceLabel.textContent = "Voice Note";
-          voiceNoteStatus.textContent = "Recording error";
-          showToast("Recording failed. Try again.", "rose");
-        };
+        mediaRecorder.onerror = () => { stream?.getTracks().forEach(t => t.stop()); recordVoiceLabel.textContent = "Voice Note"; voiceNoteStatus.textContent = "Recording error"; showToast("Recording failed. Try again.", "rose"); };
         mediaRecorder.onstop = () => {
           stream?.getTracks().forEach(t => t.stop());
           const actualMime = mediaRecorder?.mimeType || preferredMime || "audio/webm";
-          if (!recordedChunks.length) {
-            recordVoiceLabel.textContent = "Voice Note";
-            voiceNoteStatus.textContent = "No audio captured";
-            return;
-          }
+          if (!recordedChunks.length) { recordVoiceLabel.textContent = "Voice Note"; voiceNoteStatus.textContent = "No audio captured"; return; }
           const blob = new Blob(recordedChunks, { type: actualMime });
           const r = new FileReader();
           r.onloadend = () => {
             const result = String(r.result || "");
-            if (result.length > MAX_VOICE_DATA_URL_CHARS) {
-              showToast("Voice note too long — keep it under ~20 seconds.", "rose");
-              return clearVoiceNote();
-            }
-            voiceNoteDataUrl = result;
-            voiceNotePreview.src = result;
-            voiceNotePreview.classList.remove("hidden");
-            clearVoiceBtn.classList.remove("hidden");
-            voiceNoteStatus.textContent = "Ready";
+            if (result.length > MAX_VOICE_DATA_URL_CHARS) { showToast("Voice note too long — keep it under ~20 seconds.", "rose"); return clearVoiceNote(); }
+            voiceNoteDataUrl = result; voiceNotePreview.src = result; voiceNotePreview.classList.remove("hidden"); clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Ready";
           };
           r.readAsDataURL(blob);
           recordVoiceLabel.textContent = "Voice Note";
         };
         mediaRecorder.start();
-        recordVoiceLabel.textContent = "Stop";
-        voiceNoteStatus.textContent = "Recording...";
+        recordVoiceLabel.textContent = "Stop"; voiceNoteStatus.textContent = "Recording...";
       } catch (err) {
         stream?.getTracks().forEach(t => t.stop());
         const name = err?.name || "";
-        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          showToast("Mic permission denied. Enable it in browser/app settings.", "rose");
-        } else if (name === "NotFoundError") {
-          showToast("No microphone found.", "rose");
-        } else if (name === "NotSupportedError") {
-          showToast("Audio format not supported on this device.", "rose");
-        } else {
-          showToast("Could not start mic.", "rose");
-        }
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") showToast("Mic permission denied. Enable it in browser/app settings.", "rose");
+        else if (name === "NotFoundError") showToast("No microphone found.", "rose");
+        else if (name === "NotSupportedError") showToast("Audio format not supported on this device.", "rose");
+        else showToast("Could not start mic.", "rose");
       }
     }
     function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
@@ -1830,11 +1791,12 @@
     function renderShiftUI() {
       shiftBadge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
       shiftBadge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${staffOnShift ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-stone-800 text-stone-400"}`;
-      if (!staffOnShift) { stopAlarm(); stopOrderVoice(); }
+      if (!staffOnShift) stopAlarm();
     }
     async function setStaffShift(active) {
       if (!currentUser?.isStaff) return; staffOnShift = !!active; renderShiftUI();
-      if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await ensureAudioReady(); } else turnOffSoundCompletely(false);
+      if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); await ensureAudioReady(); await requestAllNotificationPermissions(); syncSoundUI(); }
+      else turnOffSoundCompletely(false);
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift }, { merge: true }).catch(() => {});
       showToast(active ? "Shift ON" : "Shift OFF", active ? "emerald" : "amber");
     }
@@ -1864,7 +1826,7 @@
         setChangePassFeedback("Updated!", "ok");
       } catch (e) { setChangePassFeedback(e.message, "err"); } finally { changePassInFlight = false; syncAuthControls(); }
     }
-    async function signOutUserAccount() { turnOffSoundCompletely(false); staffOnShift = false; orders = []; setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber"); }
+    async function signOutUserAccount() { turnOffSoundCompletely(false); staffOnShift = false; orders = []; updateDocumentTitleBadge(); setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber"); }
     async function sendStaffPasswordReset() {
       const e = normalizeEmail(document.getElementById("staffEmailInput").value || currentUser?.email);
       if (!e) return setAuthFeedback("Enter email first.", "warn");
@@ -1888,7 +1850,6 @@
       const s = !!currentUser?.isStaff;
       document.getElementById("headerStaffQuickBtn")?.classList.toggle("hidden", !s);
       document.getElementById("toggleAdminBtn")?.classList.toggle("hidden", !s);
-      document.getElementById("voiceToggleBtn")?.classList.toggle("hidden", !s);
       document.getElementById("devTabBtn")?.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = s ? `${currentUser.email} • ${currentUser.role.toUpperCase()}` : "Customer";
       updateAccountButtonLabel(); syncAuthModalState(); if (!s && isAdmin) setViewAdmin(false);
@@ -1911,52 +1872,139 @@
           devLog("Locking device GPS for shop location...");
           fetchBestGPS({
             onFix: async fix => {
-              shopConfig.lat = Number(fix.lat.toFixed(6));
-              shopConfig.lng = Number(fix.lng.toFixed(6));
-              await saveShopConfig();
-              devLog(`Shop GPS updated: ${shopConfig.lat}, ${shopConfig.lng} (±${fix.accuracy}m)`);
-              showToast(`Shop GPS saved (±${fix.accuracy}m)`, "emerald");
+              shopConfig.lat = Number(fix.lat.toFixed(6)); shopConfig.lng = Number(fix.lng.toFixed(6));
+              await saveShopConfig(); devLog(`Shop GPS updated: ${shopConfig.lat}, ${shopConfig.lng} (±${fix.accuracy}m)`); showToast(`Shop GPS saved (±${fix.accuracy}m)`, "emerald");
             },
-            onError: err => {
-              devLog(`GPS error: ${err.message || "Permission denied"}`);
-              showToast("GPS failed. Try /setshop map", "rose");
-            }
+            onError: err => { devLog(`GPS error: ${err.message || "Permission denied"}`); showToast("GPS failed. Try /setshop map", "rose"); }
           });
-        } else if (sub === "map") {
-          openMapPicker("shop");
-          devLog("Opened map picker in Shop mode.");
-        } else {
+        } else if (sub === "map") { openMapPicker("shop"); devLog("Opened map picker in Shop mode."); }
+        else {
           const lat = parseFloat(p[1]), lng = parseFloat(p[2]);
           if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
-            shopConfig.lat = Number(lat.toFixed(6));
-            shopConfig.lng = Number(lng.toFixed(6));
+            shopConfig.lat = Number(lat.toFixed(6)); shopConfig.lng = Number(lng.toFixed(6));
             if (p.length > 3) shopConfig.address = p.slice(3).join(" ");
-            await saveShopConfig();
-            devLog(`Shop set: ${shopConfig.lat}, ${shopConfig.lng}${p.length > 3 ? " • " + shopConfig.address : ""}`);
-            showToast("Shop coordinates updated!", "emerald");
-          } else {
-            devLog("Usage: /setshop gps | /setshop map | /setshop <lat> <lng> [address]");
-          }
+            await saveShopConfig(); devLog(`Shop set: ${shopConfig.lat}, ${shopConfig.lng}`); showToast("Shop coordinates updated!", "emerald");
+          } else devLog("Usage: /setshop gps | /setshop map | /setshop <lat> <lng> [address]");
         }
       } else if (cmd === "/help") devLog("/setshop gps | /setshop map | /setshop <lat> <lng> [addr] | /addstaff email | /removestaff email | /removebanner | /resetcounter");
       devLog(`Ran: ${raw}`); devCmdInput.value = "";
     }
 
-    let audioCtx = null, soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false", retryFiveMinTimeout = null, activeAlarmOrder = null, knownOrderIds = new Set(), initialLoadDone = false;
-    function syncSoundUI() { if (enableSoundBtn) enableSoundBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off"; if (soundStatusText) soundStatusText.textContent = soundEnabled ? "Alerts active (5s chime • 5m retry)." : "Alerts muted."; }
-    async function ensureAudioReady() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {}); return audioCtx; }
-    async function enableSound() { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await playFiveSecondBurst(); }
-    function turnOffSoundCompletely(m = true) { soundEnabled = false; localStorage.setItem(SOUND_PREF_KEY, "false"); stopAlarm(); stopOrderVoice(); syncSoundUI(); if (m) showToast("Sound OFF", "amber"); }
-    async function playFiveSecondBurst() {
-      const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04;
-      for (let t = 0; t < 4; t += 0.9) {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.setValueAtTime(1046, s + t); g.gain.setValueAtTime(0.001, s + t); g.gain.exponentialRampToValueAtTime(0.3, s + t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + t + 0.3);
-        o.connect(g); g.connect(ctx.destination); o.start(s + t); o.stop(s + t + 0.35);
+    // REAL NOTIFICATIONS + SHORT RING (No Voice Reader)
+    let audioCtx = null,
+        soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false",
+        retryFiveMinTimeout = null,
+        activeAlarmOrder = null,
+        knownOrderIds = new Set(),
+        initialLoadDone = false,
+        audioUnlocked = false,
+        lastCustomerStatus = null;
+
+    function syncSoundUI() {
+      if (enableSoundBtn) enableSoundBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off";
+      if (soundStatusText) {
+        soundStatusText.textContent = soundEnabled
+          ? (audioUnlocked ? "Short ring & notifications active (5m retry)." : "Ring ON — tap anywhere once to unlock audio.")
+          : "Alerts muted.";
+      }
+      const permBadge = document.getElementById("notifPermBadge");
+      if (permBadge) {
+        if (isNativeApk()) {
+          permBadge.textContent = "APK PUSH";
+          permBadge.className = "text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700";
+        } else if (!("Notification" in window)) {
+          permBadge.textContent = "UNSUPPORTED";
+        } else {
+          const p = Notification.permission;
+          permBadge.textContent = p === "granted" ? "ALLOWED" : p === "denied" ? "BLOCKED" : "ASK";
+          permBadge.className = `text-[9px] font-mono px-2 py-0.5 rounded-full ${
+            p === "granted" ? "bg-emerald-950 text-emerald-300 border border-emerald-700"
+            : p === "denied" ? "bg-rose-950 text-rose-300 border border-rose-700"
+            : "bg-amber-950 text-amber-300 border border-amber-700"
+          }`;
+        }
       }
     }
-    function startAlarm(o) { if (!staffOnShift) return; activeAlarmOrder = o; alarmOrderText.textContent = `${o.orderId} • ₹${o.total}`; alarmBanner.classList.remove("hidden"); if (soundEnabled) playFiveSecondBurst(); speakOrder(o); }
-    function stopAlarm() { if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout); activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
+
+    async function ensureAudioReady() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        if (!audioUnlocked && audioCtx.state === "running") {
+          const buf = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.start(0);
+          audioUnlocked = true;
+          syncSoundUI();
+        }
+        return audioCtx;
+      } catch (_) { return null; }
+    }
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+      window.addEventListener(evt, () => { if (!audioUnlocked && soundEnabled) ensureAudioReady(); }, { passive: true });
+    });
+
+    async function enableSound() {
+      soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true");
+      await ensureAudioReady(); await requestAllNotificationPermissions(); syncSoundUI(); await playOrderRing();
+    }
+    function turnOffSoundCompletely(m = true) { soundEnabled = false; localStorage.setItem(SOUND_PREF_KEY, "false"); stopAlarm(); syncSoundUI(); if (m) showToast("Sound OFF", "amber"); }
+
+    async function playOrderRing() {
+      const ctx = await ensureAudioReady();
+      if (!ctx || ctx.state !== "running") return;
+      const now = ctx.currentTime + 0.03;
+      [880, 1174.66].forEach((freq, idx) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, now + idx * 0.14);
+        g.gain.setValueAtTime(0.001, now + idx * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.14 + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.32);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + idx * 0.14); o.stop(now + idx * 0.14 + 0.35);
+      });
+      try { navigator.vibrate?.([200, 100, 250]); } catch (_) {}
+    }
+
+    function showRealNotification(title, body, tag = "kc-order") {
+      if (isNativeApk() || !("Notification" in window) || Notification.permission !== "granted") return;
+      const opts = { body, icon: "./icon-192.png", tag, renotify: true, requireInteraction: tag.startsWith("kc-order-") };
+      if (navigator.serviceWorker?.controller) navigator.serviceWorker.ready.then(reg => reg.showNotification(title, opts)).catch(() => {});
+      else { try { new Notification(title, opts); } catch (_) {} }
+    }
+
+    async function testOrderAlert() {
+      await enableSound();
+      showRealNotification("Test Order • KC-999", "₹260 • 1× Al Faham (Half) — Notification working!", "kc-test");
+      showToast("Test ring & notification sent!", "emerald");
+    }
+
+    function updateDocumentTitleBadge() {
+      const pendingCount = orders.filter(o => o.status === "Pending").length;
+      document.title = (currentUser?.isStaff && pendingCount > 0) ? `(${pendingCount}) New Order • Kulathinkara` : "Kulathinkara Cafeteria — Online Delivery";
+      const navBadge = document.getElementById("pendingOrdersNavBadge");
+      if (navBadge) { navBadge.textContent = String(pendingCount); navBadge.classList.toggle("hidden", pendingCount === 0); }
+    }
+
+    function startAlarm(o) {
+      if (!staffOnShift) return;
+      activeAlarmOrder = o;
+      alarmOrderText.textContent = `${o.orderId} • ₹${o.total}`;
+      alarmBanner.classList.remove("hidden");
+      showRealNotification(`New Order: ${o.orderId}`, `${o.name} • ₹${o.total} (${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ")})`, `kc-order-${o.orderId}`);
+      if (soundEnabled) {
+        playOrderRing();
+        if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout);
+        retryFiveMinTimeout = setTimeout(() => { if (activeAlarmOrder && staffOnShift && soundEnabled) playOrderRing(); }, 5 * 60 * 1000);
+      }
+    }
+    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
 
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true, stockQty: null, autoRestockQty: null },
@@ -2018,13 +2066,9 @@
       const today = getISTDateKey();
       if (!force && lastAutoRestockDate === today) return;
       let changedCount = 0;
-      products = products.map(p => {
-        if (hasAutoRestock(p)) { changedCount++; return { ...p, stockQty: p.autoRestockQty, inStock: true }; }
-        return p;
-      });
+      products = products.map(p => { if (hasAutoRestock(p)) { changedCount++; return { ...p, stockQty: p.autoRestockQty, inStock: true }; } return p; });
       if (changedCount > 0 || force) {
-        lastAutoRestockDate = today;
-        localStorage.setItem("kc_last_autorestock_date", today);
+        lastAutoRestockDate = today; localStorage.setItem("kc_last_autorestock_date", today);
         saveLocal(); await saveMenuToFirestore(); syncAllDynamicCopy(); renderProducts(); if (isAdmin) renderAdmin();
         if (force) showToast(changedCount ? `Auto-restocked ${changedCount} items!` : "No items have Auto-Restock qty set.", changedCount ? "emerald" : "amber");
       }
@@ -2057,7 +2101,7 @@
       isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
       toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff";
       const qBtn = document.getElementById("headerStaffQuickBtn"); if (qBtn) qBtn.textContent = isAdmin ? "Menu" : "Staff";
-      updateFloatingCartBar(); if (isAdmin) { refreshVoiceList(); syncSoundUI(); renderAdmin(); } else renderAllCustomer();
+      updateFloatingCartBar(); if (isAdmin) { syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
@@ -2092,10 +2136,7 @@
         return `<div class="surface menu-card rounded-2xl p-2.5 flex flex-col justify-between gap-2">
           <div>
             <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1 min-w-0">
-                ${popBadge}
-                <span class="text-[9px] uppercase tracking-wider text-amber-300/90 font-bold truncate">${escapeHtml(cat)}</span>
-              </div>
+              <div class="flex items-center gap-1 min-w-0">${popBadge}<span class="text-[9px] uppercase tracking-wider text-amber-300/90 font-bold truncate">${escapeHtml(cat)}</span></div>
               <button onclick="event.stopPropagation();toggleFav(${p.id})" class="text-xs leading-none ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-600'}">${favorites.has(p.id) ? '♥' : '♡'}</button>
             </div>
             <button type="button" onclick="openItemDetails(${p.id})" class="w-full text-left mt-1 group focus:outline-none">
@@ -2103,10 +2144,7 @@
               ${p.itemsText ? `<p class="text-[9px] text-stone-400 line-clamp-1 mt-0.5">${escapeHtml(p.itemsText)} <span class="text-amber-300/80 font-semibold">• Details</span></p>` : ""}
             </button>
           </div>
-          <div class="flex items-center justify-between gap-1 pt-1">
-            <div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-amber-300">₹${p.price}</span>${lowBadge}</div>
-            ${btn}
-          </div>
+          <div class="flex items-center justify-between gap-1 pt-1"><div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-amber-300">₹${p.price}</span>${lowBadge}</div>${btn}</div>
         </div>`;
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-xs">${activeCategory === "♥ Saved" ? "Tap ♥ on any item to save favorites." : "No matching items."}</p>`;
     }
@@ -2119,25 +2157,14 @@
       const ex = cart.find(x => x.id === id);
       if (isQtyTracked(p) && (ex ? ex.qty : 0) + 1 > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "amber");
       const cleanNote = String(itemNote || "").trim().slice(0, 80);
-      if (ex) {
-        ex.qty++;
-        if (cleanNote) ex.note = cleanNote;
-      } else {
-        cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: cleanNote });
-      }
+      if (ex) { ex.qty++; if (cleanNote) ex.note = cleanNote; }
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: cleanNote });
       saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart(); hapticTap("light");
     }
-    function editCartItemNote(id) {
-      const it = cart.find(x => x.id === id); if (!it) return;
-      const n = prompt(`Note for ${it.name} (e.g. Less spicy, No ice):`, it.note || "");
-      if (n !== null) { it.note = n.trim().slice(0, 60); saveLocal(); renderCart(); }
-    }
+    function editCartItemNote(id) { const it = cart.find(x => x.id === id); if (!it) return; const n = prompt(`Note for ${it.name}:`, it.note || ""); if (n !== null) { it.note = n.trim().slice(0, 60); saveLocal(); renderCart(); } }
     function changeQty(id, d) {
       const it = cart.find(x => x.id === id); if (!it) return;
-      if (d > 0) {
-        const p = products.find(x => x.id === id);
-        if (p && isQtyTracked(p) && it.qty + d > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "amber");
-      }
+      if (d > 0) { const p = products.find(x => x.id === id); if (p && isQtyTracked(p) && it.qty + d > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "amber"); }
       it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id);
       saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart();
     }
@@ -2169,16 +2196,8 @@
       cartItems.innerHTML = cart.map(i => {
         sub += i.price * i.qty;
         return `<div class="surface rounded-xl p-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-semibold truncate">${escapeHtml(i.name)}</p>
-            <p class="text-[10px] font-mono text-stone-400">₹${i.price} × ${i.qty} ${i.note ? `<span class="text-amber-300">• ${escapeHtml(i.note)}</span>` : ""}</p>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="editCartItemNote(${i.id})" title="Item note" class="w-6 h-6 rounded-md bg-stone-900 border border-white/10 text-[10px]">📝</button>
-            <button onclick="changeQty(${i.id},-1)" class="w-6 h-6 rounded-md bg-stone-800 font-bold text-xs">-</button>
-            <span class="font-mono text-xs w-4 text-center">${i.qty}</span>
-            <button onclick="changeQty(${i.id},1)" class="w-6 h-6 rounded-md bg-amber-400 text-stone-950 font-bold text-xs">+</button>
-          </div>
+          <div class="min-w-0"><p class="text-xs font-semibold truncate">${escapeHtml(i.name)}</p><p class="text-[10px] font-mono text-stone-400">₹${i.price} × ${i.qty} ${i.note ? `<span class="text-amber-300">• ${escapeHtml(i.note)}</span>` : ""}</p></div>
+          <div class="flex items-center gap-1 shrink-0"><button onclick="editCartItemNote(${i.id})" class="w-6 h-6 rounded-md bg-stone-900 border border-white/10 text-[10px]">📝</button><button onclick="changeQty(${i.id},-1)" class="w-6 h-6 rounded-md bg-stone-800 font-bold text-xs">-</button><span class="font-mono text-xs w-4 text-center">${i.qty}</span><button onclick="changeQty(${i.id},1)" class="w-6 h-6 rounded-md bg-amber-400 text-stone-950 font-bold text-xs">+</button></div>
         </div>`;
       }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
@@ -2233,14 +2252,8 @@
       try {
         orderBtn.disabled = true;
         let orderNum = 1;
-        try {
-          orderNum = await getNextOrderNumber();
-        } catch (_) {
-          const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(1).get();
-          const lastId = snap.empty ? "" : String(snap.docs[0].data().orderId || "");
-          const match = lastId.match(/^KC-(\d+)$/);
-          orderNum = match ? Number(match[1]) + 1 : 1;
-        }
+        try { orderNum = await getNextOrderNumber(); }
+        catch (_) { const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(1).get(); const m = (snap.empty ? "" : String(snap.docs[0].data().orderId || "")).match(/^KC-(\d+)$/); orderNum = m ? Number(m[1]) + 1 : 1; }
         const orderId = `KC-${orderNum}`;
         const smartEta = estimateSmartEtaMinutes(cart, d.distanceKm || 0, isPickup);
         const upiRef = (document.getElementById("custUpiRef")?.value || "").trim();
@@ -2250,49 +2263,40 @@
           notes: document.getElementById("custNotes").value.trim(), voiceNote: voiceNoteDataUrl || null,
           payment: document.getElementById("custPayment").value, upiRef: upiRef || "", paymentVerified: false, riderName: "", feedback: null,
           items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee,
-          location: isPickup ? null : customerCoords,
-          distanceKm: isPickup ? 0 : (d.distanceKm !== null ? Number(d.distanceKm.toFixed(2)) : null),
-          total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`,
-          createdAt: Date.now(), time: new Date().toLocaleString()
+          location: isPickup ? null : customerCoords, distanceKm: isPickup ? 0 : (d.distanceKm !== null ? Number(d.distanceKm.toFixed(2)) : null),
+          total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`, createdAt: Date.now(), time: new Date().toLocaleString()
         };
         const ref = await db.collection("orders").add(data);
         let stockChanged = false;
-        products = products.map(p => {
-          const ordered = cart.find(i => i.id === p.id);
-          if (ordered && isQtyTracked(p)) { stockChanged = true; const nextQty = Math.max(0, p.stockQty - ordered.qty); return { ...p, stockQty: nextQty, inStock: nextQty > 0 }; }
-          return p;
-        });
+        products = products.map(p => { const ordered = cart.find(i => i.id === p.id); if (ordered && isQtyTracked(p)) { stockChanged = true; const nextQty = Math.max(0, p.stockQty - ordered.qty); return { ...p, stockQty: nextQty, inStock: nextQty > 0 }; } return p; });
         if (stockChanged) { saveLocal(); db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {}); }
-        activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
+        activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id); lastCustomerStatus = "Pending";
         customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
         cart = []; appliedCoupon = null; clearVoiceNote(); document.getElementById("custNotes").value = ""; if (document.getElementById("custUpiRef")) document.getElementById("custUpiRef").value = "";
         saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
         renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); hapticTap("medium"); showToast(`Placed ${orderId}`, "emerald");
       } catch (e) {
-        products = prevProductsSnapshot; saveLocal(); loadMenuFromFirestore(); renderProducts();
-        showToast(e.message || "Checkout failed. Stock restored.", "rose");
-      } finally {
-        orderBtn.disabled = false;
-      }
+        products = prevProductsSnapshot; saveLocal(); loadMenuFromFirestore(); renderProducts(); showToast(e.message || "Checkout failed. Stock restored.", "rose");
+      } finally { orderBtn.disabled = false; }
     }
 
-    function selectFeedbackStar(n) {
-      selectedFeedbackStars = n;
-      document.querySelectorAll(".fb-star").forEach((el, idx) => { el.className = `fb-star text-lg ${idx < n ? "text-amber-300" : "text-stone-500"}`; });
-    }
+    function selectFeedbackStar(n) { selectedFeedbackStars = n; document.querySelectorAll(".fb-star").forEach((el, idx) => { el.className = `fb-star text-lg ${idx < n ? "text-amber-300" : "text-stone-500"}`; }); }
     async function submitOrderFeedback() {
       if (!activeCustomerOrderId || !selectedFeedbackStars) return showToast("Tap a star rating first.", "amber");
       const note = (document.getElementById("feedbackNoteInput")?.value || "").trim().slice(0, 120);
       try {
         await db.collection("orders").doc(activeCustomerOrderId).update({ feedback: { stars: selectedFeedbackStars, note, createdAt: Date.now() } });
-        document.getElementById("feedbackSavedTag")?.classList.remove("hidden");
-        document.getElementById("feedbackNoteRow")?.classList.add("hidden");
-        showToast("Thanks for your feedback!", "emerald");
+        document.getElementById("feedbackSavedTag")?.classList.remove("hidden"); document.getElementById("feedbackNoteRow")?.classList.add("hidden"); showToast("Thanks for your feedback!", "emerald");
       } catch (_) { showToast("Could not save feedback.", "rose"); }
     }
 
     function renderCustomerTracker(o) {
       if (!o) return;
+      if (lastCustomerStatus && lastCustomerStatus !== o.status) {
+        showRealNotification(`Order ${o.orderId}: ${o.status}`, o.status === "Cancelled" ? `Reason: ${o.cancelReason || "Out of stock"}` : "Tap to view live order tracker.", `kc-cust-${o.orderId}`);
+        if (soundEnabled) playOrderRing();
+      }
+      lastCustomerStatus = o.status;
       const statusForStep = (o.fulfillment === "pickup" && o.status === "Out for Delivery") ? "Ready" : o.status;
       const steps = ["Pending", "Preparing", o.fulfillment === "pickup" ? "Ready" : "Out for Delivery", "Delivered"];
       const idx = steps.indexOf(statusForStep);
@@ -2308,8 +2312,7 @@
       trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-4 bg-rose-950 border border-rose-700 rounded-lg p-1.5 text-rose-200 text-center">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-lg py-1 px-1 text-center border font-semibold truncate ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${s}</div>`).join("");
       const fbBox = document.getElementById("trackerFeedbackBox");
       if (fbBox) {
-        const showFb = o.status === "Delivered";
-        fbBox.classList.toggle("hidden", !showFb);
+        const showFb = o.status === "Delivered"; fbBox.classList.toggle("hidden", !showFb);
         if (showFb && o.feedback?.stars) { selectFeedbackStar(o.feedback.stars); document.getElementById("feedbackSavedTag")?.classList.remove("hidden"); document.getElementById("feedbackNoteRow")?.classList.add("hidden"); }
         else if (showFb) { document.getElementById("feedbackSavedTag")?.classList.add("hidden"); document.getElementById("feedbackNoteRow")?.classList.remove("hidden"); }
       }
@@ -2319,14 +2322,15 @@
     function prevOrderPage() { if (orderPage > 1) { orderPage--; renderOrdersList(); } }
     function nextOrderPage() { orderPage++; renderOrdersList(); }
     function detachOrderListeners() { if (ordersUnsubscribe) ordersUnsubscribe(); if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); }
-    function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (db && activeCustomerOrderId) customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }), () => {}); }
+    function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (db && activeCustomerOrderId) customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => { if (d.exists) renderCustomerTracker({ docId: d.id, ...d.data() }); }, () => {}); }
     function attachOrderListeners() {
       detachOrderListeners(); attachCustomerOrderTracker(); if (!currentUser?.isStaff) return;
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(80).onSnapshot(snap => {
         liveBadge.textContent = "LIVE"; liveBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
         if (initialLoadDone && staffOnShift) { const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (fresh) startAlarm(fresh); }
-        knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
+        knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true;
+        renderOrdersList(); renderStats(); updateDocumentTitleBadge();
       }, () => {});
     }
 
@@ -2343,22 +2347,10 @@
       const counts = {}; valid.forEach(o => (o.items || []).forEach(it => counts[it.name] = (counts[it.name] || 0) + +it.qty));
       topSellersBox.innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, q]) => `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 font-mono">${escapeHtml(n)} ×${q}</span>`).join("");
     }
-    async function togglePaymentVerified(docId, nextVal) {
-      await db.collection("orders").doc(docId).update({ paymentVerified: !!nextVal });
-      showToast(nextVal ? "UPI Verified" : "Marked Unverified", nextVal ? "emerald" : "amber");
-    }
+    async function togglePaymentVerified(docId, nextVal) { await db.collection("orders").doc(docId).update({ paymentVerified: !!nextVal }); showToast(nextVal ? "UPI Verified" : "Marked Unverified", nextVal ? "emerald" : "amber"); }
     async function saveDailyShiftReport() {
-      const dateKey = getISTDateKey();
-      const valid = orders.filter(o => o.status !== "Cancelled");
-      const snap = {
-        date: dateKey, orders: orders.length,
-        delivered: orders.filter(o => o.status === "Delivered").length,
-        cancelled: orders.filter(o => o.status === "Cancelled").length,
-        revenue: valid.reduce((s, o) => s + (o.total || 0), 0),
-        cash: valid.filter(o => String(o.payment || "").toLowerCase().includes("cash")).reduce((s, o) => s + (o.total || 0), 0),
-        upiVerified: valid.filter(o => String(o.payment || "").toLowerCase().includes("upi") && o.paymentVerified).reduce((s, o) => s + (o.total || 0), 0),
-        savedAt: Date.now()
-      };
+      const dateKey = getISTDateKey(), valid = orders.filter(o => o.status !== "Cancelled");
+      const snap = { date: dateKey, orders: orders.length, delivered: orders.filter(o => o.status === "Delivered").length, cancelled: orders.filter(o => o.status === "Cancelled").length, revenue: valid.reduce((s, o) => s + (o.total || 0), 0), cash: valid.filter(o => String(o.payment || "").toLowerCase().includes("cash")).reduce((s, o) => s + (o.total || 0), 0), upiVerified: valid.filter(o => String(o.payment || "").toLowerCase().includes("upi") && o.paymentVerified).reduce((s, o) => s + (o.total || 0), 0), savedAt: Date.now() };
       shiftReports = [snap, ...shiftReports.filter(r => r.date !== dateKey)].slice(0, 14);
       localStorage.setItem("kc_shift_reports", JSON.stringify(shiftReports));
       if (db && currentUser?.isStaff) await db.collection("reports").doc(dateKey).set(snap, { merge: true }).catch(() => {});
@@ -2366,9 +2358,7 @@
     }
     function renderShiftReportsHistory() {
       const box = document.getElementById("shiftReportsHistory"); if (!box) return;
-      box.innerHTML = shiftReports.length
-        ? `<p class="text-[9px] uppercase tracking-wider text-stone-400 font-bold mb-1">Recent Shift Snapshots</p>` + shiftReports.slice(0, 5).map(r => `<div class="flex justify-between bg-stone-950 border border-white/10 rounded-lg px-2 py-1 font-mono"><span>${escapeHtml(r.date)} (${r.orders} ord)</span><span class="text-emerald-300">₹${r.revenue}</span></div>`).join("")
-        : "";
+      box.innerHTML = shiftReports.length ? `<p class="text-[9px] uppercase tracking-wider text-stone-400 font-bold mb-1">Recent Shift Snapshots</p>` + shiftReports.slice(0, 5).map(r => `<div class="flex justify-between bg-stone-950 border border-white/10 rounded-lg px-2 py-1 font-mono"><span>${escapeHtml(r.date)} (${r.orders} ord)</span><span class="text-emerald-300">₹${r.revenue}</span></div>`).join("") : "";
     }
     function copyClosingReport() {
       const text = [`Kulathinkara Closing Report (${getISTDateKey()})`, `Orders: ${orders.length} (Done: ${statDeliveredCount.textContent}, Canc: ${statCancelledCount.textContent})`, `Revenue: ${statRevenue.textContent}`, `Cash: ${statCashTotal.textContent} | UPI Verified: ${statUpiTotal.textContent} | UPI Pending: ${document.getElementById("statUpiPendingTotal").textContent}`, `Delivery Fees: ${statDeliveryTotal.textContent}`].join("\n");
@@ -2382,8 +2372,7 @@
       area.classList.remove("hidden"); window.print(); area.classList.add("hidden");
     }
     function renderBulkCatStockBar() {
-      const cats = [...new Set(products.map(p => p.category || "Special Additions"))];
-      const paused = shopConfig.pausedCategories || [];
+      const cats = [...new Set(products.map(p => p.category || "Special Additions"))], paused = shopConfig.pausedCategories || [];
       document.getElementById("bulkCatStockBar").innerHTML = cats.map(c => {
         const isP = paused.includes(c);
         return `<button onclick="toggleCategoryPause('${escapeHtml(c).replace(/'/g,"\\'")}')" class="border px-2.5 py-1 rounded-lg shrink-0 font-semibold ${isP ? "bg-rose-950 border-rose-700 text-rose-200" : "bg-stone-900 border-white/10 text-amber-200"}">${isP ? "▶ Resume" : "⏸ Pause"} ${escapeHtml(c)}</button>`;
@@ -2392,8 +2381,7 @@
     async function toggleCategoryPause(cat) {
       const cur = shopConfig.pausedCategories || [];
       shopConfig.pausedCategories = cur.includes(cat) ? cur.filter(x => x !== cat) : [...cur, cat];
-      await saveShopConfig(); renderBulkCatStockBar(); renderProducts();
-      showToast(`${cat}: ${shopConfig.pausedCategories.includes(cat) ? "Paused" : "Live"}`, "amber");
+      await saveShopConfig(); renderBulkCatStockBar(); renderProducts(); showToast(`${cat}: ${shopConfig.pausedCategories.includes(cat) ? "Paused" : "Live"}`, "amber");
     }
     function exportOrdersCSV() {
       const rows = ["OrderID,Name,Phone,Status,Payment,Verified,UTR,Rider,Lat,Lng,DistanceKm,Total", ...orders.map(o => `${o.orderId},"${o.name}",${o.phone},${o.status},${o.payment},${o.paymentVerified ? "YES" : "NO"},"${o.upiRef || ""}","${o.riderName || ""}",${o.location?.lat ?? ""},${o.location?.lng ?? ""},${o.distanceKm ?? ""},${o.total}`)];
@@ -2412,8 +2400,7 @@
       if (document.getElementById("cancelMarkSoldOut")?.checked && o?.items?.length) {
         const ids = new Set(o.items.map(i => i.id));
         products = products.map(p => ids.has(p.id) ? { ...p, inStock: false, stockQty: isQtyTracked(p) ? 0 : p.stockQty } : p);
-        saveLocal(); await saveMenuToFirestore(); renderAdmin(); renderProducts();
-        showToast("Order cancelled & items marked Sold Out.", "amber");
+        saveLocal(); await saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("Order cancelled & items marked Sold Out.", "amber");
       } else showToast("Order cancelled.", "amber");
       closeCancelModal();
     }
@@ -2427,36 +2414,11 @@
       if (document.getElementById("newProdStock")) document.getElementById("newProdStock").value = "";
       renderAdmin(); renderCategories(); renderProducts();
     }
-    function setProductStockQty(id, val) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      const str = String(val ?? "").trim();
-      if (str === "") { p.stockQty = null; p.inStock = true; }
-      else { const q = Math.max(0, parseInt(str, 10) || 0); p.stockQty = q; p.inStock = q > 0; }
-      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
-    }
-    function setProductAutoRestockQty(id, val) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      const str = String(val ?? "").trim();
-      p.autoRestockQty = str === "" ? null : Math.max(1, parseInt(str, 10) || 1);
-      saveLocal(); saveMenuToFirestore(); renderAdmin();
-      showToast(p.autoRestockQty ? `${p.name}: Auto-restock ${p.autoRestockQty}/day` : `${p.name}: Auto-restock off`, "emerald");
-    }
-    function adjustProductStock(id, delta) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      const base = isQtyTracked(p) ? p.stockQty : (p.inStock ? 10 : 0);
-      const next = Math.max(0, base + delta);
-      p.stockQty = next; p.inStock = next > 0;
-      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
-    }
-    function toggleStock(id) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      p.inStock = !p.inStock; if (p.inStock && p.stockQty === 0) p.stockQty = null;
-      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
-    }
-    function restockAllProducts() {
-      products = products.map(p => ({ ...p, inStock: true, stockQty: p.stockQty === 0 ? null : p.stockQty }));
-      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All items restocked!", "emerald");
-    }
+    function setProductStockQty(id, val) { const p = products.find(x => x.id === id); if (!p) return; const str = String(val ?? "").trim(); if (str === "") { p.stockQty = null; p.inStock = true; } else { const q = Math.max(0, parseInt(str, 10) || 0); p.stockQty = q; p.inStock = q > 0; } saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
+    function setProductAutoRestockQty(id, val) { const p = products.find(x => x.id === id); if (!p) return; const str = String(val ?? "").trim(); p.autoRestockQty = str === "" ? null : Math.max(1, parseInt(str, 10) || 1); saveLocal(); saveMenuToFirestore(); renderAdmin(); showToast(p.autoRestockQty ? `${p.name}: Auto-restock ${p.autoRestockQty}/day` : `${p.name}: Auto-restock off`, "emerald"); }
+    function adjustProductStock(id, delta) { const p = products.find(x => x.id === id); if (!p) return; const base = isQtyTracked(p) ? p.stockQty : (p.inStock ? 10 : 0); const next = Math.max(0, base + delta); p.stockQty = next; p.inStock = next > 0; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
+    function toggleStock(id) { const p = products.find(x => x.id === id); if (!p) return; p.inStock = !p.inStock; if (p.inStock && p.stockQty === 0) p.stockQty = null; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
+    function restockAllProducts() { products = products.map(p => ({ ...p, inStock: true, stockQty: p.stockQty === 0 ? null : p.stockQty })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All items restocked!", "emerald"); }
     function deleteProduct(id) { products = products.filter(x => x.id !== id); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderCategories(); renderProducts(); }
     async function deleteOrder(id) { if (confirm("Delete order?")) await db.collection("orders").doc(id).delete(); }
 
@@ -2467,8 +2429,7 @@
     }
 
     function renderOrdersList() {
-      const q = (orderSearchInput?.value || "").toLowerCase();
-      const riders = shopConfig.riders || [];
+      const q = (orderSearchInput?.value || "").toLowerCase(), riders = shopConfig.riders || [];
       const filtered = orders.filter(o => (orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter) && (!q || `${o.orderId} ${o.name} ${o.phone} ${o.riderName || ""} ${o.upiRef || ""}`.toLowerCase().includes(q)));
       const pages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE)); if (orderPage > pages) orderPage = pages;
       const items = filtered.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE);
@@ -2477,24 +2438,19 @@
       adminOrderList.innerHTML = items.map(o => {
         const mins = Math.max(0, Math.floor((Date.now() - (o.createdAt || Date.now())) / 60000));
         const tCls = mins >= 20 ? "bg-rose-950 text-rose-300" : mins >= 10 ? "bg-amber-950 text-amber-300" : "bg-emerald-950 text-emerald-300";
-        const isUpi = String(o.payment || "").toLowerCase().includes("upi");
-        const dup = isPossibleDuplicate(o);
+        const isUpi = String(o.payment || "").toLowerCase().includes("upi"), dup = isPossibleDuplicate(o);
         const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Order ${o.orderId} update`);
         const hasLoc = o.location && Number.isFinite(Number(o.location.lat)) && Number.isFinite(Number(o.location.lng));
-        const oLat = hasLoc ? Number(o.location.lat) : null;
-        const oLng = hasLoc ? Number(o.location.lng) : null;
+        const oLat = hasLoc ? Number(o.location.lat) : null, oLng = hasLoc ? Number(o.location.lng) : null;
         const distVal = hasLoc ? (o.distanceKm ?? calculateDistanceKm(getShopLat(), getShopLng(), oLat, oLng).toFixed(1)) : null;
-        const mapsViewUrl = hasLoc ? `https://www.google.com/maps/search/?api=1&query=${oLat},${oLng}` : "";
-        const mapsNavUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&origin=${getShopLat()},${getShopLng()}&destination=${oLat},${oLng}&travelmode=driving` : "";
         const gpsBlock = hasLoc ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
           <span class="bg-sky-950/80 border border-sky-500/35 text-sky-200 font-mono px-2 py-0.5 rounded-lg">📍 ${distVal} km (${oLat.toFixed(4)}, ${oLng.toFixed(4)})</span>
-          <a href="${mapsViewUrl}" target="_blank" rel="noopener" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold px-2 py-0.5 rounded-lg">Map</a>
-          <a href="${mapsNavUrl}" target="_blank" rel="noopener" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2 py-0.5 rounded-lg">🧭 Nav</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${oLat},${oLng}" target="_blank" rel="noopener" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold px-2 py-0.5 rounded-lg">Map</a>
+          <a href="https://www.google.com/maps/dir/?api=1&origin=${getShopLat()},${getShopLng()}&destination=${oLat},${oLng}&travelmode=driving" target="_blank" rel="noopener" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2 py-0.5 rounded-lg">🧭 Nav</a>
           <button onclick="copyCoords(${oLat},${oLng})" class="bg-stone-800 border border-white/10 text-stone-300 px-1.5 py-0.5 rounded-lg">Copy</button>
         </div>` : "";
         const riderRow = o.fulfillment !== "pickup" && riders.length && o.status !== "Cancelled" && o.status !== "Delivered"
-          ? `<div class="flex flex-wrap gap-1 items-center pt-0.5 text-[9px]"><span class="text-stone-400">Rider:</span>${riders.map(r => `<button onclick="assignRider('${o.docId}','${escapeHtml(r).replace(/'/g,"\\'")}')" class="px-1.5 py-0.5 rounded border ${o.riderName === r ? "bg-amber-400 text-stone-950 border-amber-300 font-bold" : "bg-stone-900 text-stone-300 border-white/10"}">${escapeHtml(r)}</button>`).join("")}</div>`
-          : "";
+          ? `<div class="flex flex-wrap gap-1 items-center pt-0.5 text-[9px]"><span class="text-stone-400">Rider:</span>${riders.map(r => `<button onclick="assignRider('${o.docId}','${escapeHtml(r).replace(/'/g,"\\'")}')" class="px-1.5 py-0.5 rounded border ${o.riderName === r ? "bg-amber-400 text-stone-950 border-amber-300 font-bold" : "bg-stone-900 text-stone-300 border-white/10"}">${escapeHtml(r)}</button>`).join("")}</div>` : "";
         return `<div class="rounded-2xl border ${o.status === "Pending" ? "border-red-500/70 bg-red-950/15" : "border-white/10 bg-stone-950/90"} p-3 space-y-1.5 text-xs">
           <div class="flex justify-between items-center font-bold gap-1 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -2519,7 +2475,6 @@
             ${o.status === "Out for Delivery" ? `<button onclick="updateOrderStatus('${o.docId}','Delivered')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">Done</button>` : ""}
             ${isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="px-2 py-1 rounded-lg font-bold ${o.paymentVerified ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-orange-950 text-orange-300 border border-orange-700"}">${o.paymentVerified ? "✓ Paid" : "Verify Paid"}</button>` : ""}
             <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 border border-white/10 px-2 py-1 rounded-lg">🖨</button>
-            <button onclick="speakOrderById('${o.docId}')" class="bg-stone-800 border border-white/10 px-2 py-1 rounded-lg">🔊</button>
             ${telHref ? `<a href="${telHref}" class="bg-emerald-950 border border-emerald-700/50 text-emerald-300 px-2 py-1 rounded-lg">📞</a>` : ""}
             ${waHref ? `<a href="${waHref}" target="_blank" class="bg-green-950 border border-green-700/50 text-green-300 px-2 py-1 rounded-lg font-bold">WA</a>` : ""}
             <button onclick="openCancelModal('${o.docId}')" class="text-rose-300 font-semibold px-1.5 py-1">Cancel</button>
@@ -2530,7 +2485,7 @@
     }
 
     function renderAdmin() {
-      renderStaffCombos(); renderOrdersList(); renderStats(); renderBulkCatStockBar(); renderRiderChips(); renderShiftReportsHistory();
+      renderStaffCombos(); renderOrdersList(); renderStats(); renderBulkCatStockBar(); renderRiderChips(); renderShiftReportsHistory(); syncSoundUI();
       const lowT = shopConfig.lowStockThreshold ?? 3;
       const lowCount = products.filter(p => isQtyTracked(p) && p.stockQty > 0 && p.stockQty <= lowT).length;
       const navBadge = document.getElementById("lowStockNavBadge");
@@ -2538,17 +2493,13 @@
       adminProductList.innerHTML = products.map(p => {
         const tracked = isQtyTracked(p), avail = isProductAvailable(p), isLow = tracked && p.stockQty <= lowT;
         return `<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-white/5 pb-1.5 text-xs ${isLow ? "bg-rose-950/15 px-1.5 rounded-lg" : ""}">
-          <div class="truncate min-w-0 flex-1">
-            <span class="font-semibold">${escapeHtml(p.name)}</span>
-            <span class="font-mono text-amber-300 ml-1">₹${p.price}</span>
-            ${tracked ? `<span class="text-[9px] font-mono ml-1 ${isLow ? 'text-rose-300 font-bold' : 'text-emerald-300'}">(${p.stockQty})</span>` : `<span class="text-[9px] font-mono ml-1 text-stone-500">(∞)</span>`}
-          </div>
+          <div class="truncate min-w-0 flex-1"><span class="font-semibold">${escapeHtml(p.name)}</span><span class="font-mono text-amber-300 ml-1">₹${p.price}</span>${tracked ? `<span class="text-[9px] font-mono ml-1 ${isLow ? 'text-rose-300 font-bold' : 'text-emerald-300'}">(${p.stockQty})</span>` : `<span class="text-[9px] font-mono ml-1 text-stone-500">(∞)</span>`}</div>
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="adjustProductStock(${p.id},-1)" title="-1 stock" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">-</button>
+            <button onclick="adjustProductStock(${p.id},-1)" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">-</button>
             <input type="number" min="0" value="${tracked ? p.stockQty : ''}" placeholder="∞" onchange="setProductStockQty(${p.id}, this.value)" class="w-10 text-center rounded bg-stone-950 border border-white/10 py-0.5 text-[10px] font-mono text-amber-200" />
-            <button onclick="adjustProductStock(${p.id},1)" title="+1 stock" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">+</button>
-            <input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ''}" placeholder="Auto" title="Daily Auto-Restock Qty" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center rounded bg-stone-950 border border-sky-500/30 py-0.5 text-[10px] font-mono text-sky-300" />
-            <button onclick="setProductStockQty(${p.id}, '')" title="Unlimited" class="text-[10px] bg-stone-900 text-emerald-300 border border-white/10 px-1.5 py-0.5 rounded font-mono">∞</button>
+            <button onclick="adjustProductStock(${p.id},1)" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">+</button>
+            <input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ''}" placeholder="Auto" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center rounded bg-stone-950 border border-sky-500/30 py-0.5 text-[10px] font-mono text-sky-300" />
+            <button onclick="setProductStockQty(${p.id}, '')" class="text-[10px] bg-stone-900 text-emerald-300 border border-white/10 px-1.5 py-0.5 rounded font-mono">∞</button>
             <button onclick="openPriceModal(${p.id})" class="text-[10px] bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded">₹</button>
             <button onclick="toggleStock(${p.id})" class="text-[10px] px-1.5 py-0.5 rounded ${avail ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}">${avail ? 'In' : 'Out'}</button>
             <button onclick="deleteProduct(${p.id})" class="text-rose-400 text-[10px] px-1">✕</button>
@@ -2558,12 +2509,6 @@
     }
     function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); renderCustomerHistory(); }
 
-    if ("speechSynthesis" in window) {
-      refreshVoiceList();
-      speechSynthesis.onvoiceschanged = refreshVoiceList;
-      setTimeout(refreshVoiceList, 400);
-      setTimeout(refreshVoiceList, 1200);
-    }
     syncNetworkBanner(); initCapacitorBridge(); loadShopConfigFromFirestore(); applySavedProfileToInputs(); updateAccountButtonLabel(); renderAllCustomer(); initAuthAndListeners();
     if ("serviceWorker" in navigator && !isNativeApk()) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     splashTimer = setTimeout(() => dismissSplash(false), 1600);
