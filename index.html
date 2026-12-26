@@ -50,9 +50,9 @@
     body {
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.14), transparent 65%),
-        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05), transparent 45%),
-        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 158, 11, 0.16), transparent 65%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06), transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 26px 26px;
       background-attachment: fixed;
       padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
@@ -62,21 +62,21 @@
     .safe-dock { bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px)); }
     .ambient-orb { position: fixed; border-radius: 9999px; filter: blur(110px); pointer-events: none; z-index: 0; opacity: 0.45; }
     .surface {
-      background: linear-gradient(165deg, rgba(30, 26, 23, 0.92), rgba(15, 13, 12, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 28px -22px rgba(0, 0, 0, 0.9);
+      background: linear-gradient(165deg, rgba(30, 26, 23, 0.94), rgba(14, 12, 11, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.03);
     }
-    .menu-card { transition: transform 0.16s ease, border-color 0.16s ease; }
-    .menu-card:hover { transform: translateY(-1px); border-color: rgba(251, 191, 36, 0.35); }
-    #mapPicker { height: 290px; width: 100%; border-radius: 14px; z-index: 1; }
+    .menu-card { transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .menu-card:hover { transform: translateY(-1px); border-color: rgba(251, 191, 36, 0.38); box-shadow: 0 14px 28px -20px rgba(245, 158, 11, 0.25); }
+    #mapPicker { height: 295px; width: 100%; border-radius: 14px; z-index: 1; }
     .leaflet-container { background: #141210; font-family: "Inter", system-ui, sans-serif; }
     #introSplash { transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
     #introSplash.splash-hide { opacity: 0; transform: scale(1.03); pointer-events: none; }
     @keyframes pulseRing { 0%, 100% { transform: scale(0.96); opacity: 0.45; } 50% { transform: scale(1.1); opacity: 0.9; } }
     .splash-ring { animation: pulseRing 2.4s ease-in-out infinite; }
     @keyframes barFill { 0% { width: 8%; } 60% { width: 78%; } 100% { width: 100%; } }
-    .splash-bar { animation: barFill 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .splash-bar { animation: barFill 1.5s cubic-bezier(0.16, 1, 0.36, 1) forwards; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
@@ -302,22 +302,22 @@
 
   <!-- COMPACT SINGLE-ROW HEADER -->
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20 safe-header">
-    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
       <div class="flex items-center gap-1.5 min-w-0">
-        <button onclick="dismissSplash(false)" class="font-display text-lg font-extrabold tracking-tight text-amber-300 truncate">Kulathinkara</button>
+        <button onclick="dismissSplash(false)" class="font-display text-base sm:text-lg font-extrabold tracking-tight text-amber-300 whitespace-nowrap">Kulathinkara</button>
         <span id="shopStatusPill" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
         <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="headerStaffQuickBtn" onclick="toggleView()" class="hidden bg-emerald-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">Staff</button>
-        <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800 text-amber-200 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-white/10 max-w-[82px] truncate">Sign In</button>
-        <button onclick="openCart()" class="bg-amber-400 text-stone-950 text-xs font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="headerStaffQuickBtn" onclick="toggleView()" class="hidden bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 py-1.5 rounded-lg">Staff</button>
+        <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800/90 text-amber-200 text-[10px] sm:text-[11px] font-semibold px-2 py-1.5 rounded-lg border border-white/10 max-w-[70px] truncate">Sign In</button>
+        <button onclick="openCart()" class="bg-amber-400 text-stone-950 text-[11px] sm:text-xs font-extrabold px-2 py-1.5 rounded-lg flex items-center gap-1">
           <span>Cart</span>
-          <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+          <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[9px] px-1.5 py-0.2 rounded-full">0</span>
         </button>
         <button id="headerMenuBtn" type="button" onclick="toggleHeaderDrawer()" aria-expanded="false"
-          class="bg-stone-800 text-stone-100 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-white/10">☰</button>
+          class="bg-stone-800/90 text-stone-100 text-xs font-bold px-2 py-1.5 rounded-lg border border-white/10">☰</button>
       </div>
     </div>
 
@@ -363,7 +363,6 @@
       <p id="trackerMessage" class="text-[11px] text-emerald-100/90"></p>
       <div id="trackerSteps" class="grid grid-cols-4 gap-1.5 text-[10px]"></div>
 
-      <!-- Rating / Feedback Box (shown on Delivered) -->
       <div id="trackerFeedbackBox" class="hidden pt-2 border-t border-white/10 space-y-1.5">
         <p id="feedbackHeading" class="text-[11px] font-bold text-amber-300">Rate your order</p>
         <div id="feedbackStarsRow" class="flex items-center gap-1.5">
@@ -429,7 +428,7 @@
     <!-- Compact 2-Col Mobile / 3-Col Desktop Product Grid -->
     <section id="productGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5"></section>
 
-    <!-- Loyalty & Recent Orders (Compact) -->
+    <!-- Loyalty & Recent Orders -->
     <section class="surface rounded-2xl p-3 space-y-2">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -460,35 +459,35 @@
         <span id="authStatus" class="text-xs text-stone-300 truncate">Staff</span>
       </div>
       <div class="flex gap-1.5">
-        <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">Start</button>
-        <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 text-stone-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-white/10">End</button>
-        <button onclick="logoutStaff()" class="bg-rose-950 border border-rose-700 text-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Logout</button>
+        <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 text-stone-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">Start</button>
+        <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 text-stone-200 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-white/10">End</button>
+        <button onclick="logoutStaff()" class="bg-rose-950 border border-rose-700 text-rose-200 text-[11px] font-bold px-3 py-1.5 rounded-lg">Logout</button>
       </div>
     </section>
 
-    <!-- Staff Tabs -->
-    <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold">
+    <!-- Staff Tabs (Fixed mobile spacing so Dev Settings doesn't clip awkwardly) -->
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] sm:text-xs font-bold">
       <button data-stab="orders" onclick="switchStaffTab('orders')" class="staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0">Orders</button>
-      <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu &amp; Stock <span id="lowStockNavBadge" class="hidden ml-1 bg-rose-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">0</span></button>
-      <button data-stab="counter" onclick="switchStaffTab('counter')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Counter &amp; Controls</button>
-      <button id="devTabBtn" data-stab="dev" onclick="switchStaffTab('dev')" class="hidden staff-tab-btn px-3 py-1.5 rounded-xl surface text-emerald-300 shrink-0">Dev Settings</button>
+      <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu <span id="lowStockNavBadge" class="hidden ml-1 bg-rose-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">0</span></button>
+      <button data-stab="counter" onclick="switchStaffTab('counter')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Controls</button>
+      <button id="devTabBtn" data-stab="dev" onclick="switchStaffTab('dev')" class="hidden staff-tab-btn px-3 py-1.5 rounded-xl surface text-emerald-300 shrink-0">Dev</button>
     </div>
 
     <!-- TAB 1: ORDERS -->
     <div id="staffTab-orders" class="space-y-3">
       <div class="grid grid-cols-5 gap-1.5 text-center">
-        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400">All</p><p id="statOrdersCount" class="font-mono text-sm font-bold text-amber-300">0</p></div>
-        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400">Pend</p><p id="statPendingCount" class="font-mono text-sm font-bold text-red-400">0</p></div>
-        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400">Done</p><p id="statDeliveredCount" class="font-mono text-sm font-bold text-emerald-400">0</p></div>
-        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400">Canc</p><p id="statCancelledCount" class="font-mono text-sm font-bold text-rose-400">0</p></div>
-        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400">Rev</p><p id="statRevenue" class="font-mono text-sm font-bold text-sky-400">₹0</p></div>
+        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">All</p><p id="statOrdersCount" class="font-mono text-sm font-bold text-amber-300 mt-0.5">0</p></div>
+        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">Pend</p><p id="statPendingCount" class="font-mono text-sm font-bold text-red-400 mt-0.5">0</p></div>
+        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">Done</p><p id="statDeliveredCount" class="font-mono text-sm font-bold text-emerald-400 mt-0.5">0</p></div>
+        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">Canc</p><p id="statCancelledCount" class="font-mono text-sm font-bold text-rose-400 mt-0.5">0</p></div>
+        <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">Rev</p><p id="statRevenue" class="font-mono text-sm font-bold text-sky-400 mt-0.5">₹0</p></div>
       </div>
 
       <section class="surface rounded-2xl p-3 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <h2 class="text-sm font-bold text-amber-300">Live Orders</h2>
-            <span id="liveBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
+            <span id="liveBadge" class="text-[9px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">...</span>
           </div>
           <div class="flex flex-wrap gap-1 text-[10px]">
             <button onclick="setOrderFilter('all')" data-filter="all" class="order-filter-btn px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">All</button>
@@ -500,8 +499,8 @@
           </div>
         </div>
         <input id="orderSearchInput" type="text" oninput="orderPage=1;renderOrdersList()" placeholder="Search ID, name, phone, rider, UTR..."
-          class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs" />
-        <div id="adminOrderList" class="space-y-2"></div>
+          class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-amber-400/50" />
+        <div id="adminOrderList" class="space-y-2.5"></div>
         <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-1 text-xs">
           <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="bg-stone-800 px-3 py-1 rounded-lg border border-white/10 font-bold">Prev</button>
           <span id="orderPageInfo" class="font-mono text-stone-400 text-[11px]">1/1</span>
@@ -577,7 +576,6 @@
         <div id="shiftReportsHistory" class="space-y-1 pt-2 border-t border-white/10 text-[10px]"></div>
       </section>
 
-      <!-- Riders Config -->
       <section class="surface rounded-2xl p-3 space-y-2">
         <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Delivery Riders</h2>
         <div class="flex gap-1.5 text-xs">
@@ -624,12 +622,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Live Settings</h2>
-            <p id="shopLocationDisplay" class="text-[10px] font-mono text-stone-400"></p>
+            <p id="shopLocationDisplay" class="text-[10px] font-mono text-stone-400 mt-0.5"></p>
           </div>
-          <div class="flex gap-1.5 text-[11px] items-center">
+          <div class="flex gap-1.5 text-[11px] items-center flex-wrap">
             <button onclick="openQrStandeeModal()" class="bg-amber-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">QR</button>
-            <span class="bg-stone-900 border border-amber-400/30 text-amber-200 font-mono px-2.5 py-1 rounded-lg">🔒 Fixed Location</span>
-            <button onclick="copyCurrentUid()" class="bg-stone-800 text-amber-200 font-mono px-2.5 py-1 rounded-lg">UID</button>
+            <button onclick="openMapPicker('shop')" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2.5 py-1 rounded-lg">📍 Set Shop</button>
+            <button onclick="copyCurrentUid()" class="bg-stone-800 text-amber-200 font-mono px-2.5 py-1 rounded-lg border border-white/10">UID</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -686,21 +684,21 @@
           </div>
         </div>
         <div class="flex gap-1.5">
-          <input id="devCmdInput" type="text" placeholder="/help, /addstaff email, /resetcounter..." onkeydown="if(event.key==='Enter') executeCommand()" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs font-mono text-emerald-300" />
+          <input id="devCmdInput" type="text" placeholder="/setshop gps | /setshop lat lng | /help" onkeydown="if(event.key==='Enter') executeCommand()" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs font-mono text-emerald-300" />
           <button onclick="executeCommand()" class="bg-stone-800 text-emerald-300 font-bold text-xs px-3 py-1.5 rounded-xl border border-white/10">Run</button>
         </div>
-        <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-2 h-24 overflow-y-auto font-mono text-[10px] text-emerald-300"></pre>
+        <pre id="devConsoleLog" class="bg-black/80 border border-white/10 rounded-xl p-2 h-28 overflow-y-auto font-mono text-[10px] text-emerald-300"></pre>
       </section>
     </div>
   </main>
 
-  <!-- Map Picker Modal -->
+  <!-- Map Picker Modal (Customer & Dev Shop Pinning) -->
   <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="surface rounded-3xl w-full max-w-lg p-4 space-y-2.5 border border-amber-400/25 max-h-[94vh] overflow-y-auto">
       <div class="flex items-start justify-between">
         <div>
-          <h3 class="font-display text-base font-extrabold text-amber-300">Delivery Pin Picker</h3>
-          <p class="text-[11px] text-stone-400">Tap map or drag pin inside the dashed zone.</p>
+          <h3 id="mapModalTitle" class="font-display text-base font-extrabold text-amber-300">Delivery Pin Picker</h3>
+          <p id="mapModalSub" class="text-[11px] text-stone-400">Tap map or drag pin inside the dashed zone.</p>
         </div>
         <button onclick="closeMapModal()" class="text-stone-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
@@ -718,7 +716,7 @@
         <span id="mapZoneBadge" class="font-mono font-bold px-2 py-0.5 rounded-full bg-stone-900 text-stone-300 border border-white/10">No pin</span>
       </div>
       <div id="mapPicker"></div>
-      <div class="flex items-center justify-between text-[10px]">
+      <div id="savedPinsRow" class="flex items-center justify-between text-[10px]">
         <div id="savedPinsChips" class="flex flex-wrap gap-1"></div>
         <button onclick="saveCurrentPinPreset()" class="text-emerald-300 font-semibold shrink-0">+ Save</button>
       </div>
@@ -728,9 +726,9 @@
           <p id="mapPickedMeta" class="text-[10px] text-emerald-300 font-mono"></p>
         </div>
         <div class="flex gap-1.5">
-          <button onclick="clearCustomerPin()" class="bg-rose-950 text-rose-200 font-semibold px-2.5 py-1.5 rounded-xl text-[11px]">Clear</button>
-          <button onclick="centerMapOnGPS()" class="bg-sky-400 text-stone-950 font-bold px-2.5 py-1.5 rounded-xl text-[11px]">GPS</button>
-          <button onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-3 py-1.5 rounded-xl text-[11px]">Confirm</button>
+          <button id="mapClearBtn" onclick="clearCustomerPin()" class="bg-rose-950 text-rose-200 font-semibold px-2.5 py-1.5 rounded-xl text-[11px]">Clear</button>
+          <button id="mapGpsBtn" onclick="centerMapOnGPS()" class="bg-sky-400 text-stone-950 font-bold px-2.5 py-1.5 rounded-xl text-[11px]">GPS</button>
+          <button id="mapConfirmBtn" onclick="confirmMapLocation()" class="bg-emerald-400 text-stone-950 font-extrabold px-3 py-1.5 rounded-xl text-[11px]">Confirm</button>
         </div>
       </div>
     </div>
@@ -778,13 +776,11 @@
         </div>
       </div>
 
-      <!-- Order Mode Toggle -->
       <div class="px-4 pt-2.5 flex gap-1.5 text-xs font-bold">
         <button id="modeDeliveryBtn" type="button" onclick="setFulfillmentMode('delivery')" class="flex-1 py-1.5 rounded-xl bg-amber-400 text-stone-950">🛵 Delivery</button>
         <button id="modePickupBtn" type="button" onclick="setFulfillmentMode('pickup')" class="flex-1 py-1.5 rounded-xl bg-stone-900 text-stone-300 border border-white/10">🛍 Takeaway</button>
       </div>
 
-      <!-- Smart Upsell Strip -->
       <div id="cartUpsellStrip" class="hidden mx-3 mt-2 rounded-xl bg-amber-500/10 border border-amber-400/30 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px]">
         <span id="cartUpsellText" class="text-amber-200 truncate"></span>
         <button id="cartUpsellBtn" type="button" class="bg-amber-400 text-stone-950 font-extrabold px-2 py-0.5 rounded-lg shrink-0">+ Add</button>
@@ -805,11 +801,11 @@
           <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-[11px] font-semibold text-amber-300"></span>
             <div class="flex gap-1">
-              <button onclick="openMapPicker()" type="button" class="bg-amber-400 text-stone-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">Map</button>
-              <button onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-stone-950 text-[10px] font-bold px-2 py-1 rounded-lg">GPS</button>
+              <button onclick="openMapPicker('customer')" type="button" class="bg-amber-400 text-stone-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">Map</button>
+              <button id="cartGpsBtn" onclick="getCustomerLocation()" type="button" class="bg-sky-400 text-stone-950 text-[10px] font-bold px-2 py-1 rounded-lg">GPS</button>
             </div>
           </div>
-          <p id="custLocationStatus" class="text-[10px] text-stone-400"></p>
+          <p id="custLocationStatus" class="text-[10px] text-stone-400 font-mono"></p>
           <p id="cartEtaEstimate" class="text-[10px] font-mono text-emerald-300"></p>
         </div>
 
@@ -875,7 +871,7 @@
     const SAVED_PINS_KEY = "kc_saved_pins", WEBSITE_URL = "https://simaq-999.github.io/Kulathinkara_cafeteria/";
     const PENDING_FCM_TOKEN_KEY = "kc_pending_fcm_token";
 
-    const FIXED_SHOP_LOCATION = {
+    const DEFAULT_SHOP_LOCATION = {
       lat: 12.50754,
       lng: 75.09589,
       address: "Kulathinkara Cafeteria, Bovikanam, Kasaragod, PO Muliyar, Kerala"
@@ -885,6 +881,11 @@
     let selectedFeedbackStars = 0, lastAutoRestockDate = localStorage.getItem("kc_last_autorestock_date") || "";
     let shiftReports = JSON.parse(localStorage.getItem("kc_shift_reports") || "[]");
     let pendingFcmToken = localStorage.getItem(PENDING_FCM_TOKEN_KEY) || "";
+    let activeGpsWatchId = null;
+
+    function getShopLat() { return Number(shopConfig?.lat) || DEFAULT_SHOP_LOCATION.lat; }
+    function getShopLng() { return Number(shopConfig?.lng) || DEFAULT_SHOP_LOCATION.lng; }
+    function getShopAddress() { return shopConfig?.address || DEFAULT_SHOP_LOCATION.address; }
 
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function safeAudioSrc(src) { return typeof src === "string" && src.startsWith("data:audio/") ? src : ""; }
@@ -898,6 +899,57 @@
     function getISTDateKey() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
       return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
+    }
+
+    // High-efficiency multi-sample GPS lock (refines coarse fixes automatically)
+    function fetchBestGPS({ onFix, onError, targetAccuracy = 25, maxWaitMs = 9000 } = {}) {
+      if (!navigator.geolocation) {
+        onError?.(new Error("GPS not supported on this device."));
+        return;
+      }
+      if (activeGpsWatchId !== null) {
+        navigator.geolocation.clearWatch(activeGpsWatchId);
+        activeGpsWatchId = null;
+      }
+      let best = null, settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (activeGpsWatchId !== null) {
+          navigator.geolocation.clearWatch(activeGpsWatchId);
+          activeGpsWatchId = null;
+        }
+        if (best) onFix?.(best);
+        else onError?.(new Error("Could not lock GPS signal."));
+      };
+      const timer = setTimeout(finish, maxWaitMs);
+      activeGpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          const fix = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: Math.round(pos.coords.accuracy || 0)
+          };
+          if (!best || fix.accuracy < best.accuracy) {
+            best = fix;
+            if (fix.accuracy <= targetAccuracy) {
+              clearTimeout(timer);
+              finish();
+            }
+          }
+        },
+        err => {
+          if (best) { clearTimeout(timer); finish(); return; }
+          clearTimeout(timer);
+          settled = true;
+          if (activeGpsWatchId !== null) {
+            navigator.geolocation.clearWatch(activeGpsWatchId);
+            activeGpsWatchId = null;
+          }
+          onError?.(err);
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: maxWaitMs }
+      );
     }
 
     function toggleUpiRefField() {
@@ -945,7 +997,7 @@
       const area = document.getElementById("printTicketArea");
       const imgSrc = document.getElementById("qrStandeeImg")?.src || "";
       if (!area || !imgSrc) return;
-      area.innerHTML = `<div style="text-align:center;padding:24px;"><h2>KULATHINKARA CAFETERIA</h2><p>${escapeHtml(FIXED_SHOP_LOCATION.address)}</p><img src="${imgSrc}" style="width:240px;height:240px;margin:16px auto;" /><p>Scan to Order Online</p><p>${WEBSITE_URL}</p></div>`;
+      area.innerHTML = `<div style="text-align:center;padding:24px;"><h2>KULATHINKARA CAFETERIA</h2><p>${escapeHtml(getShopAddress())}</p><img src="${imgSrc}" style="width:240px;height:240px;margin:16px auto;" /><p>Scan to Order Online</p><p>${WEBSITE_URL}</p></div>`;
       area.classList.remove("hidden");
       window.print();
       area.classList.add("hidden");
@@ -1194,7 +1246,7 @@
     try { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.firestore(); if (typeof firebase.analytics === "function") firebase.analytics(); } catch (e) { console.error(e); }
 
     const defaultShopConfig = {
-      lat: FIXED_SHOP_LOCATION.lat, lng: FIXED_SHOP_LOCATION.lng, address: FIXED_SHOP_LOCATION.address,
+      lat: DEFAULT_SHOP_LOCATION.lat, lng: DEFAULT_SHOP_LOCATION.lng, address: DEFAULT_SHOP_LOCATION.address,
       baseFee: 30, perKmFee: 10, maxKm: 10,
       minDeliveryOrder: 299, localFreeMin: 499, localFreeKm: 3, freeDeliveryMin: 1499,
       drinksStartHour: 9, bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
@@ -1203,10 +1255,7 @@
     };
     let shopConfig = {
       ...defaultShopConfig,
-      ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}),
-      lat: FIXED_SHOP_LOCATION.lat,
-      lng: FIXED_SHOP_LOCATION.lng,
-      address: FIXED_SHOP_LOCATION.address
+      ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {})
     };
     let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null, shopConfigUnsubscribe = null;
     let customerCoords = JSON.parse(localStorage.getItem("kc_customer_pin") || "null");
@@ -1252,7 +1301,6 @@
       return cat === "BBQ & Shawarma" ? sched.bbqOpen : true;
     };
 
-    // Smart Prep-Time & Queue ETA
     function estimateSmartEtaMinutes(itemsList, distanceKm = 0, isPickup = false) {
       const activeQueue = orders.filter(o => o.status === "Pending" || o.status === "Preparing").length;
       const hasGrill = (itemsList || []).some(i => String(i.name || "").toLowerCase().includes("al faham") || String(i.name || "").toLowerCase().includes("shawarma"));
@@ -1279,16 +1327,13 @@
       document.getElementById("cartLocTitle").textContent = `Pin (Max ${maxKm} km)`;
       document.getElementById("overrideStatusText").textContent = `Shop:${s.shopModeLabel}`;
       document.getElementById("deliveryOverrideText").textContent = `Del:${s.deliveryModeLabel}`;
-      document.getElementById("shopLocationDisplay").textContent = `${FIXED_SHOP_LOCATION.address} (${FIXED_SHOP_LOCATION.lat.toFixed(5)}, ${FIXED_SHOP_LOCATION.lng.toFixed(5)}) • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
+      document.getElementById("shopLocationDisplay").textContent = `${getShopAddress()} (${getShopLat().toFixed(5)}, ${getShopLng().toFixed(5)}) • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
       const thInp = document.getElementById("lowStockThresholdInput"); if (thInp) thInp.value = shopConfig.lowStockThreshold ?? 3;
       const arTxt = document.getElementById("autoRestockStatusText"); if (arTxt) arTxt.textContent = `Last auto-restock: ${lastAutoRestockDate || "never"}`;
       syncStaffContactButtons(); renderStaffCombos(); renderRiderChips(); syncShareModalUI();
     }
 
     async function saveShopConfig() {
-      shopConfig.lat = FIXED_SHOP_LOCATION.lat;
-      shopConfig.lng = FIXED_SHOP_LOCATION.lng;
-      shopConfig.address = FIXED_SHOP_LOCATION.address;
       localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
       if (db && currentUser?.isStaff) await db.collection("settings").doc("shop").set(shopConfig, { merge: true }).catch(e => showToast(e.message, "rose"));
     }
@@ -1307,15 +1352,16 @@
       if (shopConfigUnsubscribe) shopConfigUnsubscribe();
       shopConfigUnsubscribe = db.collection("settings").doc("shop").onSnapshot(d => {
         if (d.exists) {
+          const data = d.data();
           shopConfig = {
-            ...defaultShopConfig, ...d.data(),
-            lat: FIXED_SHOP_LOCATION.lat,
-            lng: FIXED_SHOP_LOCATION.lng,
-            address: FIXED_SHOP_LOCATION.address,
-            coupons: d.data().coupons || {},
-            combos: Array.isArray(d.data().combos) ? d.data().combos : [],
-            riders: Array.isArray(d.data().riders) ? d.data().riders : defaultShopConfig.riders,
-            pausedCategories: Array.isArray(d.data().pausedCategories) ? d.data().pausedCategories : []
+            ...defaultShopConfig, ...data,
+            lat: Number(data.lat) || DEFAULT_SHOP_LOCATION.lat,
+            lng: Number(data.lng) || DEFAULT_SHOP_LOCATION.lng,
+            address: data.address || DEFAULT_SHOP_LOCATION.address,
+            coupons: data.coupons || {},
+            combos: Array.isArray(data.combos) ? data.combos : [],
+            riders: Array.isArray(data.riders) ? data.riders : defaultShopConfig.riders,
+            pausedCategories: Array.isArray(data.pausedCategories) ? data.pausedCategories : []
           };
           localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
           syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); if (isAdmin) renderAdmin();
@@ -1323,7 +1369,6 @@
       }, () => {});
     }
 
-    // Rider Config
     function renderRiderChips() {
       const box = document.getElementById("riderChipsBox"); if (!box) return;
       const riders = shopConfig.riders || [];
@@ -1393,22 +1438,17 @@
     async function addStaffEmailButton() { await addStaffEmail(cfgAllowStaffEmail.value); cfgAllowStaffEmail.value = ""; }
     async function isEmailAllowlisted(raw) { try { const d = await db.collection("settings").doc("staffAllowlist").get(); return d.exists && (d.data().emails || []).map(normalizeEmail).includes(normalizeEmail(raw)); } catch (_) { return false; } }
 
-    let leafletMap = null, leafletMarker = null, shopMarker = null, zoneCircle = null, routeLine = null, streetTileLayer = null, satTileLayer = null, currentMapLayerMode = "street", tempPickedCoords = null;
-    function createPinIcon(c, l) { return L.divIcon({ className: "", html: `<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;"><div style="background:${c};color:#000;font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff;">${l}</div></div>`, iconSize: [0,0], iconAnchor: [0,0] }); }
+    // MAP PICKER (supports both 'customer' and 'shop' modes + live GPS accuracy ring)
+    let leafletMap = null, leafletMarker = null, shopMarker = null, zoneCircle = null, routeLine = null, accuracyCircle = null;
+    let streetTileLayer = null, satTileLayer = null, currentMapLayerMode = "street", tempPickedCoords = null, mapPickerMode = "customer";
+
+    function createPinIcon(c, l) { return L.divIcon({ className: "", html: `<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;"><div style="background:${c};color:#000;font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);">${l}</div></div>`, iconSize: [0,0], iconAnchor: [0,0] }); }
     function setMapLayer(m) {
       currentMapLayerMode = m === "satellite" ? "satellite" : "street";
       const streetBtn = document.getElementById("mapLayerStreetBtn");
       const satBtn = document.getElementById("mapLayerSatBtn");
-      if (streetBtn) {
-        streetBtn.className = currentMapLayerMode === "street"
-          ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold"
-          : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
-      }
-      if (satBtn) {
-        satBtn.className = currentMapLayerMode === "satellite"
-          ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold"
-          : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
-      }
+      if (streetBtn) streetBtn.className = currentMapLayerMode === "street" ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
+      if (satBtn) satBtn.className = currentMapLayerMode === "satellite" ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       if (!leafletMap) return;
       if (currentMapLayerMode === "satellite") {
         if (leafletMap.hasLayer(streetTileLayer)) leafletMap.removeLayer(streetTileLayer);
@@ -1418,64 +1458,147 @@
         if (!leafletMap.hasLayer(streetTileLayer)) streetTileLayer.addTo(leafletMap);
       }
     }
-    function ensureMapInitialized(lat, lng) {
+    function ensureMapInitialized(lat, lng, accuracy = null) {
       if (!window.L) return;
-      const sLat = +FIXED_SHOP_LOCATION.lat, sLng = +FIXED_SHOP_LOCATION.lng, r = (+shopConfig.maxKm || 10) * 1000;
+      const sLat = getShopLat(), sLng = getShopLng(), r = (+shopConfig.maxKm || 10) * 1000;
+      const pinColor = mapPickerMode === "shop" ? "#38bdf8" : "#10b981";
+      const pinLabel = mapPickerMode === "shop" ? "NEW SHOP" : "YOU";
       if (!leafletMap) {
-        leafletMap = L.map("mapPicker", { maxZoom: 20 }).setView([lat, lng], 15);
-        streetTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxNativeZoom: 18,
-          maxZoom: 20
-        }).addTo(leafletMap);
-        satTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-          maxNativeZoom: 17,
-          maxZoom: 20
-        });
+        leafletMap = L.map("mapPicker", { maxZoom: 20 }).setView([lat, lng], 16);
+        streetTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxNativeZoom: 18, maxZoom: 20 }).addTo(leafletMap);
+        satTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 17, maxZoom: 20 });
         shopMarker = L.marker([sLat, sLng], { icon: createPinIcon("#f59e0b", "SHOP"), interactive: false }).addTo(leafletMap);
         zoneCircle = L.circle([sLat, sLng], { radius: r, color: "#f59e0b", weight: 2, dashArray: "5 5", fillOpacity: 0.05 }).addTo(leafletMap);
-        leafletMarker = L.marker([lat, lng], { draggable: true, icon: createPinIcon("#10b981", "YOU") }).addTo(leafletMap);
-        leafletMarker.on("dragend", () => { const p = leafletMarker.getLatLng(); setTempPin(p.lat, p.lng); });
-        leafletMap.on("click", e => { leafletMarker.setLatLng(e.latlng); setTempPin(e.latlng.lat, e.latlng.lng); });
+        leafletMarker = L.marker([lat, lng], { draggable: true, icon: createPinIcon(pinColor, pinLabel) }).addTo(leafletMap);
+        leafletMarker.on("dragend", () => { const p = leafletMarker.getLatLng(); setTempPin(p.lat, p.lng, null); });
+        leafletMap.on("click", e => { leafletMarker.setLatLng(e.latlng); setTempPin(e.latlng.lat, e.latlng.lng, null); });
       } else {
-        shopMarker?.setLatLng([sLat, sLng]); zoneCircle?.setLatLng([sLat, sLng]).setRadius(r);
-        leafletMap.setView([lat, lng], 15); leafletMarker.setLatLng([lat, lng]);
+        shopMarker?.setLatLng([sLat, sLng]);
+        zoneCircle?.setLatLng([sLat, sLng]).setRadius(r);
+        leafletMarker?.setIcon(createPinIcon(pinColor, pinLabel)).setLatLng([lat, lng]);
+        leafletMap.setView([lat, lng], 16);
       }
       setMapLayer(currentMapLayerMode);
-      setTempPin(lat, lng); renderSavedPinsChips(); setTimeout(() => leafletMap.invalidateSize(), 120);
+      setTempPin(lat, lng, accuracy);
+      renderSavedPinsChips();
+      setTimeout(() => leafletMap.invalidateSize(), 120);
     }
-    function setTempPin(lat, lng) {
-      tempPickedCoords = { lat, lng };
-      const km = calculateDistanceKm(+FIXED_SHOP_LOCATION.lat, +FIXED_SHOP_LOCATION.lng, lat, lng), inZ = km <= (+shopConfig.maxKm || 10), eta = estimateSmartEtaMinutes(cart, km, false);
-      mapPickedCoords.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      mapPickedMeta.textContent = `${km.toFixed(1)} km • Est. ${eta}–${eta+10}m`;
+    function setTempPin(lat, lng, accuracy = null) {
+      tempPickedCoords = { lat, lng, ...(accuracy ? { accuracy } : {}) };
+      mapPickedCoords.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}${accuracy ? ` (±${accuracy}m)` : ""}`;
+      if (leafletMap) {
+        if (accuracyCircle) { leafletMap.removeLayer(accuracyCircle); accuracyCircle = null; }
+        if (accuracy && accuracy > 0) {
+          accuracyCircle = L.circle([lat, lng], { radius: accuracy, color: "#38bdf8", weight: 1, fillOpacity: 0.12 }).addTo(leafletMap);
+        }
+      }
+      if (mapPickerMode === "shop") {
+        mapPickedMeta.textContent = "Will update live shop location for all deliveries";
+        mapZoneBadge.textContent = "SHOP MODE";
+        mapZoneBadge.className = "font-mono font-bold px-2 py-0.5 rounded-full border bg-sky-950 text-sky-300 border-sky-600";
+        if (routeLine && leafletMap) { leafletMap.removeLayer(routeLine); routeLine = null; }
+        return;
+      }
+      const km = calculateDistanceKm(getShopLat(), getShopLng(), lat, lng), inZ = km <= (+shopConfig.maxKm || 10), eta = estimateSmartEtaMinutes(cart, km, false);
+      mapPickedMeta.textContent = `${km.toFixed(1)} km • Est. ${eta}–${eta + 10}m`;
       mapZoneBadge.textContent = inZ ? `IN (${km.toFixed(1)}km)` : `OUT (${km.toFixed(1)}km)`;
       mapZoneBadge.className = `font-mono font-bold px-2 py-0.5 rounded-full border ${inZ ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-rose-950 text-rose-300 border-rose-600"}`;
-      if (leafletMap) { if (routeLine) leafletMap.removeLayer(routeLine); routeLine = L.polyline([[+FIXED_SHOP_LOCATION.lat, +FIXED_SHOP_LOCATION.lng], [lat, lng]], { color: inZ ? "#10b981" : "#f43f5e", weight: 2.5, dashArray: "5 6" }).addTo(leafletMap); }
+      if (leafletMap) {
+        if (routeLine) leafletMap.removeLayer(routeLine);
+        routeLine = L.polyline([[getShopLat(), getShopLng()], [lat, lng]], { color: inZ ? "#10b981" : "#f43f5e", weight: 2.5, dashArray: "5 6" }).addTo(leafletMap);
+      }
     }
-    function centerMapOnShop() { leafletMap?.setView([+FIXED_SHOP_LOCATION.lat, +FIXED_SHOP_LOCATION.lng], 15); }
+    function centerMapOnShop() { leafletMap?.setView([getShopLat(), getShopLng()], 16); }
     function clearCustomerPin() { customerCoords = null; localStorage.removeItem("kc_customer_pin"); closeMapModal(); renderCart(); }
     function renderSavedPinsChips() { document.getElementById("savedPinsChips").innerHTML = savedPins.map((p, i) => `<button onclick="applySavedPin(${i})" class="bg-stone-900 border border-white/10 text-amber-200 px-2 py-0.5 rounded-lg">${escapeHtml(p.label)}</button>`).join(""); }
-    function saveCurrentPinPreset() { if (!tempPickedCoords) return; const l = prompt("Label:", `Pin ${savedPins.length+1}`); if (!l) return; savedPins = [{ label: l.slice(0,16), ...tempPickedCoords }, ...savedPins].slice(0, 4); localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins)); renderSavedPinsChips(); }
-    function applySavedPin(i) { const p = savedPins[i]; if (p) { leafletMap?.setView([p.lat, p.lng], 16); leafletMarker?.setLatLng([p.lat, p.lng]); setTempPin(p.lat, p.lng); } }
+    function saveCurrentPinPreset() { if (!tempPickedCoords) return; const l = prompt("Label:", `Pin ${savedPins.length + 1}`); if (!l) return; savedPins = [{ label: l.slice(0, 16), lat: tempPickedCoords.lat, lng: tempPickedCoords.lng }, ...savedPins].slice(0, 4); localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins)); renderSavedPinsChips(); }
+    function applySavedPin(i) { const p = savedPins[i]; if (p) { leafletMap?.setView([p.lat, p.lng], 16); leafletMarker?.setLatLng([p.lat, p.lng]); setTempPin(p.lat, p.lng, null); } }
     async function searchMapPlace() {
       const q = mapSearchInput.value.trim(), b = mapSearchResults; if (!q) return;
       b.classList.remove("hidden"); b.innerHTML = `<div class="p-2 text-stone-400">Searching...</div>`;
       try {
         const items = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(q + " Kerala India")}`)).json();
-        b.innerHTML = items.map(it => `<button onclick="mapSearchResults.classList.add('hidden');leafletMap.setView([${+it.lat},${+it.lon}],16);leafletMarker.setLatLng([${+it.lat},${+it.lon}]);setTempPin(${+it.lat},${+it.lon})" class="w-full text-left p-2 hover:bg-stone-900 truncate">${escapeHtml(it.display_name)}</button>`).join("") || `<div class="p-2">No results</div>`;
+        b.innerHTML = items.map(it => `<button onclick="mapSearchResults.classList.add('hidden');leafletMap.setView([${+it.lat},${+it.lon}],16);leafletMarker.setLatLng([${+it.lat},${+it.lon}]);setTempPin(${+it.lat},${+it.lon},null)" class="w-full text-left p-2 hover:bg-stone-900 truncate">${escapeHtml(it.display_name)}</button>`).join("") || `<div class="p-2">No results</div>`;
       } catch (_) { b.innerHTML = `<div class="p-2 text-rose-300">Search failed.</div>`; }
     }
-    function openMapPicker() { const s = customerCoords || { lat: FIXED_SHOP_LOCATION.lat, lng: FIXED_SHOP_LOCATION.lng }; mapModal.classList.remove("hidden"); ensureMapInitialized(s.lat, s.lng); }
+    function openMapPicker(mode = "customer") {
+      mapPickerMode = mode === "shop" && currentUser?.role === "dev" ? "shop" : "customer";
+      const isShop = mapPickerMode === "shop";
+      document.getElementById("mapModalTitle").textContent = isShop ? "Set Shop Location (DEV)" : "Delivery Pin Picker";
+      document.getElementById("mapModalSub").textContent = isShop ? "Tap or drag the blue pin to your exact shop coordinates." : "Tap map or drag pin inside the dashed zone.";
+      document.getElementById("mapConfirmBtn").textContent = isShop ? "Save Shop Pin" : "Confirm";
+      document.getElementById("savedPinsRow")?.classList.toggle("hidden", isShop);
+      document.getElementById("mapClearBtn")?.classList.toggle("hidden", isShop);
+      const start = isShop ? { lat: getShopLat(), lng: getShopLng() } : (customerCoords || { lat: getShopLat(), lng: getShopLng() });
+      mapModal.classList.remove("hidden");
+      ensureMapInitialized(start.lat, start.lng, isShop ? null : start.accuracy || null);
+    }
     function closeMapModal() { mapModal.classList.add("hidden"); }
-    function centerMapOnGPS() { navigator.geolocation?.getCurrentPosition(p => ensureMapInitialized(p.coords.latitude, p.coords.longitude)); }
-    function persistCustomerPin(c) { customerCoords = c; localStorage.setItem("kc_customer_pin", JSON.stringify(c)); const km = calculateDistanceKm(FIXED_SHOP_LOCATION.lat, FIXED_SHOP_LOCATION.lng, c.lat, c.lng); custLocationStatus.textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `Pinned (${km.toFixed(1)} km)`; renderCart(); }
-    function confirmMapLocation() { if (tempPickedCoords) { persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); showToast("Pin saved.", "emerald"); } }
-    function getCustomerLocation() { navigator.geolocation?.getCurrentPosition(p => { persistCustomerPin({ lat: p.coords.latitude, lng: p.coords.longitude }); showToast("GPS updated.", "emerald"); }, () => openMapPicker()); }
-    function calculateDistanceKm(a, b, c, d) { const R = 6371, dL = (c-a)*Math.PI/180, dO = (d-b)*Math.PI/180, x = Math.sin(dL/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dO/2)**2; return R*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x)); }
+    function centerMapOnGPS() {
+      const btn = document.getElementById("mapGpsBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Locking..."; }
+      fetchBestGPS({
+        onFix: fix => {
+          ensureMapInitialized(fix.lat, fix.lng, fix.accuracy);
+          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
+          showToast(`GPS locked (±${fix.accuracy}m)`, "emerald");
+        },
+        onError: err => {
+          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
+          showToast(err.message || "GPS failed", "rose");
+        }
+      });
+    }
+    function persistCustomerPin(c) {
+      customerCoords = { lat: Number(c.lat), lng: Number(c.lng), ...(c.accuracy ? { accuracy: Number(c.accuracy) } : {}) };
+      localStorage.setItem("kc_customer_pin", JSON.stringify(customerCoords));
+      const km = calculateDistanceKm(getShopLat(), getShopLng(), customerCoords.lat, customerCoords.lng);
+      const accTxt = customerCoords.accuracy ? ` • ±${customerCoords.accuracy}m` : "";
+      custLocationStatus.textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km${accTxt})` : `Pinned (${km.toFixed(1)} km${accTxt})`;
+      renderCart();
+    }
+    async function confirmMapLocation() {
+      if (!tempPickedCoords) return;
+      if (mapPickerMode === "shop") {
+        if (currentUser?.role !== "dev") return;
+        shopConfig.lat = Number(tempPickedCoords.lat.toFixed(6));
+        shopConfig.lng = Number(tempPickedCoords.lng.toFixed(6));
+        await saveShopConfig();
+        closeMapModal();
+        devLog(`Shop set via map: ${shopConfig.lat}, ${shopConfig.lng}`);
+        showToast("Shop location updated!", "emerald");
+        return;
+      }
+      persistCustomerPin({ ...tempPickedCoords });
+      closeMapModal();
+      showToast("Pin saved.", "emerald");
+    }
+    function getCustomerLocation() {
+      const btn = document.getElementById("cartGpsBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "..."; }
+      custLocationStatus.textContent = "Locking high-accuracy GPS...";
+      fetchBestGPS({
+        onFix: fix => {
+          persistCustomerPin(fix);
+          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
+          showToast(`GPS locked (±${fix.accuracy}m)`, "emerald");
+        },
+        onError: () => {
+          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
+          openMapPicker("customer");
+        }
+      });
+    }
+    function copyCoords(lat, lng) {
+      const txt = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
+      navigator.clipboard?.writeText(txt);
+      showToast(`Copied: ${txt}`, "emerald");
+    }
+    function calculateDistanceKm(a, b, c, d) { const R = 6371, dL = (c - a) * Math.PI / 180, dO = (d - b) * Math.PI / 180, x = Math.sin(dL / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dO / 2) ** 2; return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
     function getDeliveryBreakdown(sub) {
       if (fulfillmentMode === "pickup") return { distanceKm: 0, fee: 0, isFree: true, freeReason: "TAKEAWAY", outOfRange: false, belowMinimum: false };
       const maxKm = +(shopConfig.maxKm ?? 10), minO = +(shopConfig.minDeliveryOrder ?? 299), lMin = +(shopConfig.localFreeMin ?? 499), lKm = +(shopConfig.localFreeKm ?? 3), fMin = +(shopConfig.freeDeliveryMin ?? 1499);
-      const km = customerCoords ? calculateDistanceKm(FIXED_SHOP_LOCATION.lat, FIXED_SHOP_LOCATION.lng, customerCoords.lat, customerCoords.lng) : null;
+      const km = customerCoords ? calculateDistanceKm(getShopLat(), getShopLng(), customerCoords.lat, customerCoords.lng) : null;
       const out = km !== null && km > maxKm, below = sub > 0 && sub < minO;
       if (sub === 0) return { distanceKm: 0, fee: 0, isFree: true, freeReason: "", outOfRange: false, belowMinimum: false };
       if (out) return { distanceKm: km, fee: Math.round(shopConfig.baseFee + km * shopConfig.perKmFee), isFree: false, outOfRange: true, belowMinimum: below };
@@ -1576,6 +1699,8 @@
       if (!s && isAdmin) setViewAdmin(false);
     }
     function logoutStaff() { signOutUserAccount(); }
+
+    // DEV COMMANDS (including /setshop gps | /setshop lat lng [address] | /setshop map)
     async function executeCommand() {
       if (currentUser?.role !== "dev") return;
       const raw = devCmdInput.value.trim(); if (!raw) return;
@@ -1587,7 +1712,41 @@
         await db.collection("settings").doc("orderCounter").set({ lastNumber: 0 }, { merge: true });
         showToast("Order counter reset to 0 (next: KC-1).", "emerald");
       }
-      else if (cmd === "/help") devLog("/addstaff email | /removestaff email | /removebanner | /resetcounter");
+      else if (cmd === "/setshop") {
+        const sub = (p[1] || "").toLowerCase();
+        if (sub === "gps") {
+          devLog("Locking device GPS for shop location...");
+          fetchBestGPS({
+            onFix: async fix => {
+              shopConfig.lat = Number(fix.lat.toFixed(6));
+              shopConfig.lng = Number(fix.lng.toFixed(6));
+              await saveShopConfig();
+              devLog(`Shop GPS updated: ${shopConfig.lat}, ${shopConfig.lng} (±${fix.accuracy}m)`);
+              showToast(`Shop GPS saved (±${fix.accuracy}m)`, "emerald");
+            },
+            onError: err => {
+              devLog(`GPS error: ${err.message || "Permission denied"}`);
+              showToast("GPS failed. Try /setshop map", "rose");
+            }
+          });
+        } else if (sub === "map") {
+          openMapPicker("shop");
+          devLog("Opened map picker in Shop mode.");
+        } else {
+          const lat = parseFloat(p[1]), lng = parseFloat(p[2]);
+          if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+            shopConfig.lat = Number(lat.toFixed(6));
+            shopConfig.lng = Number(lng.toFixed(6));
+            if (p.length > 3) shopConfig.address = p.slice(3).join(" ");
+            await saveShopConfig();
+            devLog(`Shop set: ${shopConfig.lat}, ${shopConfig.lng}${p.length > 3 ? " • " + shopConfig.address : ""}`);
+            showToast("Shop coordinates updated!", "emerald");
+          } else {
+            devLog("Usage: /setshop gps | /setshop map | /setshop <lat> <lng> [address]");
+          }
+        }
+      }
+      else if (cmd === "/help") devLog("/setshop gps | /setshop map | /setshop <lat> <lng> [addr] | /addstaff email | /removestaff email | /removebanner | /resetcounter");
       devLog(`Ran: ${raw}`); devCmdInput.value = "";
     }
 
@@ -1599,7 +1758,7 @@
     async function ensureAudioReady() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {}); return audioCtx; }
     async function enableSound() { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await playFiveSecondBurst(); }
     function turnOffSoundCompletely(m = true) { soundEnabled = false; localStorage.setItem(SOUND_PREF_KEY, "false"); stopAlarm(); stopOrderVoice(); syncSoundUI(); if (m) showToast("Sound OFF", "amber"); }
-    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4; t += 0.9) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(1046, s+t); g.gain.setValueAtTime(0.001, s+t); g.gain.exponentialRampToValueAtTime(0.3, s+t+0.03); g.gain.exponentialRampToValueAtTime(0.001, s+t+0.3); o.connect(g); g.connect(ctx.destination); o.start(s+t); o.stop(s+t+0.35); } }
+    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4; t += 0.9) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(1046, s + t); g.gain.setValueAtTime(0.001, s + t); g.gain.exponentialRampToValueAtTime(0.3, s + t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + t + 0.3); o.connect(g); g.connect(ctx.destination); o.start(s + t); o.stop(s + t + 0.35); } }
     function startAlarm(o) { if (!staffOnShift) return; activeAlarmOrder = o; alarmOrderText.textContent = `${o.orderId} • ₹${o.total}`; alarmBanner.classList.remove("hidden"); if (soundEnabled) playFiveSecondBurst(); speakOrder(o); }
     function stopAlarm() { if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout); activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
 
@@ -1893,7 +2052,9 @@
           notes: document.getElementById("custNotes").value.trim(), voiceNote: voiceNoteDataUrl || null,
           payment: document.getElementById("custPayment").value, upiRef: upiRef || "", paymentVerified: false,
           riderName: "", feedback: null,
-          items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee, location: isPickup ? null : customerCoords,
+          items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee,
+          location: isPickup ? null : customerCoords,
+          distanceKm: isPickup ? 0 : (d.distanceKm !== null ? Number(d.distanceKm.toFixed(2)) : null),
           total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`, createdAt: Date.now(), time: new Date().toLocaleString()
         };
 
@@ -1921,7 +2082,6 @@
         saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
         renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); hapticTap("medium"); showToast(`Placed ${orderId}`, "emerald");
       } catch (e) {
-        // Optimistic stock rollback on failure
         products = prevProductsSnapshot; saveLocal(); loadMenuFromFirestore(); renderProducts();
         showToast(e.message || "Checkout failed. Stock restored.", "rose");
       }
@@ -1983,7 +2143,7 @@
       detachOrderListeners(); attachCustomerOrderTracker();
       if (!currentUser?.isStaff) return;
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(80).onSnapshot(snap => {
-        liveBadge.textContent = "LIVE"; liveBadge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
+        liveBadge.textContent = "LIVE"; liveBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
         if (initialLoadDone && staffOnShift) { const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (fresh) startAlarm(fresh); }
         knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
@@ -2036,7 +2196,8 @@
     function printKitchenTicket(docId) {
       const o = orders.find(x => x.docId === docId); if (!o) return;
       const area = document.getElementById("printTicketArea");
-      area.innerHTML = `<h2>KULATHINKARA CAFETERIA</h2><p><strong>${escapeHtml(o.orderId)}</strong> • ${escapeHtml(o.time)}</p><p>${escapeHtml(o.name)} (${escapeHtml(o.phone)})</p><p>${escapeHtml(o.address)}</p>${o.riderName ? `<p>RIDER: ${escapeHtml(o.riderName)}</p>` : ""}<hr/>${(o.items || []).map(i => `<p>${i.qty} x ${escapeHtml(i.name)} ${i.note ? `(${escapeHtml(i.note)})` : ""}</p>`).join("")}${o.notes ? `<p>NOTE: ${escapeHtml(o.notes)}</p>` : ""}<hr/><p><strong>TOTAL: ₹${o.total} (${escapeHtml(o.payment)})</strong></p>`;
+      const locLine = o.location?.lat ? `<p>GPS: ${Number(o.location.lat).toFixed(5)}, ${Number(o.location.lng).toFixed(5)}${o.distanceKm ? ` (${o.distanceKm} km)` : ""}</p>` : "";
+      area.innerHTML = `<h2>KULATHINKARA CAFETERIA</h2><p><strong>${escapeHtml(o.orderId)}</strong> • ${escapeHtml(o.time)}</p><p>${escapeHtml(o.name)} (${escapeHtml(o.phone)})</p><p>${escapeHtml(o.address)}</p>${locLine}${o.riderName ? `<p>RIDER: ${escapeHtml(o.riderName)}</p>` : ""}<hr/>${(o.items || []).map(i => `<p>${i.qty} x ${escapeHtml(i.name)} ${i.note ? `(${escapeHtml(i.note)})` : ""}</p>`).join("")}${o.notes ? `<p>NOTE: ${escapeHtml(o.notes)}</p>` : ""}<hr/><p><strong>TOTAL: ₹${o.total} (${escapeHtml(o.payment)})</strong></p>`;
       area.classList.remove("hidden"); window.print(); area.classList.add("hidden");
     }
     function renderBulkCatStockBar() {
@@ -2054,7 +2215,7 @@
       showToast(`${cat}: ${shopConfig.pausedCategories.includes(cat) ? "Paused" : "Live"}`, "amber");
     }
     function exportOrdersCSV() {
-      const rows = ["OrderID,Name,Phone,Status,Payment,Verified,UTR,Rider,Total", ...orders.map(o => `${o.orderId},"${o.name}",${o.phone},${o.status},${o.payment},${o.paymentVerified ? "YES" : "NO"},"${o.upiRef || ""}","${o.riderName || ""}",${o.total}`)];
+      const rows = ["OrderID,Name,Phone,Status,Payment,Verified,UTR,Rider,Lat,Lng,DistanceKm,Total", ...orders.map(o => `${o.orderId},"${o.name}",${o.phone},${o.status},${o.payment},${o.paymentVerified ? "YES" : "NO"},"${o.upiRef || ""}","${o.riderName || ""}",${o.location?.lat ?? ""},${o.location?.lng ?? ""},${o.distanceKm ?? ""},${o.total}`)];
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = `orders-${getISTDateKey()}.csv`; a.click();
     }
     function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p) return; pendingPriceProductId = id; priceModalItemName.textContent = p.name; priceModalInput.value = p.price; priceModal.classList.remove("hidden"); }
@@ -2148,9 +2309,25 @@
         const isUpi = String(o.payment || "").toLowerCase().includes("upi");
         const dup = isPossibleDuplicate(o);
         const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Order ${o.orderId} update`);
+
+        const hasLoc = o.location && Number.isFinite(Number(o.location.lat)) && Number.isFinite(Number(o.location.lng));
+        const oLat = hasLoc ? Number(o.location.lat) : null;
+        const oLng = hasLoc ? Number(o.location.lng) : null;
+        const distVal = hasLoc ? (o.distanceKm ?? calculateDistanceKm(getShopLat(), getShopLng(), oLat, oLng).toFixed(1)) : null;
+        const mapsViewUrl = hasLoc ? `https://www.google.com/maps/search/?api=1&query=${oLat},${oLng}` : "";
+        const mapsNavUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&origin=${getShopLat()},${getShopLng()}&destination=${oLat},${oLng}&travelmode=driving` : "";
+        const gpsBlock = hasLoc
+          ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
+              <span class="bg-sky-950/80 border border-sky-500/35 text-sky-200 font-mono px-2 py-0.5 rounded-lg">📍 ${distVal} km (${oLat.toFixed(4)}, ${oLng.toFixed(4)})</span>
+              <a href="${mapsViewUrl}" target="_blank" rel="noopener" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold px-2 py-0.5 rounded-lg">Map</a>
+              <a href="${mapsNavUrl}" target="_blank" rel="noopener" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2 py-0.5 rounded-lg">🧭 Nav</a>
+              <button onclick="copyCoords(${oLat},${oLng})" class="bg-stone-800 border border-white/10 text-stone-300 px-1.5 py-0.5 rounded-lg">Copy</button>
+            </div>`
+          : "";
+
         const riderRow = o.fulfillment !== "pickup" && riders.length && o.status !== "Cancelled" && o.status !== "Delivered"
           ? `<div class="flex flex-wrap gap-1 items-center pt-0.5 text-[9px]"><span class="text-stone-400">Rider:</span>${riders.map(r => `<button onclick="assignRider('${o.docId}','${escapeHtml(r).replace(/'/g,"\\'")}')" class="px-1.5 py-0.5 rounded border ${o.riderName === r ? "bg-amber-400 text-stone-950 border-amber-300 font-bold" : "bg-stone-900 text-stone-300 border-white/10"}">${escapeHtml(r)}</button>`).join("")}</div>` : "";
-        return `<div class="rounded-xl border ${o.status === "Pending" ? "border-red-500/70 bg-red-950/15" : "border-white/10 bg-stone-950"} p-2.5 space-y-1.5 text-xs">
+        return `<div class="rounded-2xl border ${o.status === "Pending" ? "border-red-500/70 bg-red-950/15" : "border-white/10 bg-stone-950/90"} p-3 space-y-1.5 text-xs">
           <div class="flex justify-between items-center font-bold gap-1 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span>${escapeHtml(o.orderId)} • ${escapeHtml(o.name)}</span>
@@ -2161,22 +2338,23 @@
             </div>
             <span class="font-mono text-amber-300">₹${o.total}</span>
           </div>
-          <p class="text-[11px] text-stone-300">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` [${escapeHtml(i.note)}]` : ""}`).join(", ")}</p>
+          <p class="text-[11px] text-stone-200 leading-snug">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` [${escapeHtml(i.note)}]` : ""}`).join(", ")}</p>
           <p class="text-[10px] text-stone-400 truncate">${escapeHtml(o.phone)} • ${escapeHtml(o.address)} • ${escapeHtml(o.payment)}${o.upiRef ? ` • UTR:${escapeHtml(o.upiRef)}` : ""}</p>
+          ${gpsBlock}
           ${o.notes ? `<p class="text-[10px] text-amber-200">Note: ${escapeHtml(o.notes)}</p>` : ""}
           ${o.feedback?.note ? `<p class="text-[10px] text-emerald-300">Feedback: "${escapeHtml(o.feedback.note)}"</p>` : ""}
           ${safeAudioSrc(o.voiceNote) ? `<audio controls src="${safeAudioSrc(o.voiceNote)}" class="w-full h-7"></audio>` : ""}
           ${riderRow}
-          <div class="flex flex-wrap gap-1 pt-0.5 items-center text-[10px]">
-            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.docId}','Preparing')" class="bg-emerald-400 text-stone-950 font-extrabold px-2 py-1 rounded-lg">Accept</button>` : ""}
-            ${o.status === "Preparing" ? `<button onclick="updateOrderStatus('${o.docId}','Out for Delivery')" class="bg-sky-400 text-stone-950 font-extrabold px-2 py-1 rounded-lg">${o.fulfillment === "pickup" ? "Ready" : "Out"}</button>` : ""}
-            ${o.status === "Out for Delivery" ? `<button onclick="updateOrderStatus('${o.docId}','Delivered')" class="bg-emerald-400 text-stone-950 font-extrabold px-2 py-1 rounded-lg">Done</button>` : ""}
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-white/5 items-center text-[10px]">
+            ${o.status === "Pending" ? `<button onclick="updateOrderStatus('${o.docId}','Preparing')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">Accept</button>` : ""}
+            ${o.status === "Preparing" ? `<button onclick="updateOrderStatus('${o.docId}','Out for Delivery')" class="bg-sky-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">${o.fulfillment === "pickup" ? "Ready" : "Out"}</button>` : ""}
+            ${o.status === "Out for Delivery" ? `<button onclick="updateOrderStatus('${o.docId}','Delivered')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">Done</button>` : ""}
             ${isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="px-2 py-1 rounded-lg font-bold ${o.paymentVerified ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-orange-950 text-orange-300 border border-orange-700"}">${o.paymentVerified ? "✓ Paid" : "Verify Paid"}</button>` : ""}
             <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 border border-white/10 px-2 py-1 rounded-lg">🖨</button>
             <button onclick="speakOrderById('${o.docId}')" class="bg-stone-800 border border-white/10 px-2 py-1 rounded-lg">🔊</button>
-            ${telHref ? `<a href="${telHref}" class="bg-emerald-950 text-emerald-300 px-2 py-1 rounded-lg">📞</a>` : ""}
-            ${waHref ? `<a href="${waHref}" target="_blank" class="bg-green-950 text-green-300 px-2 py-1 rounded-lg">WA</a>` : ""}
-            <button onclick="openCancelModal('${o.docId}')" class="text-rose-300 px-1.5 py-1">Cancel</button>
+            ${telHref ? `<a href="${telHref}" class="bg-emerald-950 border border-emerald-700/50 text-emerald-300 px-2 py-1 rounded-lg">📞</a>` : ""}
+            ${waHref ? `<a href="${waHref}" target="_blank" class="bg-green-950 border border-green-700/50 text-green-300 px-2 py-1 rounded-lg font-bold">WA</a>` : ""}
+            <button onclick="openCancelModal('${o.docId}')" class="text-rose-300 font-semibold px-1.5 py-1">Cancel</button>
             <button onclick="deleteOrder('${o.docId}')" class="text-stone-500 hover:text-rose-300 px-1">Del</button>
           </div>
         </div>`;
