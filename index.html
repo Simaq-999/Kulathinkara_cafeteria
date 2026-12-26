@@ -465,7 +465,7 @@
       </div>
     </section>
 
-    <!-- Staff Tabs (Fixed mobile spacing so Dev Settings doesn't clip awkwardly) -->
+    <!-- Staff Tabs -->
     <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] sm:text-xs font-bold">
       <button data-stab="orders" onclick="switchStaffTab('orders')" class="staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0">Orders</button>
       <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu <span id="lowStockNavBadge" class="hidden ml-1 bg-rose-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">0</span></button>
@@ -1173,27 +1173,98 @@
       }
     }
 
-    let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false", preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
-    function getSortedVoices() { return "speechSynthesis" in window ? [...(speechSynthesis.getVoices() || [])].sort((a, b) => (b.lang === "en-IN" ? 1 : 0) - (a.lang === "en-IN" ? 1 : 0)) : []; }
-    function refreshVoiceList() {
-      const sel = document.getElementById("voiceSelect"); if (!sel || !("speechSynthesis" in window)) return;
-      const voices = getSortedVoices();
-      sel.innerHTML = `<option value="">Auto Best Voice</option>` + voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)}</option>`).join("");
-      if (preferredVoiceURI) sel.value = preferredVoiceURI;
+    let voiceAssistantEnabled = localStorage.getItem("kc_voice_enabled") !== "false";
+    let preferredVoiceURI = localStorage.getItem("kc_voice_uri") || "";
+    let cachedVoices = [];
+
+    function getSortedVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      const live = speechSynthesis.getVoices() || [];
+      if (live.length) cachedVoices = live;
+      return [...cachedVoices].sort((a, b) => {
+        const aScore = (a.lang === "en-IN" ? 3 : a.lang?.startsWith("en-") ? 2 : 0) + (a.default ? 1 : 0);
+        const bScore = (b.lang === "en-IN" ? 3 : b.lang?.startsWith("en-") ? 2 : 0) + (b.default ? 1 : 0);
+        return bScore - aScore;
+      });
     }
-    function setPreferredVoice(uri) { preferredVoiceURI = uri || ""; localStorage.setItem("kc_voice_uri", preferredVoiceURI); }
-    function toggleVoiceAssistant() { voiceAssistantEnabled = !voiceAssistantEnabled; localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled)); if (!voiceAssistantEnabled) stopOrderVoice(); showToast(voiceAssistantEnabled ? "Voice ON" : "Voice OFF", "emerald"); }
-    function stopOrderVoice() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+
+    function refreshVoiceList() {
+      const sel = document.getElementById("voiceSelect");
+      if (!sel || !("speechSynthesis" in window)) return;
+      const voices = getSortedVoices();
+      sel.innerHTML =
+        `<option value="">Auto Best Voice</option>` +
+        voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
+      if (preferredVoiceURI && voices.some(v => v.voiceURI === preferredVoiceURI)) {
+        sel.value = preferredVoiceURI;
+      } else {
+        sel.value = "";
+      }
+    }
+
+    function setPreferredVoice(uri) {
+      preferredVoiceURI = uri || "";
+      localStorage.setItem("kc_voice_uri", preferredVoiceURI);
+    }
+
+    function toggleVoiceAssistant() {
+      voiceAssistantEnabled = !voiceAssistantEnabled;
+      localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled));
+      if (!voiceAssistantEnabled) stopOrderVoice();
+      showToast(voiceAssistantEnabled ? "Voice ON" : "Voice OFF", "emerald");
+    }
+
+    function stopOrderVoice() {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        speechSynthesis.cancel();
+      } catch (_) {}
+    }
+
     function speakOrder(o) {
       if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !o) return;
-      stopOrderVoice();
-      const u = new SpeechSynthesisUtterance(`New order ${o.orderId} for ${o.name}. ${(o.items || []).map(i => `${i.qty} ${i.name}`).join(", ")}. Total ${o.total} rupees.`);
-      const v = getSortedVoices().find(x => x.voiceURI === preferredVoiceURI) || getSortedVoices()[0];
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
-      speechSynthesis.speak(u);
+      try {
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+          speechSynthesis.cancel();
+        }
+        const itemsText = (o.items || []).map(i => `${i.qty} ${i.name}`).join(", ");
+        const u = new SpeechSynthesisUtterance(
+          `New order ${o.orderId} for ${o.name}. ${itemsText}. Total ${o.total} rupees.`
+        );
+        const voices = getSortedVoices();
+        const chosen =
+          (preferredVoiceURI && voices.find(x => x.voiceURI === preferredVoiceURI)) ||
+          voices.find(x => x.lang === "en-IN") ||
+          voices.find(x => x.lang?.startsWith("en-")) ||
+          null;
+
+        if (chosen) {
+          u.voice = chosen;
+          u.lang = chosen.lang;
+        } else {
+          u.lang = "en-IN";
+        }
+        u.rate = 0.98;
+        u.pitch = 1;
+        u.onerror = () => {
+          try { speechSynthesis.cancel(); } catch (_) {}
+        };
+        setTimeout(() => {
+          try { speechSynthesis.speak(u); } catch (_) {}
+        }, 80);
+      } catch (err) {
+        console.warn("speechSynthesis error:", err);
+      }
     }
-    function testVoiceReader() { speakOrder({ orderId: "KC-1", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 }); }
-    function speakOrderById(id) { const o = orders.find(x => x.docId === id); if (o) speakOrder(o); }
+
+    function testVoiceReader() {
+      speakOrder({ orderId: "KC-1", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 });
+    }
+
+    function speakOrderById(id) {
+      const o = orders.find(x => x.docId === id);
+      if (o) speakOrder(o);
+    }
 
     function showToast(msg, tone = "amber") {
       const host = document.getElementById("toastHost"); if (!host) return;
@@ -1609,28 +1680,98 @@
     }
 
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
-    function appendNoteChip(t) { custNotes.value = custNotes.value.trim() ? `${custNotes.value.trim()} • ${t}` : t; }
+    function appendNoteChip(t) {
+      custNotes.value = custNotes.value.trim() ? `${custNotes.value.trim()} • ${t}` : t;
+    }
+
+    function getSupportedAudioMimeType() {
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4;codecs=mp4a.40.2",
+        "audio/mp4",
+        "audio/ogg;codecs=opus"
+      ];
+      return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
+    }
+
     async function toggleVoiceRecording() {
-      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        return showToast("Voice notes not supported on this browser.", "rose");
+      }
+      let stream = null;
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: true }); recordedChunks = [];
-        mediaRecorder = new MediaRecorder(s);
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        const preferredMime = getSupportedAudioMimeType();
+        mediaRecorder = preferredMime
+          ? new MediaRecorder(stream, { mimeType: preferredMime })
+          : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onerror = () => {
+          stream?.getTracks().forEach(t => t.stop());
+          recordVoiceLabel.textContent = "Voice Note";
+          voiceNoteStatus.textContent = "Recording error";
+          showToast("Recording failed. Try again.", "rose");
+        };
         mediaRecorder.onstop = () => {
-          s.getTracks().forEach(t => t.stop());
-          const r = new FileReader(); r.onloadend = () => {
-            if (r.result.length > MAX_VOICE_DATA_URL_CHARS) {
+          stream?.getTracks().forEach(t => t.stop());
+          const actualMime = mediaRecorder?.mimeType || preferredMime || "audio/webm";
+          if (!recordedChunks.length) {
+            recordVoiceLabel.textContent = "Voice Note";
+            voiceNoteStatus.textContent = "No audio captured";
+            return;
+          }
+          const blob = new Blob(recordedChunks, { type: actualMime });
+          const r = new FileReader();
+          r.onloadend = () => {
+            const result = String(r.result || "");
+            if (result.length > MAX_VOICE_DATA_URL_CHARS) {
               showToast("Voice note too long — keep it under ~20 seconds.", "rose");
               return clearVoiceNote();
             }
-            voiceNoteDataUrl = r.result; voiceNotePreview.src = r.result; voiceNotePreview.classList.remove("hidden"); clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Ready";
+            voiceNoteDataUrl = result;
+            voiceNotePreview.src = result;
+            voiceNotePreview.classList.remove("hidden");
+            clearVoiceBtn.classList.remove("hidden");
+            voiceNoteStatus.textContent = "Ready";
           };
-          r.readAsDataURL(new Blob(recordedChunks, { type: "audio/webm" })); recordVoiceLabel.textContent = "Voice Note";
+          r.readAsDataURL(blob);
+          recordVoiceLabel.textContent = "Voice Note";
         };
-        mediaRecorder.start(); recordVoiceLabel.textContent = "Stop"; voiceNoteStatus.textContent = "Recording...";
-      } catch (_) { showToast("Mic denied.", "rose"); }
+        mediaRecorder.start();
+        recordVoiceLabel.textContent = "Stop";
+        voiceNoteStatus.textContent = "Recording...";
+      } catch (err) {
+        stream?.getTracks().forEach(t => t.stop());
+        const name = err?.name || "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          showToast("Mic permission denied. Enable it in browser/app settings.", "rose");
+        } else if (name === "NotFoundError") {
+          showToast("No microphone found.", "rose");
+        } else if (name === "NotSupportedError") {
+          showToast("Audio format not supported on this device.", "rose");
+        } else {
+          showToast("Could not start mic.", "rose");
+        }
+      }
     }
-    function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
+
+    function clearVoiceNote() {
+      voiceNoteDataUrl = null;
+      voiceNotePreview.src = "";
+      voiceNotePreview.classList.add("hidden");
+      clearVoiceBtn.classList.add("hidden");
+      voiceNoteStatus.textContent = "No voice note";
+    }
 
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
     function devLog(m) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; b.scrollTop = b.scrollHeight; } }
