@@ -37,9 +37,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/push-notifications@6
           npm install --save-dev @capacitor/assets
-          if [ -f capacitor.config.json ]; then
-            cp capacitor.config.json www/../capacitor.config.json
-          else
+          if [ ! -f capacitor.config.json ]; then
             npx cap init "Kulathinkara Cafeteria" "com.kulathinkara.cafeteria" --web-dir www
           fi
           npx cap add android
