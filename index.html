@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kulathinkara" />
-
   <meta name="description" content="Flame-grilled Al Faham, shawarma, combos, shakes & hot brews from Kulathinkara Cafeteria. Pin your gate on the map for live delivery." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kulathinkara Cafeteria" />
@@ -20,9 +19,7 @@
   <meta name="twitter:title" content="Kulathinkara Cafeteria — Online Delivery" />
   <meta name="twitter:description" content="Flame-grilled Al Faham, shawarma, combos &amp; shakes—pinned straight to your doorstep." />
   <meta name="twitter:image" content="https://simaq-999.github.io/Kulathinkara_cafeteria/icon-512.png" />
-
   <title>Kulathinkara Cafeteria — Online Delivery</title>
-
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -87,7 +84,6 @@
   </style>
 </head>
 <body class="text-stone-100 antialiased relative">
-
   <div class="ambient-orb w-72 h-72 -top-20 -left-20 bg-amber-500/15"></div>
   <div class="ambient-orb w-72 h-72 bottom-10 -right-20 bg-emerald-500/10"></div>
   <div id="printTicketArea" class="hidden"></div>
@@ -113,6 +109,41 @@
       </div>
     </div>
     <div class="mb-auto"></div>
+  </div>
+
+  <!-- Item & Combo Detail Modal -->
+  <div id="itemDetailModal" onclick="if(event.target===this) closeItemDetails()" class="hidden fixed inset-0 z-[88] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
+    <div class="surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-3 border-t sm:border border-amber-400/30 max-h-[85vh] overflow-y-auto" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="itemDetailCategory" class="text-[10px] uppercase tracking-wider font-bold text-amber-300"></span>
+            <span id="itemDetailStatusBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="itemDetailTitle" class="font-display text-xl font-extrabold text-white mt-1 leading-tight"></h3>
+        </div>
+        <button type="button" onclick="closeItemDetails()" aria-label="Close item details" class="text-stone-400 hover:text-white text-2xl font-bold leading-none px-1 shrink-0">&times;</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+        <span id="itemDetailPrice" class="font-mono text-2xl font-extrabold text-amber-300"></span>
+        <button type="button" id="itemDetailFavBtn" onclick="toggleFavFromDetail()" class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-stone-900 border border-white/10 text-stone-300">♡ Save</button>
+      </div>
+
+      <div id="itemDetailComboSection" class="hidden space-y-2">
+        <p class="font-mono text-[10px] uppercase tracking-widest text-amber-300 font-bold">Included in this Combo</p>
+        <ul id="itemDetailComboList" class="space-y-1.5 bg-stone-950/90 border border-amber-400/20 rounded-2xl p-3 text-xs text-stone-100"></ul>
+      </div>
+
+      <div id="itemDetailDescSection" class="hidden space-y-1">
+        <p class="font-mono text-[10px] uppercase tracking-widest text-stone-400 font-bold">Details</p>
+        <p id="itemDetailDesc" class="text-xs text-stone-200 leading-relaxed"></p>
+      </div>
+
+      <div id="itemDetailMeta" class="flex flex-wrap gap-1.5 text-[10px] font-mono"></div>
+
+      <div id="itemDetailActions" class="pt-1"></div>
+    </div>
   </div>
 
   <!-- QR Standee Modal -->
@@ -171,7 +202,6 @@
         </div>
         <button onclick="continueAsGuest()" class="text-[11px] text-stone-400 hover:text-white bg-stone-900 border border-white/10 px-2.5 py-1 rounded-lg">Skip</button>
       </div>
-
       <div class="bg-stone-950/90 border border-emerald-500/25 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="flex gap-1.5">
@@ -180,23 +210,15 @@
           </div>
           <span id="authAccountBadge" class="text-[10px] font-mono text-stone-400">Guest</span>
         </div>
-
         <div id="authFormFields" class="space-y-2">
-          <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Email address"
-            onkeydown="if(event.key==='Enter') submitEmailAuth()"
-            class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+          <input id="staffEmailInput" type="email" autocomplete="email" placeholder="Email address" onkeydown="if(event.key==='Enter') submitEmailAuth()" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
           <div class="relative">
-            <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password"
-              oninput="renderPasswordRulesUI()" onkeydown="if(event.key==='Enter') submitEmailAuth()"
-              class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 pr-12 text-xs" />
-            <button type="button" onclick="togglePasswordVisibility('staffPasswordInput', 'togglePassLabel')"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-amber-300">
+            <input id="staffPasswordInput" type="password" autocomplete="current-password" placeholder="Password" oninput="renderPasswordRulesUI()" onkeydown="if(event.key==='Enter') submitEmailAuth()" class="w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 pr-12 text-xs" />
+            <button type="button" onclick="togglePasswordVisibility('staffPasswordInput', 'togglePassLabel')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-amber-300">
               <span id="togglePassLabel">Show</span>
             </button>
           </div>
-          <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm password"
-            oninput="renderPasswordRulesUI()" onkeydown="if(event.key==='Enter') submitEmailAuth()"
-            class="hidden w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
+          <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Confirm password" oninput="renderPasswordRulesUI()" onkeydown="if(event.key==='Enter') submitEmailAuth()" class="hidden w-full rounded-xl bg-stone-900 border border-white/10 px-3 py-2 text-xs" />
           <div id="authPasswordRulesBox" class="hidden rounded-xl bg-stone-900/90 border border-white/10 p-2 space-y-1 text-[10px]">
             <ul id="authPasswordRulesList" class="space-y-0.5 font-mono"></ul>
           </div>
@@ -206,7 +228,6 @@
             <button id="resetPassBtn" type="button" onclick="sendStaffPasswordReset()" class="bg-stone-800 text-amber-200 text-xs font-semibold px-3 py-2 rounded-xl border border-white/10">Reset</button>
           </div>
         </div>
-
         <div id="signedInAccountActions" class="hidden space-y-2.5 pt-1 border-t border-white/10">
           <div class="flex items-center justify-between gap-2">
             <span id="signedInEmailText" class="text-xs font-mono text-emerald-300 truncate"></span>
@@ -226,7 +247,6 @@
           </div>
         </div>
       </div>
-
       <div class="bg-stone-950/90 border border-white/10 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-amber-300">Saved Ordering Info</span>
@@ -308,7 +328,6 @@
         <span id="shopStatusPill" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
         <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
       </div>
-
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="headerStaffQuickBtn" onclick="toggleView()" class="hidden bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 py-1.5 rounded-lg">Staff</button>
         <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800/90 text-amber-200 text-[10px] sm:text-[11px] font-semibold px-2 py-1.5 rounded-lg border border-white/10 max-w-[70px] truncate">Sign In</button>
@@ -316,11 +335,9 @@
           <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[9px] px-1.5 py-0.2 rounded-full">0</span>
         </button>
-        <button id="headerMenuBtn" type="button" onclick="toggleHeaderDrawer()" aria-expanded="false"
-          class="bg-stone-800/90 text-stone-100 text-xs font-bold px-2 py-1.5 rounded-lg border border-white/10">☰</button>
+        <button id="headerMenuBtn" type="button" onclick="toggleHeaderDrawer()" aria-expanded="false" class="bg-stone-800/90 text-stone-100 text-xs font-bold px-2 py-1.5 rounded-lg border border-white/10">☰</button>
       </div>
     </div>
-
     <div id="headerMoreDrawer" class="hidden max-w-5xl mx-auto px-3 pb-2.5 pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
       <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();" class="hidden bg-stone-800 text-amber-200 font-semibold py-1.5 rounded-lg border border-white/10">Staff Panel</button>
       <button onclick="toggleVoiceAssistant(); closeHeaderDrawer();" id="voiceToggleBtn" class="hidden bg-stone-800 text-emerald-300 font-bold py-1.5 rounded-lg border border-emerald-500/30">🔊 Voice</button>
@@ -362,7 +379,6 @@
       </div>
       <p id="trackerMessage" class="text-[11px] text-emerald-100/90"></p>
       <div id="trackerSteps" class="grid grid-cols-4 gap-1.5 text-[10px]"></div>
-
       <div id="trackerFeedbackBox" class="hidden pt-2 border-t border-white/10 space-y-1.5">
         <p id="feedbackHeading" class="text-[11px] font-bold text-amber-300">Rate your order</p>
         <div id="feedbackStarsRow" class="flex items-center gap-1.5">
@@ -409,8 +425,7 @@
     <section class="space-y-2">
       <div class="flex gap-1.5">
         <div class="relative flex-1">
-          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, shawarma, shakes..."
-            class="w-full rounded-xl bg-stone-900/90 border border-white/10 px-3 py-2 pr-8 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <input id="searchInput" type="text" oninput="renderProducts()" placeholder="Search Al Faham, shawarma, shakes..." class="w-full rounded-xl bg-stone-900/90 border border-white/10 px-3 py-2 pr-8 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
           <button onclick="clearSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs">✕</button>
         </div>
         <select id="sortSelect" onchange="renderProducts()" class="rounded-xl bg-stone-900/90 border border-white/10 px-2.5 py-2 text-[11px] text-stone-200">
@@ -452,7 +467,6 @@
 
   <!-- STAFF VIEW -->
   <main id="adminView" class="hidden relative z-10 max-w-5xl mx-auto px-3 py-3 space-y-3">
-    <!-- Top Staff Bar -->
     <section class="surface rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span id="shiftBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 shrink-0">OFF DUTY</span>
@@ -465,7 +479,6 @@
       </div>
     </section>
 
-    <!-- Staff Tabs -->
     <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] sm:text-xs font-bold">
       <button data-stab="orders" onclick="switchStaffTab('orders')" class="staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0">Orders</button>
       <button data-stab="menu" onclick="switchStaffTab('menu')" class="staff-tab-btn px-3 py-1.5 rounded-xl surface text-stone-300 shrink-0">Menu <span id="lowStockNavBadge" class="hidden ml-1 bg-rose-600 text-white text-[9px] px-1.5 py-0.2 rounded-full">0</span></button>
@@ -482,7 +495,6 @@
         <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">Canc</p><p id="statCancelledCount" class="font-mono text-sm font-bold text-rose-400 mt-0.5">0</p></div>
         <div class="surface rounded-xl p-2"><p class="text-[9px] text-stone-400 uppercase tracking-wide">Rev</p><p id="statRevenue" class="font-mono text-sm font-bold text-sky-400 mt-0.5">₹0</p></div>
       </div>
-
       <section class="surface rounded-2xl p-3 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -498,8 +510,7 @@
             <button onclick="exportOrdersCSV()" class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">CSV</button>
           </div>
         </div>
-        <input id="orderSearchInput" type="text" oninput="orderPage=1;renderOrdersList()" placeholder="Search ID, name, phone, rider, UTR..."
-          class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-amber-400/50" />
+        <input id="orderSearchInput" type="text" oninput="orderPage=1;renderOrdersList()" placeholder="Search ID, name, phone, rider, UTR..." class="w-full rounded-xl bg-stone-950 border border-white/10 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-amber-400/50" />
         <div id="adminOrderList" class="space-y-2.5"></div>
         <div id="orderPaginationBar" class="hidden flex items-center justify-between pt-1 text-xs">
           <button id="prevOrderPageBtn" onclick="prevOrderPage()" class="bg-stone-800 px-3 py-1 rounded-lg border border-white/10 font-bold">Prev</button>
@@ -518,13 +529,12 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 text-xs">
           <input id="comboNameInput" type="text" placeholder="Combo name" class="sm:col-span-4 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
-          <input id="comboItemsInput" type="text" placeholder="Included items" class="sm:col-span-5 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
+          <input id="comboItemsInput" type="text" placeholder="Included items (comma-separated)" class="sm:col-span-5 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5" />
           <input id="comboPriceInput" type="number" min="1" placeholder="₹" class="sm:col-span-1 rounded-xl bg-stone-950 border border-white/10 px-2 py-1.5 font-mono" />
           <button type="button" onclick="addComboOffer()" class="sm:col-span-2 bg-amber-400 text-stone-950 font-extrabold rounded-xl py-1.5">+ Add</button>
         </div>
         <div id="staffComboList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </section>
-
       <section class="surface rounded-2xl p-3 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -575,7 +585,6 @@
         <div id="topSellersBox" class="flex flex-wrap gap-1 text-[10px]"></div>
         <div id="shiftReportsHistory" class="space-y-1 pt-2 border-t border-white/10 text-[10px]"></div>
       </section>
-
       <section class="surface rounded-2xl p-3 space-y-2">
         <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Delivery Riders</h2>
         <div class="flex gap-1.5 text-xs">
@@ -584,7 +593,6 @@
         </div>
         <div id="riderChipsBox" class="flex flex-wrap gap-1.5 text-[10px]"></div>
       </section>
-
       <section id="staffControlsSection" class="surface rounded-2xl p-3 space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Shop &amp; Delivery Override</h2>
@@ -602,7 +610,6 @@
           <button onclick="setDeliveryOverride('closed')" class="py-2 rounded-xl bg-orange-950 border border-orange-700 text-orange-300">Del: OFF</button>
         </div>
       </section>
-
       <section class="surface rounded-2xl p-3 space-y-2">
         <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Sound &amp; Voice Alerts</h2>
         <p id="soundStatusText" class="text-[11px] text-stone-400"></p>
@@ -775,19 +782,15 @@
           <button onclick="closeCart()" class="text-stone-400 hover:text-white text-xl font-bold px-1">&times;</button>
         </div>
       </div>
-
       <div class="px-4 pt-2.5 flex gap-1.5 text-xs font-bold">
         <button id="modeDeliveryBtn" type="button" onclick="setFulfillmentMode('delivery')" class="flex-1 py-1.5 rounded-xl bg-amber-400 text-stone-950">🛵 Delivery</button>
         <button id="modePickupBtn" type="button" onclick="setFulfillmentMode('pickup')" class="flex-1 py-1.5 rounded-xl bg-stone-900 text-stone-300 border border-white/10">🛍 Takeaway</button>
       </div>
-
       <div id="cartUpsellStrip" class="hidden mx-3 mt-2 rounded-xl bg-amber-500/10 border border-amber-400/30 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px]">
         <span id="cartUpsellText" class="text-amber-200 truncate"></span>
         <button id="cartUpsellBtn" type="button" class="bg-amber-400 text-stone-950 font-extrabold px-2 py-0.5 rounded-lg shrink-0">+ Add</button>
       </div>
-
       <div id="cartItems" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
-
       <div class="p-3 border-t border-white/10 bg-stone-900/90 space-y-2 overflow-y-auto max-h-[65vh]" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
         <div id="freeDeliveryProgressWrap" class="space-y-1">
           <div class="flex justify-between text-[10px] text-stone-300">
@@ -796,7 +799,6 @@
           </div>
           <div class="h-1.5 w-full rounded-full bg-stone-800 overflow-hidden"><div id="freeDeliveryBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all" style="width:0%"></div></div>
         </div>
-
         <div id="deliveryPinBox" class="bg-stone-950 border border-white/10 rounded-xl p-2 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span id="cartLocTitle" class="text-[11px] font-semibold text-amber-300"></span>
@@ -808,12 +810,10 @@
           <p id="custLocationStatus" class="text-[10px] text-stone-400 font-mono"></p>
           <p id="cartEtaEstimate" class="text-[10px] font-mono text-emerald-300"></p>
         </div>
-
         <div class="flex gap-1.5">
           <input id="promoInput" type="text" placeholder="Promo code" class="flex-1 rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 text-[11px] font-mono uppercase" />
           <button onclick="applyPromoCode()" type="button" class="bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold px-3 py-1.5 rounded-xl">Apply</button>
         </div>
-
         <div class="text-[11px] space-y-0.5">
           <div class="flex justify-between text-stone-300"><span>Subtotal</span><span id="cartSubtotal" class="font-mono">₹0</span></div>
           <div id="discountRow" class="hidden justify-between text-emerald-400"><span id="discountLabel">Discount</span><span id="cartDiscount" class="font-mono">-₹0</span></div>
@@ -821,13 +821,11 @@
           <div class="flex justify-between font-extrabold text-sm pt-1 border-t border-white/10"><span>Total</span><span id="cartTotal" class="font-mono text-amber-300">₹0</span></div>
           <p id="deliveryRuleMsg" class="text-[10px] text-emerald-400"></p>
         </div>
-
         <div class="grid grid-cols-2 gap-1.5">
           <input id="custName" type="text" placeholder="Your Name" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 text-xs" />
           <input id="custPhone" type="tel" placeholder="Phone Number" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 text-xs" />
         </div>
         <input id="custAddress" type="text" placeholder="House / Gate / Landmark" class="w-full rounded-xl bg-stone-950 border border-white/10 px-2.5 py-1.5 text-xs" />
-
         <div class="bg-stone-950 border border-white/10 rounded-xl p-2 space-y-1.5">
           <div class="flex flex-wrap gap-1">
             <button type="button" onclick="appendNoteChip('Call on arrival')" class="text-[9px] bg-stone-900 border border-white/10 text-amber-200 px-1.5 py-0.5 rounded">Call</button>
@@ -843,11 +841,9 @@
           </div>
           <audio id="voiceNotePreview" controls class="hidden w-full h-7"></audio>
         </div>
-
         <div id="upiRefWrap" class="hidden">
           <input id="custUpiRef" type="text" placeholder="UPI UTR / Ref No. (optional, for fast verify)" class="w-full rounded-xl bg-stone-950 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-mono text-emerald-200" />
         </div>
-
         <div class="flex gap-1.5">
           <select id="custPayment" onchange="toggleUpiRefField()" class="rounded-xl bg-stone-950 border border-white/10 px-2.5 py-2 text-xs">
             <option value="Cash on Delivery">COD</option>
@@ -870,86 +866,174 @@
     const SOUND_PREF_KEY = "kc_sound_enabled", AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
     const SAVED_PINS_KEY = "kc_saved_pins", WEBSITE_URL = "https://simaq-999.github.io/Kulathinkara_cafeteria/";
     const PENDING_FCM_TOKEN_KEY = "kc_pending_fcm_token";
-
-    const DEFAULT_SHOP_LOCATION = {
-      lat: 12.50754,
-      lng: 75.09589,
-      address: "Kulathinkara Cafeteria, Bovikanam, Kasaragod, PO Muliyar, Kerala"
-    };
+    const DEFAULT_SHOP_LOCATION = { lat: 12.50754, lng: 75.09589, address: "Kulathinkara Cafeteria, Bovikanam, Kasaragod, PO Muliyar, Kerala" };
 
     let deferredInstallPrompt = null, fulfillmentMode = "delivery", activeStaffTab = "orders";
     let selectedFeedbackStars = 0, lastAutoRestockDate = localStorage.getItem("kc_last_autorestock_date") || "";
     let shiftReports = JSON.parse(localStorage.getItem("kc_shift_reports") || "[]");
     let pendingFcmToken = localStorage.getItem(PENDING_FCM_TOKEN_KEY) || "";
     let activeGpsWatchId = null;
+    let activeDetailProductId = null;
 
     function getShopLat() { return Number(shopConfig?.lat) || DEFAULT_SHOP_LOCATION.lat; }
     function getShopLng() { return Number(shopConfig?.lng) || DEFAULT_SHOP_LOCATION.lng; }
     function getShopAddress() { return shopConfig?.address || DEFAULT_SHOP_LOCATION.address; }
-
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function safeAudioSrc(src) { return typeof src === "string" && src.startsWith("data:audio/") ? src : ""; }
     function isNativeApk() { return Boolean(window.Capacitor?.isNativePlatform?.()) || window.location.protocol === "capacitor:"; }
-    function hapticTap(style = "light") {
-      try {
-        window.Capacitor?.Plugins?.Haptics?.impact({ style: style === "medium" ? "MEDIUM" : "LIGHT" }) ||
-          (navigator.vibrate && navigator.vibrate(style === "medium" ? 18 : 10));
-      } catch (_) {}
-    }
+    function hapticTap(style = "light") { try { window.Capacitor?.Plugins?.Haptics?.impact({ style: style === "medium" ? "MEDIUM" : "LIGHT" }) || (navigator.vibrate && navigator.vibrate(style === "medium" ? 18 : 10)); } catch (_) {} }
     function getISTDateKey() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
       return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
     }
 
-    // High-efficiency multi-sample GPS lock (refines coarse fixes automatically)
     function fetchBestGPS({ onFix, onError, targetAccuracy = 25, maxWaitMs = 9000 } = {}) {
-      if (!navigator.geolocation) {
-        onError?.(new Error("GPS not supported on this device."));
-        return;
-      }
-      if (activeGpsWatchId !== null) {
-        navigator.geolocation.clearWatch(activeGpsWatchId);
-        activeGpsWatchId = null;
-      }
+      if (!navigator.geolocation) { onError?.(new Error("GPS not supported on this device.")); return; }
+      if (activeGpsWatchId !== null) { navigator.geolocation.clearWatch(activeGpsWatchId); activeGpsWatchId = null; }
       let best = null, settled = false;
       const finish = () => {
-        if (settled) return;
-        settled = true;
-        if (activeGpsWatchId !== null) {
-          navigator.geolocation.clearWatch(activeGpsWatchId);
-          activeGpsWatchId = null;
-        }
-        if (best) onFix?.(best);
-        else onError?.(new Error("Could not lock GPS signal."));
+        if (settled) return; settled = true;
+        if (activeGpsWatchId !== null) { navigator.geolocation.clearWatch(activeGpsWatchId); activeGpsWatchId = null; }
+        if (best) onFix?.(best); else onError?.(new Error("Could not lock GPS signal."));
       };
       const timer = setTimeout(finish, maxWaitMs);
       activeGpsWatchId = navigator.geolocation.watchPosition(
         pos => {
-          const fix = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: Math.round(pos.coords.accuracy || 0)
-          };
+          const fix = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: Math.round(pos.coords.accuracy || 0) };
           if (!best || fix.accuracy < best.accuracy) {
             best = fix;
-            if (fix.accuracy <= targetAccuracy) {
-              clearTimeout(timer);
-              finish();
-            }
+            if (fix.accuracy <= targetAccuracy) { clearTimeout(timer); finish(); }
           }
         },
         err => {
           if (best) { clearTimeout(timer); finish(); return; }
-          clearTimeout(timer);
-          settled = true;
-          if (activeGpsWatchId !== null) {
-            navigator.geolocation.clearWatch(activeGpsWatchId);
-            activeGpsWatchId = null;
-          }
+          clearTimeout(timer); settled = true;
+          if (activeGpsWatchId !== null) { navigator.geolocation.clearWatch(activeGpsWatchId); activeGpsWatchId = null; }
           onError?.(err);
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: maxWaitMs }
       );
+    }
+
+    // Item & Combo Detail Modal
+    function openItemDetails(id) {
+      const p = products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      activeDetailProductId = p.id;
+
+      const s = getScheduleState();
+      const cat = p.category || "Special Additions";
+      const avail = isProductAvailable(p);
+      const paused = (shopConfig.pausedCategories || []).includes(cat);
+      const ok = avail && isCategoryAvailable(cat, s);
+      const lowT = shopConfig.lowStockThreshold ?? 3;
+      const isCombo = cat.toLowerCase() === "combos" || Boolean(p.comboId);
+      const itemsText = String(p.itemsText || "").trim();
+
+      document.getElementById("itemDetailCategory").textContent = cat;
+      document.getElementById("itemDetailTitle").textContent = p.name;
+      document.getElementById("itemDetailPrice").textContent = `₹${p.price}`;
+
+      const badge = document.getElementById("itemDetailStatusBadge");
+      if (ok) {
+        badge.textContent = isQtyTracked(p) && p.stockQty <= lowT ? `Only ${p.stockQty} left` : "Available";
+        badge.className = isQtyTracked(p) && p.stockQty <= lowT
+          ? "text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40"
+          : "text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700";
+      } else {
+        badge.textContent = !avail ? "Out of Stock" : (paused ? "Paused" : `Available ${formatHour12(shopConfig.bbqDeliveryStartHour ?? 16)}–${formatHour12(shopConfig.closeHour ?? 22)}`);
+        badge.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-800";
+      }
+
+      const comboSection = document.getElementById("itemDetailComboSection");
+      const comboList = document.getElementById("itemDetailComboList");
+      const comboParts = itemsText
+        ? itemsText.split(/[,•\n]+/).map(x => x.trim()).filter(Boolean)
+        : [];
+
+      if (isCombo && comboParts.length > 0) {
+        comboList.innerHTML = comboParts.map(part =>
+          `<li class="flex items-start gap-2"><span class="text-amber-300 font-bold leading-snug">•</span><span class="leading-snug">${escapeHtml(part)}</span></li>`
+        ).join("");
+        comboSection.classList.remove("hidden");
+      } else {
+        comboList.innerHTML = "";
+        comboSection.classList.add("hidden");
+      }
+
+      const descSection = document.getElementById("itemDetailDescSection");
+      const descEl = document.getElementById("itemDetailDesc");
+      const descText = p.description || (!isCombo && itemsText ? itemsText : "");
+      if (descText) {
+        descEl.textContent = descText;
+        descSection.classList.remove("hidden");
+      } else {
+        descSection.classList.add("hidden");
+      }
+
+      const metaEl = document.getElementById("itemDetailMeta");
+      const metaChips = [];
+      if (isQtyTracked(p)) metaChips.push(`<span class="bg-stone-900 border border-white/10 text-stone-300 px-2 py-0.5 rounded-lg">Stock: ${p.stockQty}</span>`);
+      if (cat === "BBQ & Shawarma") metaChips.push(`<span class="bg-stone-900 border border-white/10 text-amber-200 px-2 py-0.5 rounded-lg">BBQ Hours: ${formatHour12(shopConfig.bbqDeliveryStartHour ?? 16)}–${formatHour12(shopConfig.closeHour ?? 22)}</span>`);
+      if (isCombo) metaChips.push(`<span class="bg-amber-500/15 border border-amber-400/30 text-amber-200 px-2 py-0.5 rounded-lg">Combo Deal</span>`);
+      metaEl.innerHTML = metaChips.join("");
+
+      syncItemDetailFavBtn();
+      renderItemDetailActions();
+      document.getElementById("itemDetailModal")?.classList.remove("hidden");
+    }
+
+    function syncItemDetailFavBtn() {
+      const btn = document.getElementById("itemDetailFavBtn");
+      if (!btn || activeDetailProductId === null) return;
+      const saved = favorites.has(activeDetailProductId);
+      btn.textContent = saved ? "♥ Saved" : "♡ Save";
+      btn.className = saved
+        ? "text-xs font-bold px-2.5 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-300"
+        : "text-xs font-bold px-2.5 py-1.5 rounded-xl bg-stone-900 border border-white/10 text-stone-300";
+    }
+
+    function toggleFavFromDetail() {
+      if (activeDetailProductId === null) return;
+      toggleFav(activeDetailProductId);
+      syncItemDetailFavBtn();
+    }
+
+    function renderItemDetailActions() {
+      const box = document.getElementById("itemDetailActions");
+      if (!box || activeDetailProductId === null) return;
+      const p = products.find(x => String(x.id) === String(activeDetailProductId));
+      if (!p) return;
+      const s = getScheduleState();
+      const cat = p.category || "Special Additions";
+      const avail = isProductAvailable(p);
+      const paused = (shopConfig.pausedCategories || []).includes(cat);
+      const ok = avail && isCategoryAvailable(cat, s);
+      const inC = cart.find(i => i.id === p.id);
+
+      if (!ok) {
+        box.innerHTML = `<button type="button" disabled class="w-full py-2.5 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs font-bold cursor-not-allowed">${!avail ? "Currently Out of Stock" : (paused ? "Category Temporarily Paused" : "Available Later Today")}</button>`;
+        return;
+      }
+
+      if (inC) {
+        box.innerHTML = `<div class="flex items-center justify-between gap-2 bg-stone-950 border border-amber-400/30 rounded-2xl p-1.5">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeQty(${p.id},-1);renderItemDetailActions()" class="w-9 h-9 rounded-xl bg-stone-800 text-white font-bold text-base">-</button>
+            <span class="font-mono text-base font-extrabold text-amber-300 w-7 text-center">${inC.qty}</span>
+            <button type="button" onclick="addToCart(${p.id});renderItemDetailActions()" class="w-9 h-9 rounded-xl bg-amber-400 text-stone-950 font-bold text-base">+</button>
+          </div>
+          <button type="button" onclick="closeItemDetails();openCart()" class="flex-1 bg-emerald-400 text-stone-950 font-extrabold text-xs py-2.5 px-3 rounded-xl">View Cart • ₹${inC.price * inC.qty}</button>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = `<button type="button" onclick="addToCart(${p.id});renderItemDetailActions()" class="w-full bg-amber-400 text-stone-950 font-extrabold text-sm py-3 rounded-2xl">+ Add to Order • ₹${p.price}</button>`;
+    }
+
+    function closeItemDetails() {
+      document.getElementById("itemDetailModal")?.classList.add("hidden");
+      activeDetailProductId = null;
     }
 
     function toggleUpiRefField() {
@@ -982,8 +1066,7 @@
     function openCatJumpModal() {
       const cats = ["All", "♥ Saved", ...new Set(products.map(p => p.category || "Special Additions"))];
       document.getElementById("catJumpGrid").innerHTML = cats.map(c =>
-        `<button onclick="activeCategory='${escapeHtml(c).replace(/'/g, "\\'")}';renderCategories();renderProducts();document.getElementById('catJumpModal').classList.add('hidden')"
-          class="py-2 px-3 rounded-xl font-bold ${activeCategory === c ? "bg-amber-400 text-stone-950" : "bg-stone-900 border border-white/10 text-stone-200"} truncate">${escapeHtml(c)}</button>`
+        `<button onclick="activeCategory='${escapeHtml(c).replace(/'/g, "\\'")}';renderCategories();renderProducts();document.getElementById('catJumpModal').classList.add('hidden')" class="py-2 px-3 rounded-xl font-bold ${activeCategory === c ? "bg-amber-400 text-stone-950" : "bg-stone-900 border border-white/10 text-stone-200"} truncate">${escapeHtml(c)}</button>`
       ).join("");
       document.getElementById("catJumpModal").classList.remove("hidden");
     }
@@ -998,17 +1081,19 @@
       const imgSrc = document.getElementById("qrStandeeImg")?.src || "";
       if (!area || !imgSrc) return;
       area.innerHTML = `<div style="text-align:center;padding:24px;"><h2>KULATHINKARA CAFETERIA</h2><p>${escapeHtml(getShopAddress())}</p><img src="${imgSrc}" style="width:240px;height:240px;margin:16px auto;" /><p>Scan to Order Online</p><p>${WEBSITE_URL}</p></div>`;
-      area.classList.remove("hidden");
-      window.print();
-      area.classList.add("hidden");
+      area.classList.remove("hidden"); window.print(); area.classList.add("hidden");
     }
+
     function toggleHeaderDrawer() {
       const d = document.getElementById("headerMoreDrawer"), b = document.getElementById("headerMenuBtn");
       if (!d || !b) return;
       const open = d.classList.contains("hidden");
       d.classList.toggle("hidden", !open); b.setAttribute("aria-expanded", String(open));
     }
-    function closeHeaderDrawer() { document.getElementById("headerMoreDrawer")?.classList.add("hidden"); document.getElementById("headerMenuBtn")?.setAttribute("aria-expanded", "false"); }
+    function closeHeaderDrawer() {
+      document.getElementById("headerMoreDrawer")?.classList.add("hidden");
+      document.getElementById("headerMenuBtn")?.setAttribute("aria-expanded", "false");
+    }
 
     const PROFILE_KEY = "kc_saved_profile", ONBOARDED_KEY = "kc_startup_done";
     let savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
@@ -1018,10 +1103,8 @@
     function evaluatePasswordPolicy(password, confirmPassword = "") {
       const pw = String(password || "");
       const checks = [
-        { label: "8+ chars", ok: pw.length >= 8 },
-        { label: "Uppercase", ok: /[A-Z]/.test(pw) },
-        { label: "Lowercase", ok: /[a-z]/.test(pw) },
-        { label: "Number", ok: /\d/.test(pw) },
+        { label: "8+ chars", ok: pw.length >= 8 }, { label: "Uppercase", ok: /[A-Z]/.test(pw) },
+        { label: "Lowercase", ok: /[a-z]/.test(pw) }, { label: "Number", ok: /\d/.test(pw) },
         { label: "Symbol", ok: /[^A-Za-z0-9]/.test(pw) }
       ];
       if (confirmPassword !== undefined && !document.getElementById("authConfirmPasswordInput")?.classList.contains("hidden")) {
@@ -1030,17 +1113,13 @@
       const missing = checks.filter(c => !c.ok).map(c => c.label);
       return { checks, missing, valid: missing.length === 0 };
     }
-    function renderRuleList(el, checks) {
-      if (el) el.innerHTML = checks.map(c => `<li class="${c.ok ? "text-emerald-300" : "text-stone-400"}">${c.ok ? "✓" : "•"} ${escapeHtml(c.label)}</li>`).join("");
-    }
+    function renderRuleList(el, checks) { if (el) el.innerHTML = checks.map(c => `<li class="${c.ok ? "text-emerald-300" : "text-stone-400"}">${c.ok ? "✓" : "•"} ${escapeHtml(c.label)}</li>`).join(""); }
     function renderPasswordRulesUI() {
       const box = document.getElementById("authPasswordRulesBox"); if (!box) return;
       box.classList.toggle("hidden", authMode !== "signup");
       if (authMode === "signup") renderRuleList(document.getElementById("authPasswordRulesList"), evaluatePasswordPolicy(document.getElementById("staffPasswordInput")?.value, document.getElementById("authConfirmPasswordInput")?.value).checks);
     }
-    function renderChangePasswordRulesUI() {
-      renderRuleList(document.getElementById("changePasswordRulesList"), evaluatePasswordPolicy(document.getElementById("newPasswordInput")?.value, document.getElementById("confirmNewPasswordInput")?.value).checks);
-    }
+    function renderChangePasswordRulesUI() { renderRuleList(document.getElementById("changePasswordRulesList"), evaluatePasswordPolicy(document.getElementById("newPasswordInput")?.value, document.getElementById("confirmNewPasswordInput")?.value).checks); }
     function setFeedbackEl(el, msg = "", tone = "neutral") {
       if (!el) return;
       if (!msg) { el.textContent = ""; el.className = "hidden text-[11px] rounded-lg px-2.5 py-1.5 border"; return; }
@@ -1050,7 +1129,6 @@
     function setAuthFeedback(m, t) { setFeedbackEl(document.getElementById("authFeedbackText"), m, t); }
     function setChangePassFeedback(m, t) { setFeedbackEl(document.getElementById("changePassFeedbackText"), m, t); }
     function togglePasswordVisibility(iId, lId) { const i = document.getElementById(iId), l = document.getElementById(lId); if (!i || !l) return; const show = i.type === "password"; i.type = show ? "text" : "password"; l.textContent = show ? "Hide" : "Show"; }
-
     function syncAuthControls() {
       const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000)), blocked = authRequestInFlight || left > 0;
       if (staffEmailSignInBtn) { staffEmailSignInBtn.disabled = blocked; staffEmailSignInBtn.textContent = left > 0 ? `Wait ${left}s` : (authMode === "signup" ? "Create Account" : "Sign In"); }
@@ -1071,8 +1149,7 @@
       toggleUpiRefField();
     }
     function switchAuthMode(m) {
-      authMode = m === "signup" ? "signup" : "signin";
-      const s = authMode === "signup";
+      authMode = m === "signup" ? "signup" : "signin"; const s = authMode === "signup";
       authTabSignIn.className = !s ? "text-xs font-bold px-3 py-1 rounded-lg bg-emerald-400 text-stone-950" : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       authTabSignUp.className = s ? "text-xs font-bold px-3 py-1 rounded-lg bg-amber-400 text-stone-950" : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       authConfirmPasswordInput.classList.toggle("hidden", !s); renderPasswordRulesUI(); setAuthFeedback(""); syncAuthControls();
@@ -1088,12 +1165,7 @@
     function closeStartupLoginModal() { startupLoginModal.classList.add("hidden"); }
     function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); }
     async function saveStartupProfileAndEnter() {
-      savedProfile = {
-        name: document.getElementById("startupName").value.trim(),
-        phone: document.getElementById("startupPhone").value.trim(),
-        address: document.getElementById("startupAddress").value.trim(),
-        payment: document.getElementById("startupPayment").value || "Cash on Delivery"
-      };
+      savedProfile = { name: document.getElementById("startupName").value.trim(), phone: document.getElementById("startupPhone").value.trim(), address: document.getElementById("startupAddress").value.trim(), payment: document.getElementById("startupPayment").value || "Cash on Delivery" };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile)); localStorage.setItem(ONBOARDED_KEY, "1");
       applySavedProfileToInputs(); closeStartupLoginModal(); updateAccountButtonLabel();
       if (db && auth?.currentUser?.uid && currentUser?.email) await db.collection("users").doc(auth.currentUser.uid).set({ email: currentUser.email, profile: savedProfile, updatedAt: Date.now() }, { merge: true }).catch(() => {});
@@ -1116,25 +1188,28 @@
       requestAnimationFrame(() => el.classList.add("splash-hide"));
       setTimeout(() => { el.classList.add("hidden"); maybeShowStartupLogin(); }, 550);
     }
-    function maybeShowStartupLogin() {
-      if (startupModalShownThisSession) return;
-      startupModalShownThisSession = true;
-      if (localStorage.getItem(ONBOARDED_KEY) !== "1" && !currentUser?.isStaff) openStartupLoginModal();
-    }
+    function maybeShowStartupLogin() { if (startupModalShownThisSession) return; startupModalShownThisSession = true; if (localStorage.getItem(ONBOARDED_KEY) !== "1" && !currentUser?.isStaff) openStartupLoginModal(); }
     function syncNetworkBanner() { document.getElementById("offlineBanner")?.classList.toggle("hidden", navigator.onLine); }
     window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); });
     window.addEventListener("offline", syncNetworkBanner);
     function openIosInstallModal() { document.getElementById("iosInstallModal")?.classList.remove("hidden"); }
     function closeIosInstallModal() { document.getElementById("iosInstallModal")?.classList.add("hidden"); }
-
     function closeTopmostModal() {
       for (const [id, fn] of [
+        ["itemDetailModal", closeItemDetails],
         ["catJumpModal", () => document.getElementById("catJumpModal")?.classList.add("hidden")],
         ["qrStandeeModal", () => document.getElementById("qrStandeeModal")?.classList.add("hidden")],
-        ["iosInstallModal", closeIosInstallModal], ["startupLoginModal", closeStartupLoginModal],
-        ["shareAppModal", closeShareModal], ["mapModal", closeMapModal],
-        ["priceModal", closePriceModal], ["cancelModal", closeCancelModal], ["cartModal", closeCart]
-      ]) { const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) { fn(); return true; } }
+        ["iosInstallModal", closeIosInstallModal],
+        ["startupLoginModal", closeStartupLoginModal],
+        ["shareAppModal", closeShareModal],
+        ["mapModal", closeMapModal],
+        ["priceModal", closePriceModal],
+        ["cancelModal", closeCancelModal],
+        ["cartModal", closeCart]
+      ]) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains("hidden")) { fn(); return true; }
+      }
       return false;
     }
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeTopmostModal(); });
@@ -1153,16 +1228,12 @@
 
     function initCapacitorBridge() {
       window.Capacitor?.Plugins?.App?.addListener("backButton", ({ canGoBack }) => {
-        if (closeTopmostModal()) return;
-        if (isAdmin) { setViewAdmin(false); return; }
+        if (closeTopmostModal()) return; if (isAdmin) { setViewAdmin(false); return; }
         if (!canGoBack) window.Capacitor?.Plugins?.App?.minimizeApp?.().catch(() => {});
       }).catch(() => {});
-
       const p = window.Capacitor?.Plugins?.PushNotifications;
       if (p?.requestPermissions && isNativeApk()) {
-        p.requestPermissions().then(r => {
-          if (r.receive === "granted") p.register?.();
-        }).catch(() => {});
+        p.requestPermissions().then(r => { if (r.receive === "granted") p.register?.(); }).catch(() => {});
         p.addListener?.("registration", t => {
           if (t?.value) {
             pendingFcmToken = t.value;
@@ -1192,9 +1263,7 @@
       const sel = document.getElementById("voiceSelect");
       if (!sel || !("speechSynthesis" in window)) return;
       const voices = getSortedVoices();
-      sel.innerHTML =
-        `<option value="">Auto Best Voice</option>` +
-        voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
+      sel.innerHTML = `<option value="">Auto Best Voice</option>` + voices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
       if (preferredVoiceURI && voices.some(v => v.voiceURI === preferredVoiceURI)) {
         sel.value = preferredVoiceURI;
       } else {
@@ -1202,70 +1271,35 @@
       }
     }
 
-    function setPreferredVoice(uri) {
-      preferredVoiceURI = uri || "";
-      localStorage.setItem("kc_voice_uri", preferredVoiceURI);
-    }
-
-    function toggleVoiceAssistant() {
-      voiceAssistantEnabled = !voiceAssistantEnabled;
-      localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled));
-      if (!voiceAssistantEnabled) stopOrderVoice();
-      showToast(voiceAssistantEnabled ? "Voice ON" : "Voice OFF", "emerald");
-    }
-
-    function stopOrderVoice() {
-      if (!("speechSynthesis" in window)) return;
-      try {
-        speechSynthesis.cancel();
-      } catch (_) {}
-    }
+    function setPreferredVoice(uri) { preferredVoiceURI = uri || ""; localStorage.setItem("kc_voice_uri", preferredVoiceURI); }
+    function toggleVoiceAssistant() { voiceAssistantEnabled = !voiceAssistantEnabled; localStorage.setItem("kc_voice_enabled", String(voiceAssistantEnabled)); if (!voiceAssistantEnabled) stopOrderVoice(); showToast(voiceAssistantEnabled ? "Voice ON" : "Voice OFF", "emerald"); }
+    function stopOrderVoice() { if (!("speechSynthesis" in window)) return; try { speechSynthesis.cancel(); } catch (_) {} }
 
     function speakOrder(o) {
       if (!voiceAssistantEnabled || !("speechSynthesis" in window) || !o) return;
       try {
-        if (speechSynthesis.speaking || speechSynthesis.pending) {
-          speechSynthesis.cancel();
-        }
+        if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); }
         const itemsText = (o.items || []).map(i => `${i.qty} ${i.name}`).join(", ");
         const u = new SpeechSynthesisUtterance(
           `New order ${o.orderId} for ${o.name}. ${itemsText}. Total ${o.total} rupees.`
         );
         const voices = getSortedVoices();
-        const chosen =
-          (preferredVoiceURI && voices.find(x => x.voiceURI === preferredVoiceURI)) ||
-          voices.find(x => x.lang === "en-IN") ||
-          voices.find(x => x.lang?.startsWith("en-")) ||
-          null;
-
-        if (chosen) {
-          u.voice = chosen;
-          u.lang = chosen.lang;
-        } else {
-          u.lang = "en-IN";
-        }
-        u.rate = 0.98;
-        u.pitch = 1;
-        u.onerror = () => {
-          try { speechSynthesis.cancel(); } catch (_) {}
-        };
-        setTimeout(() => {
-          try { speechSynthesis.speak(u); } catch (_) {}
-        }, 80);
+        const chosen = (preferredVoiceURI && voices.find(x => x.voiceURI === preferredVoiceURI))
+          || voices.find(x => x.lang === "en-IN")
+          || voices.find(x => x.lang?.startsWith("en-"))
+          || null;
+        if (chosen) { u.voice = chosen; u.lang = chosen.lang; }
+        else { u.lang = "en-IN"; }
+        u.rate = 0.98; u.pitch = 1;
+        u.onerror = () => { try { speechSynthesis.cancel(); } catch (_) {} };
+        setTimeout(() => { try { speechSynthesis.speak(u); } catch (_) {} }, 80);
       } catch (err) {
         console.warn("speechSynthesis error:", err);
       }
     }
 
-    function testVoiceReader() {
-      speakOrder({ orderId: "KC-1", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 });
-    }
-
-    function speakOrderById(id) {
-      const o = orders.find(x => x.docId === id);
-      if (o) speakOrder(o);
-    }
-
+    function testVoiceReader() { speakOrder({ orderId: "KC-1", name: "Amina", items: [{ name: "Al Faham Half", qty: 1 }], total: 260 }); }
+    function speakOrderById(id) { const o = orders.find(x => x.docId === id); if (o) speakOrder(o); }
     function showToast(msg, tone = "amber") {
       const host = document.getElementById("toastHost"); if (!host) return;
       const el = document.createElement("div");
@@ -1277,11 +1311,7 @@
     let sharePreset = "perk";
     function isStandaloneApp() { return isNativeApk() || window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; });
-    async function installWebApp() {
-      if (isStandaloneApp()) return showToast("Already on Home Screen.", "emerald");
-      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice.catch(() => null); deferredInstallPrompt = null; return; }
-      openIosInstallModal();
-    }
+    async function installWebApp() { if (isStandaloneApp()) return showToast("Already on Home Screen.", "emerald"); if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice.catch(() => null); deferredInstallPrompt = null; return; } openIosInstallModal(); }
     function getSharePayload() {
       const t = { perk: `🔥 Kulathinkara Cafeteria — Order online with live map pinning! Free delivery on ₹${shopConfig.localFreeMin ?? 499}+ (<3km).`, bbq: `🍗 Flame-grilled Al Faham, shawarma, combos & shakes from Kulathinkara!`, short: `Kulathinkara Cafeteria — Order Online` }[sharePreset];
       return { title: "Kulathinkara Cafeteria", text: t, url: WEBSITE_URL, inviteText: `${t}\n🌐 ${WEBSITE_URL}` };
@@ -1318,16 +1348,12 @@
 
     const defaultShopConfig = {
       lat: DEFAULT_SHOP_LOCATION.lat, lng: DEFAULT_SHOP_LOCATION.lng, address: DEFAULT_SHOP_LOCATION.address,
-      baseFee: 30, perKmFee: 10, maxKm: 10,
-      minDeliveryOrder: 299, localFreeMin: 499, localFreeKm: 3, freeDeliveryMin: 1499,
+      baseFee: 30, perKmFee: 10, maxKm: 10, minDeliveryOrder: 299, localFreeMin: 499, localFreeKm: 3, freeDeliveryMin: 1499,
       drinksStartHour: 9, bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
       staffPhone: "", staffWhatsapp: "", upiId: "", coupons: {}, customBanner: null, combos: [],
       riders: ["Rafeeq", "Salman", "Arjun"], lowStockThreshold: 3, pausedCategories: []
     };
-    let shopConfig = {
-      ...defaultShopConfig,
-      ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {})
-    };
+    let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
     let allowedStaffEmails = [], allowlistUnsubscribe = null, menuUnsubscribe = null, shopConfigUnsubscribe = null;
     let customerCoords = JSON.parse(localStorage.getItem("kc_customer_pin") || "null");
     let savedPins = JSON.parse(localStorage.getItem(SAVED_PINS_KEY) || "[]");
@@ -1338,16 +1364,10 @@
 
     function normalizePhone(r) { const d = String(r || "").replace(/\D/g, ""); return !d ? "" : (d.length === 10 ? `91${d}` : d); }
     function normalizeEmail(r) { return String(r || "").trim().toLowerCase(); }
-    function buildContactLinks(pRaw, wRaw, text = "") {
-      const p = normalizePhone(pRaw), w = normalizePhone(wRaw || pRaw);
-      return { telHref: p ? `tel:+${p}` : "", waHref: w ? `https://wa.me/${w}${text ? `?text=${encodeURIComponent(text)}` : ""}` : "" };
-    }
+    function buildContactLinks(pRaw, wRaw, text = "") { const p = normalizePhone(pRaw), w = normalizePhone(wRaw || pRaw); return { telHref: p ? `tel:+${p}` : "", waHref: w ? `https://wa.me/${w}${text ? `?text=${encodeURIComponent(text)}` : ""}` : "" }; }
     function syncStaffContactButtons() {
       const { telHref, waHref } = buildContactLinks(shopConfig.staffPhone, shopConfig.staffWhatsapp, "Hi Kulathinkara Cafeteria, I need help with my order.");
-      [["callStaffBtn", telHref], ["waStaffBtn", waHref]].forEach(([id, h]) => {
-        const el = document.getElementById(id); if (!el) return;
-        el.href = h || "#"; el.classList.toggle("opacity-40", !h); el.classList.toggle("pointer-events-none", !h);
-      });
+      [["callStaffBtn", telHref], ["waStaffBtn", waHref]].forEach(([id, h]) => { const el = document.getElementById(id); if (!el) return; el.href = h || "#"; el.classList.toggle("opacity-40", !h); el.classList.toggle("pointer-events-none", !h); });
     }
     const formatHour12 = h => { const n = Number(h) || 0, w = Math.floor(((n % 24) + 24) % 24), m = Math.round((n - Math.floor(n)) * 60); return `${w % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${w >= 12 ? "PM" : "AM"}`; };
     function getISTMinutesAndLabel() {
@@ -1405,7 +1425,8 @@
     }
 
     async function saveShopConfig() {
-      localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig)); syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
+      localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+      syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart();
       if (db && currentUser?.isStaff) await db.collection("settings").doc("shop").set(shopConfig, { merge: true }).catch(e => showToast(e.message, "rose"));
     }
     async function saveLowStockThreshold(val) { shopConfig.lowStockThreshold = Math.max(1, parseInt(val, 10) || 3); await saveShopConfig(); renderAdmin(); showToast(`Low stock alert ≤ ${shopConfig.lowStockThreshold}`, "emerald"); }
@@ -1419,8 +1440,7 @@
     async function setShopOverride(m) { if (!currentUser?.isStaff) return; shopConfig.openMode = m; await saveShopConfig(); }
     async function setDeliveryOverride(m) { if (!currentUser?.isStaff) return; shopConfig.deliveryMode = m; await saveShopConfig(); }
     function loadShopConfigFromFirestore() {
-      if (!db) return;
-      if (shopConfigUnsubscribe) shopConfigUnsubscribe();
+      if (!db) return; if (shopConfigUnsubscribe) shopConfigUnsubscribe();
       shopConfigUnsubscribe = db.collection("settings").doc("shop").onSnapshot(d => {
         if (d.exists) {
           const data = d.data();
@@ -1447,17 +1467,11 @@
     }
     async function addRiderName() {
       const inp = document.getElementById("newRiderInput"), name = inp?.value.trim(); if (!name) return;
-      shopConfig.riders = [...new Set([...(shopConfig.riders || []), name])];
-      inp.value = ""; await saveShopConfig(); renderOrdersList(); showToast(`Added rider ${name}`, "emerald");
+      shopConfig.riders = [...new Set([...(shopConfig.riders || []), name])]; inp.value = "";
+      await saveShopConfig(); renderOrdersList(); showToast(`Added rider ${name}`, "emerald");
     }
-    async function removeRiderName(name) {
-      shopConfig.riders = (shopConfig.riders || []).filter(r => r !== name);
-      await saveShopConfig(); renderOrdersList();
-    }
-    async function assignRider(docId, riderName) {
-      await db.collection("orders").doc(docId).update({ riderName, assignedAt: Date.now() });
-      showToast(`Assigned to ${riderName}`, "emerald");
-    }
+    async function removeRiderName(name) { shopConfig.riders = (shopConfig.riders || []).filter(r => r !== name); await saveShopConfig(); renderOrdersList(); }
+    async function assignRider(docId, riderName) { await db.collection("orders").doc(docId).update({ riderName, assignedAt: Date.now() }); showToast(`Assigned to ${riderName}`, "emerald"); }
 
     function renderStaffCombos() {
       const box = document.getElementById("staffComboList"), badge = document.getElementById("comboCountBadge");
@@ -1491,7 +1505,10 @@
     function attachAllowlistListener() {
       if (allowlistUnsubscribe) allowlistUnsubscribe();
       if (!db || !currentUser?.isStaff) { allowedStaffEmails = []; renderAllowlistChips(); return; }
-      allowlistUnsubscribe = db.collection("settings").doc("staffAllowlist").onSnapshot(d => { allowedStaffEmails = d.exists && Array.isArray(d.data().emails) ? d.data().emails.map(normalizeEmail).filter(Boolean) : []; renderAllowlistChips(); }, () => {});
+      allowlistUnsubscribe = db.collection("settings").doc("staffAllowlist").onSnapshot(d => {
+        allowedStaffEmails = d.exists && Array.isArray(d.data().emails) ? d.data().emails.map(normalizeEmail).filter(Boolean) : [];
+        renderAllowlistChips();
+      }, () => {});
     }
     async function addStaffEmail(raw) {
       if (currentUser?.role !== "dev") return;
@@ -1507,12 +1524,13 @@
       allowedStaffEmails = next; renderAllowlistChips();
     }
     async function addStaffEmailButton() { await addStaffEmail(cfgAllowStaffEmail.value); cfgAllowStaffEmail.value = ""; }
-    async function isEmailAllowlisted(raw) { try { const d = await db.collection("settings").doc("staffAllowlist").get(); return d.exists && (d.data().emails || []).map(normalizeEmail).includes(normalizeEmail(raw)); } catch (_) { return false; } }
+    async function isEmailAllowlisted(raw) {
+      try { const d = await db.collection("settings").doc("staffAllowlist").get(); return d.exists && (d.data().emails || []).map(normalizeEmail).includes(normalizeEmail(raw)); } catch (_) { return false; }
+    }
 
-    // MAP PICKER (supports both 'customer' and 'shop' modes + live GPS accuracy ring)
+    // MAP PICKER
     let leafletMap = null, leafletMarker = null, shopMarker = null, zoneCircle = null, routeLine = null, accuracyCircle = null;
     let streetTileLayer = null, satTileLayer = null, currentMapLayerMode = "street", tempPickedCoords = null, mapPickerMode = "customer";
-
     function createPinIcon(c, l) { return L.divIcon({ className: "", html: `<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;"><div style="background:${c};color:#000;font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);">${l}</div></div>`, iconSize: [0,0], iconAnchor: [0,0] }); }
     function setMapLayer(m) {
       currentMapLayerMode = m === "satellite" ? "satellite" : "street";
@@ -1521,13 +1539,8 @@
       if (streetBtn) streetBtn.className = currentMapLayerMode === "street" ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       if (satBtn) satBtn.className = currentMapLayerMode === "satellite" ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       if (!leafletMap) return;
-      if (currentMapLayerMode === "satellite") {
-        if (leafletMap.hasLayer(streetTileLayer)) leafletMap.removeLayer(streetTileLayer);
-        if (!leafletMap.hasLayer(satTileLayer)) satTileLayer.addTo(leafletMap);
-      } else {
-        if (leafletMap.hasLayer(satTileLayer)) leafletMap.removeLayer(satTileLayer);
-        if (!leafletMap.hasLayer(streetTileLayer)) streetTileLayer.addTo(leafletMap);
-      }
+      if (currentMapLayerMode === "satellite") { if (leafletMap.hasLayer(streetTileLayer)) leafletMap.removeLayer(streetTileLayer); if (!leafletMap.hasLayer(satTileLayer)) satTileLayer.addTo(leafletMap); }
+      else { if (leafletMap.hasLayer(satTileLayer)) leafletMap.removeLayer(satTileLayer); if (!leafletMap.hasLayer(streetTileLayer)) streetTileLayer.addTo(leafletMap); }
     }
     function ensureMapInitialized(lat, lng, accuracy = null) {
       if (!window.L) return;
@@ -1549,9 +1562,7 @@
         leafletMarker?.setIcon(createPinIcon(pinColor, pinLabel)).setLatLng([lat, lng]);
         leafletMap.setView([lat, lng], 16);
       }
-      setMapLayer(currentMapLayerMode);
-      setTempPin(lat, lng, accuracy);
-      renderSavedPinsChips();
+      setMapLayer(currentMapLayerMode); setTempPin(lat, lng, accuracy); renderSavedPinsChips();
       setTimeout(() => leafletMap.invalidateSize(), 120);
     }
     function setTempPin(lat, lng, accuracy = null) {
@@ -1680,10 +1691,7 @@
     }
 
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
-    function appendNoteChip(t) {
-      custNotes.value = custNotes.value.trim() ? `${custNotes.value.trim()} • ${t}` : t;
-    }
-
+    function appendNoteChip(t) { custNotes.value = custNotes.value.trim() ? `${custNotes.value.trim()} • ${t}` : t; }
     function getSupportedAudioMimeType() {
       if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
       const candidates = [
@@ -1695,12 +1703,8 @@
       ];
       return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
     }
-
     async function toggleVoiceRecording() {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
         return showToast("Voice notes not supported on this browser.", "rose");
       }
@@ -1709,13 +1713,8 @@
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recordedChunks = [];
         const preferredMime = getSupportedAudioMimeType();
-        mediaRecorder = preferredMime
-          ? new MediaRecorder(stream, { mimeType: preferredMime })
-          : new MediaRecorder(stream);
-
-        mediaRecorder.ondataavailable = e => {
-          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-        };
+        mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
         mediaRecorder.onerror = () => {
           stream?.getTracks().forEach(t => t.stop());
           recordVoiceLabel.textContent = "Voice Note";
@@ -1764,27 +1763,22 @@
         }
       }
     }
-
-    function clearVoiceNote() {
-      voiceNoteDataUrl = null;
-      voiceNotePreview.src = "";
-      voiceNotePreview.classList.add("hidden");
-      clearVoiceBtn.classList.add("hidden");
-      voiceNoteStatus.textContent = "No voice note";
-    }
+    function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
 
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
     function devLog(m) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
-    function renderShiftUI() { shiftBadge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY"; shiftBadge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${staffOnShift ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-stone-800 text-stone-400"}`; if (!staffOnShift) { stopAlarm(); stopOrderVoice(); } }
+    function renderShiftUI() {
+      shiftBadge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
+      shiftBadge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${staffOnShift ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-stone-800 text-stone-400"}`;
+      if (!staffOnShift) { stopAlarm(); stopOrderVoice(); }
+    }
     async function setStaffShift(active) {
-      if (!currentUser?.isStaff) return;
-      staffOnShift = !!active; renderShiftUI();
+      if (!currentUser?.isStaff) return; staffOnShift = !!active; renderShiftUI();
       if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await ensureAudioReady(); } else turnOffSoundCompletely(false);
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift }, { merge: true }).catch(() => {});
       showToast(active ? "Shift ON" : "Shift OFF", active ? "emerald" : "amber");
     }
-
     async function submitEmailAuth() {
       if (authRequestInFlight) return;
       const email = normalizeEmail(document.getElementById("staffEmailInput").value), pw = document.getElementById("staffPasswordInput").value;
@@ -1798,21 +1792,23 @@
           if (c.user?.uid && db) await db.collection("users").doc(c.user.uid).set({ email, role: (await isEmailAllowlisted(email)) ? "staff" : "customer", createdAt: Date.now() }, { merge: true });
         } else { window.__wantAdminOnAuth = true; await auth.signInWithEmailAndPassword(email, pw); }
         document.getElementById("staffPasswordInput").value = ""; localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); showToast("Signed in.", "emerald");
-      } catch (e) { setAuthFeedback(e.message || "Auth error", "err"); }
-      finally { authRequestInFlight = false; syncAuthControls(); }
+      } catch (e) { setAuthFeedback(e.message || "Auth error", "err"); } finally { authRequestInFlight = false; syncAuthControls(); }
     }
     async function changeAccountPassword() {
       const u = auth?.currentUser; if (!u || u.isAnonymous) return;
       const p = evaluatePasswordPolicy(document.getElementById("newPasswordInput").value, document.getElementById("confirmNewPasswordInput").value);
       if (!p.valid) return setChangePassFeedback(`Need: ${p.missing.join(", ")}`, "err");
       changePassInFlight = true; syncAuthControls();
-      try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, document.getElementById("currentPasswordInput").value)); await u.updatePassword(document.getElementById("newPasswordInput").value); setChangePassFeedback("Updated!", "ok"); }
-      catch (e) { setChangePassFeedback(e.message, "err"); }
-      finally { changePassInFlight = false; syncAuthControls(); }
+      try {
+        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, document.getElementById("currentPasswordInput").value));
+        await u.updatePassword(document.getElementById("newPasswordInput").value);
+        setChangePassFeedback("Updated!", "ok");
+      } catch (e) { setChangePassFeedback(e.message, "err"); } finally { changePassInFlight = false; syncAuthControls(); }
     }
     async function signOutUserAccount() { turnOffSoundCompletely(false); staffOnShift = false; orders = []; setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber"); }
     async function sendStaffPasswordReset() {
-      const e = normalizeEmail(document.getElementById("staffEmailInput").value || currentUser?.email); if (!e) return setAuthFeedback("Enter email first.", "warn");
+      const e = normalizeEmail(document.getElementById("staffEmailInput").value || currentUser?.email);
+      if (!e) return setAuthFeedback("Enter email first.", "warn");
       try { await auth.sendPasswordResetEmail(e); startAuthCooldown(30); setAuthFeedback(`Reset sent to ${e}`, "ok"); } catch (err) { setAuthFeedback(err.message, "err"); }
     }
     async function initAuthAndListeners() {
@@ -1836,12 +1832,10 @@
       document.getElementById("voiceToggleBtn")?.classList.toggle("hidden", !s);
       document.getElementById("devTabBtn")?.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = s ? `${currentUser.email} • ${currentUser.role.toUpperCase()}` : "Customer";
-      updateAccountButtonLabel(); syncAuthModalState();
-      if (!s && isAdmin) setViewAdmin(false);
+      updateAccountButtonLabel(); syncAuthModalState(); if (!s && isAdmin) setViewAdmin(false);
     }
     function logoutStaff() { signOutUserAccount(); }
 
-    // DEV COMMANDS (including /setshop gps | /setshop lat lng [address] | /setshop map)
     async function executeCommand() {
       if (currentUser?.role !== "dev") return;
       const raw = devCmdInput.value.trim(); if (!raw) return;
@@ -1852,8 +1846,7 @@
       else if (cmd === "/resetcounter") {
         await db.collection("settings").doc("orderCounter").set({ lastNumber: 0 }, { merge: true });
         showToast("Order counter reset to 0 (next: KC-1).", "emerald");
-      }
-      else if (cmd === "/setshop") {
+      } else if (cmd === "/setshop") {
         const sub = (p[1] || "").toLowerCase();
         if (sub === "gps") {
           devLog("Locking device GPS for shop location...");
@@ -1886,20 +1879,23 @@
             devLog("Usage: /setshop gps | /setshop map | /setshop <lat> <lng> [address]");
           }
         }
-      }
-      else if (cmd === "/help") devLog("/setshop gps | /setshop map | /setshop <lat> <lng> [addr] | /addstaff email | /removestaff email | /removebanner | /resetcounter");
+      } else if (cmd === "/help") devLog("/setshop gps | /setshop map | /setshop <lat> <lng> [addr] | /addstaff email | /removestaff email | /removebanner | /resetcounter");
       devLog(`Ran: ${raw}`); devCmdInput.value = "";
     }
 
     let audioCtx = null, soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false", retryFiveMinTimeout = null, activeAlarmOrder = null, knownOrderIds = new Set(), initialLoadDone = false;
-    function syncSoundUI() {
-      if (enableSoundBtn) enableSoundBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off";
-      if (soundStatusText) soundStatusText.textContent = soundEnabled ? "Alerts active (5s chime • 5m retry)." : "Alerts muted.";
-    }
+    function syncSoundUI() { if (enableSoundBtn) enableSoundBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off"; if (soundStatusText) soundStatusText.textContent = soundEnabled ? "Alerts active (5s chime • 5m retry)." : "Alerts muted."; }
     async function ensureAudioReady() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {}); return audioCtx; }
     async function enableSound() { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); syncSoundUI(); await playFiveSecondBurst(); }
     function turnOffSoundCompletely(m = true) { soundEnabled = false; localStorage.setItem(SOUND_PREF_KEY, "false"); stopAlarm(); stopOrderVoice(); syncSoundUI(); if (m) showToast("Sound OFF", "amber"); }
-    async function playFiveSecondBurst() { const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04; for (let t = 0; t < 4; t += 0.9) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(1046, s + t); g.gain.setValueAtTime(0.001, s + t); g.gain.exponentialRampToValueAtTime(0.3, s + t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + t + 0.3); o.connect(g); g.connect(ctx.destination); o.start(s + t); o.stop(s + t + 0.35); } }
+    async function playFiveSecondBurst() {
+      const ctx = await ensureAudioReady(); if (!ctx) return; const s = ctx.currentTime + 0.04;
+      for (let t = 0; t < 4; t += 0.9) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(1046, s + t); g.gain.setValueAtTime(0.001, s + t); g.gain.exponentialRampToValueAtTime(0.3, s + t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + t + 0.3);
+        o.connect(g); g.connect(ctx.destination); o.start(s + t); o.stop(s + t + 0.35);
+      }
+    }
     function startAlarm(o) { if (!staffOnShift) return; activeAlarmOrder = o; alarmOrderText.textContent = `${o.orderId} • ₹${o.total}`; alarmBanner.classList.remove("hidden"); if (soundEnabled) playFiveSecondBurst(); speakOrder(o); }
     function stopAlarm() { if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout); activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
 
@@ -1964,34 +1960,24 @@
       if (!force && lastAutoRestockDate === today) return;
       let changedCount = 0;
       products = products.map(p => {
-        if (hasAutoRestock(p)) {
-          changedCount++;
-          return { ...p, stockQty: p.autoRestockQty, inStock: true };
-        }
+        if (hasAutoRestock(p)) { changedCount++; return { ...p, stockQty: p.autoRestockQty, inStock: true }; }
         return p;
       });
       if (changedCount > 0 || force) {
         lastAutoRestockDate = today;
         localStorage.setItem("kc_last_autorestock_date", today);
-        saveLocal();
-        await saveMenuToFirestore();
-        syncAllDynamicCopy(); renderProducts(); if (isAdmin) renderAdmin();
+        saveLocal(); await saveMenuToFirestore(); syncAllDynamicCopy(); renderProducts(); if (isAdmin) renderAdmin();
         if (force) showToast(changedCount ? `Auto-restocked ${changedCount} items!` : "No items have Auto-Restock qty set.", changedCount ? "emerald" : "amber");
       }
     }
 
     function loadMenuFromFirestore() {
-      if (!db) return;
-      if (menuUnsubscribe) menuUnsubscribe();
+      if (!db) return; if (menuUnsubscribe) menuUnsubscribe();
       menuUnsubscribe = db.collection("settings").doc("menu").onSnapshot(d => {
         if (d.exists) {
-          if (d.data()?.lastAutoRestockDate) {
-            lastAutoRestockDate = d.data().lastAutoRestockDate;
-            localStorage.setItem("kc_last_autorestock_date", lastAutoRestockDate);
-          }
+          if (d.data()?.lastAutoRestockDate) { lastAutoRestockDate = d.data().lastAutoRestockDate; localStorage.setItem("kc_last_autorestock_date", lastAutoRestockDate); }
           if (Array.isArray(d.data()?.items) && d.data().items.length) {
-            products = d.data().items;
-            localStorage.setItem("kc_products", JSON.stringify(products));
+            products = d.data().items; localStorage.setItem("kc_products", JSON.stringify(products));
             renderCategories(); renderProducts(); if (isAdmin) renderAdmin();
           }
           if (currentUser?.isStaff) runDailyAutoRestock(false);
@@ -1999,7 +1985,11 @@
       }, () => {});
     }
 
-    function toggleInStockOnly() { inStockOnly = !inStockOnly; inStockToggleBtn.className = inStockOnly ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-2 text-[11px] font-bold text-emerald-200 shrink-0" : "rounded-xl bg-stone-900/90 border border-white/10 px-2.5 py-2 text-[11px] font-bold text-stone-300 shrink-0"; renderProducts(); }
+    function toggleInStockOnly() {
+      inStockOnly = !inStockOnly;
+      inStockToggleBtn.className = inStockOnly ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-2 text-[11px] font-bold text-emerald-200 shrink-0" : "rounded-xl bg-stone-900/90 border border-white/10 px-2.5 py-2 text-[11px] font-bold text-stone-300 shrink-0";
+      renderProducts();
+    }
     function clearSearch() { searchInput.value = ""; renderProducts(); }
     function saveLocal() { localStorage.setItem("kc_products", JSON.stringify(products)); localStorage.setItem("kc_cart", JSON.stringify(cart)); localStorage.setItem("kc_favorites", JSON.stringify([...favorites])); localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10))); }
     function toggleFav(id) { favorites.has(id) ? favorites.delete(id) : favorites.add(id); saveLocal(); renderProducts(); }
@@ -2013,12 +2003,10 @@
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
       const list = shopConfig.customBanner ? [shopConfig.customBanner, ...defaultBanners] : defaultBanners;
-      const b = list[bannerIndex % list.length];
-      bannerTitle.textContent = b.title; bannerSub.textContent = b.sub;
+      const b = list[bannerIndex % list.length]; bannerTitle.textContent = b.title; bannerSub.textContent = b.sub;
       bannerDots.innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-1 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-5 bg-amber-300' : 'w-1.5 bg-white/30'}"></span>`).join("");
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 5000);
-
     function renderCategories() {
       const cats = ["All", "♥ Saved", ...new Set(products.map(p => p.category || "Special Additions"))];
       if (!cats.includes(activeCategory)) activeCategory = "All";
@@ -2039,17 +2027,17 @@
       productGrid.innerHTML = list.map(p => {
         const cat = p.category || "Special Additions", avail = isProductAvailable(p), paused = (shopConfig.pausedCategories || []).includes(cat), ok = avail && isCategoryAvailable(cat, s), inC = cart.find(i => i.id === p.id);
         const lowBadge = avail && isQtyTracked(p) && p.stockQty <= lowT ? `<span class="text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.2 rounded">${p.stockQty} left</span>` : "";
-        const btn = !ok ? `<span class="text-[9px] bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded-lg">${!avail ? "Out" : (paused ? "Paused" : "Later")}</span>`
-          : inC ? `<div class="flex items-center gap-1"><button onclick="changeQty(${p.id},-1)" class="w-6 h-6 rounded-md bg-stone-800 font-bold text-xs">-</button><span class="font-mono text-xs font-bold text-amber-300 w-4 text-center">${inC.qty}</span><button onclick="addToCart(${p.id})" class="w-6 h-6 rounded-md bg-amber-400 text-stone-950 font-bold text-xs">+</button></div>`
-          : `<button onclick="addToCart(${p.id})" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">+ Add</button>`;
+        const btn = !ok ? `<span class="text-[9px] bg-red-950 text-red-300 border border-red-800 px-1.5 py-0.5 rounded-lg">${!avail ? "Out" : (paused ? "Paused" : "Later")}</span>` : inC ? `<div class="flex items-center gap-1"><button onclick="event.stopPropagation();changeQty(${p.id},-1)" class="w-6 h-6 rounded-md bg-stone-800 font-bold text-xs">-</button><span class="font-mono text-xs font-bold text-amber-300 w-4 text-center">${inC.qty}</span><button onclick="event.stopPropagation();addToCart(${p.id})" class="w-6 h-6 rounded-md bg-amber-400 text-stone-950 font-bold text-xs">+</button></div>` : `<button onclick="event.stopPropagation();addToCart(${p.id})" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">+ Add</button>`;
         return `<div class="surface menu-card rounded-2xl p-2.5 flex flex-col justify-between gap-2">
           <div>
             <div class="flex items-center justify-between gap-1">
               <span class="text-[9px] uppercase tracking-wider text-amber-300/90 font-bold truncate">${escapeHtml(cat)}</span>
-              <button onclick="toggleFav(${p.id})" class="text-xs leading-none ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-600'}">${favorites.has(p.id) ? '♥' : '♡'}</button>
+              <button onclick="event.stopPropagation();toggleFav(${p.id})" class="text-xs leading-none ${favorites.has(p.id) ? 'text-rose-400' : 'text-stone-600'}">${favorites.has(p.id) ? '♥' : '♡'}</button>
             </div>
-            <h3 class="font-bold text-xs leading-snug mt-1 line-clamp-2">${escapeHtml(p.name)}</h3>
-            ${p.itemsText ? `<p class="text-[9px] text-stone-400 line-clamp-1 mt-0.5">${escapeHtml(p.itemsText)}</p>` : ""}
+            <button type="button" onclick="openItemDetails(${p.id})" class="w-full text-left mt-1 group focus:outline-none">
+              <h3 class="font-bold text-xs leading-snug line-clamp-2 text-stone-100 group-hover:text-amber-300 transition-colors">${escapeHtml(p.name)}</h3>
+              ${p.itemsText ? `<p class="text-[9px] text-stone-400 line-clamp-1 mt-0.5">${escapeHtml(p.itemsText)} <span class="text-amber-300/80 font-semibold">• Details</span></p>` : ""}
+            </button>
           </div>
           <div class="flex items-center justify-between gap-1 pt-1">
             <div class="flex items-center gap-1.5"><span class="font-mono text-xs font-bold text-amber-300">₹${p.price}</span>${lowBadge}</div>
@@ -2069,7 +2057,11 @@
       ex ? ex.qty++ : cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: "" });
       saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart(); hapticTap("light");
     }
-    function editCartItemNote(id) { const it = cart.find(x => x.id === id); if (!it) return; const n = prompt(`Note for ${it.name} (e.g. Less spicy, No ice):`, it.note || ""); if (n !== null) { it.note = n.trim().slice(0, 60); saveLocal(); renderCart(); } }
+    function editCartItemNote(id) {
+      const it = cart.find(x => x.id === id); if (!it) return;
+      const n = prompt(`Note for ${it.name} (e.g. Less spicy, No ice):`, it.note || "");
+      if (n !== null) { it.note = n.trim().slice(0, 60); saveLocal(); renderCart(); }
+    }
     function changeQty(id, d) {
       const it = cart.find(x => x.id === id); if (!it) return;
       if (d > 0) {
@@ -2137,10 +2129,7 @@
     function renderCustomerHistory() {
       const box = document.getElementById("customerOrderHistory"), strip = document.getElementById("quickReorderStrip"), sum = document.getElementById("quickReorderSummary"), loy = document.getElementById("loyaltyBadge");
       if (loy) loy.textContent = `${customerOrderHistory.length % 5}/5 Stamps`;
-      if (strip && sum) {
-        strip.classList.toggle("hidden", !customerOrderHistory.length);
-        if (customerOrderHistory.length) sum.textContent = (customerOrderHistory[0].items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
-      }
+      if (strip && sum) { strip.classList.toggle("hidden", !customerOrderHistory.length); if (customerOrderHistory.length) sum.textContent = (customerOrderHistory[0].items || []).map(i => `${i.name} ×${i.qty}`).join(", "); }
       if (box) box.innerHTML = customerOrderHistory.slice(0, 5).map((h, i) => `<div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-2.5 py-1.5 gap-2"><div><span class="font-mono text-amber-300 font-bold">${escapeHtml(h.orderId)}</span> • <span class="font-mono">₹${escapeHtml(h.total)}</span></div><button onclick="reorderHistoryIndex(${i})" class="bg-amber-400 text-stone-950 font-bold px-2 py-0.5 rounded-lg text-[10px]">Reorder</button></div>`).join("") || `<p class="text-stone-500">No recent orders.</p>`;
     }
     function reorderHistoryIndex(i) { const h = customerOrderHistory[i]; if (!h?.items) return; cart = h.items.map(x => ({ ...x })); saveLocal(); updateCartBadge(); renderProducts(); openCart(); }
@@ -2164,20 +2153,19 @@
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
       if (!name || !phone) return showToast("Enter name & phone.", "rose");
-
       for (const item of cart) {
         const p = products.find(x => x.id === item.id);
         if (p && !isProductAvailable(p)) return showToast(`${p.name} is out of stock.`, "rose");
         if (p && isQtyTracked(p) && item.qty > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "rose");
       }
-
       const prevProductsSnapshot = JSON.parse(JSON.stringify(products));
       const orderBtn = document.getElementById("placeOrderBtn");
       try {
         orderBtn.disabled = true;
         let orderNum = 1;
-        try { orderNum = await getNextOrderNumber(); }
-        catch (_) {
+        try {
+          orderNum = await getNextOrderNumber();
+        } catch (_) {
           const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(1).get();
           const lastId = snap.empty ? "" : String(snap.docs[0].data().orderId || "");
           const match = lastId.match(/^KC-(\d+)$/);
@@ -2186,54 +2174,41 @@
         const orderId = `KC-${orderNum}`;
         const smartEta = estimateSmartEtaMinutes(cart, d.distanceKm || 0, isPickup);
         const upiRef = (document.getElementById("custUpiRef")?.value || "").trim();
-
         const data = {
           customerUid: auth?.currentUser?.uid, orderId, orderNumber: orderNum, name, phone, fulfillment: fulfillmentMode,
           address: isPickup ? "TAKEAWAY / PICKUP" : (document.getElementById("custAddress").value.trim() || `Pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`),
           notes: document.getElementById("custNotes").value.trim(), voiceNote: voiceNoteDataUrl || null,
-          payment: document.getElementById("custPayment").value, upiRef: upiRef || "", paymentVerified: false,
-          riderName: "", feedback: null,
+          payment: document.getElementById("custPayment").value, upiRef: upiRef || "", paymentVerified: false, riderName: "", feedback: null,
           items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee,
           location: isPickup ? null : customerCoords,
           distanceKm: isPickup ? 0 : (d.distanceKm !== null ? Number(d.distanceKm.toFixed(2)) : null),
-          total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`, createdAt: Date.now(), time: new Date().toLocaleString()
+          total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`,
+          createdAt: Date.now(), time: new Date().toLocaleString()
         };
-
         const ref = await db.collection("orders").add(data);
-
         let stockChanged = false;
         products = products.map(p => {
           const ordered = cart.find(i => i.id === p.id);
-          if (ordered && isQtyTracked(p)) {
-            stockChanged = true;
-            const nextQty = Math.max(0, p.stockQty - ordered.qty);
-            return { ...p, stockQty: nextQty, inStock: nextQty > 0 };
-          }
+          if (ordered && isQtyTracked(p)) { stockChanged = true; const nextQty = Math.max(0, p.stockQty - ordered.qty); return { ...p, stockQty: nextQty, inStock: nextQty > 0 }; }
           return p;
         });
-        if (stockChanged) {
-          saveLocal();
-          db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {});
-        }
-
+        if (stockChanged) { saveLocal(); db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {}); }
         activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id);
         customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
-        cart = []; appliedCoupon = null; clearVoiceNote(); document.getElementById("custNotes").value = "";
-        if (document.getElementById("custUpiRef")) document.getElementById("custUpiRef").value = "";
+        cart = []; appliedCoupon = null; clearVoiceNote(); document.getElementById("custNotes").value = ""; if (document.getElementById("custUpiRef")) document.getElementById("custUpiRef").value = "";
         saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
         renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); hapticTap("medium"); showToast(`Placed ${orderId}`, "emerald");
       } catch (e) {
         products = prevProductsSnapshot; saveLocal(); loadMenuFromFirestore(); renderProducts();
         showToast(e.message || "Checkout failed. Stock restored.", "rose");
+      } finally {
+        orderBtn.disabled = false;
       }
-      finally { orderBtn.disabled = false; }
     }
 
     function selectFeedbackStar(n) {
       selectedFeedbackStars = n;
-      document.querySelectorAll(".fb-star").forEach((el, idx) => {
-        el.className = `fb-star text-lg ${idx < n ? "text-amber-300" : "text-stone-500"}`;
-      });
+      document.querySelectorAll(".fb-star").forEach((el, idx) => { el.className = `fb-star text-lg ${idx < n ? "text-amber-300" : "text-stone-500"}`; });
     }
     async function submitOrderFeedback() {
       if (!activeCustomerOrderId || !selectedFeedbackStars) return showToast("Tap a star rating first.", "amber");
@@ -2251,27 +2226,19 @@
       const statusForStep = (o.fulfillment === "pickup" && o.status === "Out for Delivery") ? "Ready" : o.status;
       const steps = ["Pending", "Preparing", o.fulfillment === "pickup" ? "Ready" : "Out for Delivery", "Delivered"];
       const idx = steps.indexOf(statusForStep);
-      customerTracker.classList.remove("hidden"); trackerOrderId.textContent = o.orderId; trackerStatus.textContent = statusForStep;
-      trackerEta.textContent = o.eta ? `ETA ${o.eta}` : "";
+      customerTracker.classList.remove("hidden"); trackerOrderId.textContent = o.orderId; trackerStatus.textContent = statusForStep; trackerEta.textContent = o.eta ? `ETA ${o.eta}` : "";
       const riderTxt = o.riderName ? ` • Rider: ${o.riderName}` : "";
       trackerMessage.textContent = o.status === "Cancelled" ? `Cancelled: ${o.cancelReason || "out of stock"}` : (o.fulfillment === "pickup" ? "Takeaway order at counter." : `Delivery order in progress${riderTxt}.`);
       const upiId = (shopConfig.upiId || "").trim(), showUpi = upiId && o.payment === "UPI on Delivery" && o.status !== "Cancelled" && o.status !== "Delivered";
       trackerUpiPayBtn.classList.toggle("hidden", !showUpi);
       if (showUpi) { trackerUpiPayBtn.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Kulathinkara&am=${o.total}&cu=INR&tn=${o.orderId}`; trackerUpiPayLabel.textContent = `Pay ₹${o.total}`; }
       trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-4 bg-rose-950 border border-rose-700 rounded-lg p-1.5 text-rose-200 text-center">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-lg py-1 px-1 text-center border font-semibold truncate ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${s}</div>`).join("");
-
       const fbBox = document.getElementById("trackerFeedbackBox");
       if (fbBox) {
         const showFb = o.status === "Delivered";
         fbBox.classList.toggle("hidden", !showFb);
-        if (showFb && o.feedback?.stars) {
-          selectFeedbackStar(o.feedback.stars);
-          document.getElementById("feedbackSavedTag")?.classList.remove("hidden");
-          document.getElementById("feedbackNoteRow")?.classList.add("hidden");
-        } else if (showFb) {
-          document.getElementById("feedbackSavedTag")?.classList.add("hidden");
-          document.getElementById("feedbackNoteRow")?.classList.remove("hidden");
-        }
+        if (showFb && o.feedback?.stars) { selectFeedbackStar(o.feedback.stars); document.getElementById("feedbackSavedTag")?.classList.remove("hidden"); document.getElementById("feedbackNoteRow")?.classList.add("hidden"); }
+        else if (showFb) { document.getElementById("feedbackSavedTag")?.classList.add("hidden"); document.getElementById("feedbackNoteRow")?.classList.remove("hidden"); }
       }
     }
 
@@ -2281,8 +2248,7 @@
     function detachOrderListeners() { if (ordersUnsubscribe) ordersUnsubscribe(); if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); }
     function attachCustomerOrderTracker() { if (customerTrackerUnsubscribe) customerTrackerUnsubscribe(); if (db && activeCustomerOrderId) customerTrackerUnsubscribe = db.collection("orders").doc(activeCustomerOrderId).onSnapshot(d => d.exists && renderCustomerTracker({ docId: d.id, ...d.data() }), () => {}); }
     function attachOrderListeners() {
-      detachOrderListeners(); attachCustomerOrderTracker();
-      if (!currentUser?.isStaff) return;
+      detachOrderListeners(); attachCustomerOrderTracker(); if (!currentUser?.isStaff) return;
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(80).onSnapshot(snap => {
         liveBadge.textContent = "LIVE"; liveBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
@@ -2290,6 +2256,7 @@
         knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true; renderOrdersList(); renderStats();
       }, () => {});
     }
+
     function renderStats() {
       const valid = orders.filter(o => o.status !== "Cancelled");
       statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length;
@@ -2363,13 +2330,7 @@
     function closePriceModal() { priceModal.classList.add("hidden"); }
     function confirmEditPrice() { const p = products.find(x => x.id === pendingPriceProductId); if (p && +priceModalInput.value > 0) { p.price = +priceModalInput.value; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); } closePriceModal(); }
     function setCancelPreset(t) { cancelReasonInput.value = t; }
-    function openCancelModal(id) {
-      pendingCancelDocId = id;
-      cancelReasonInput.value = "";
-      const o = orders.find(x => x.docId === id);
-      if (cancelModalOrderLabel) cancelModalOrderLabel.textContent = o ? `${o.orderId} • ${o.name}` : "";
-      cancelModal.classList.remove("hidden");
-    }
+    function openCancelModal(id) { pendingCancelDocId = id; cancelReasonInput.value = ""; const o = orders.find(x => x.docId === id); if (cancelModalOrderLabel) cancelModalOrderLabel.textContent = o ? `${o.orderId} • ${o.name}` : ""; cancelModal.classList.remove("hidden"); }
     function closeCancelModal() { cancelModal.classList.add("hidden"); }
     async function confirmCancelOrder() {
       if (!pendingCancelDocId) return;
@@ -2384,15 +2345,12 @@
       closeCancelModal();
     }
     async function updateOrderStatus(id, s) { if (s === "Cancelled") return openCancelModal(id); await db.collection("orders").doc(id).update({ status: s, updatedAt: Date.now() }); showToast(`→ ${s}`, "emerald"); }
-
     function addProduct() {
-      const n = newProdName.value.trim(), pr = +newProdPrice.value;
-      if (!n || !pr) return;
+      const n = newProdName.value.trim(), pr = +newProdPrice.value; if (!n || !pr) return;
       const rawQty = document.getElementById("newProdStock")?.value.trim();
       const stockQty = rawQty === "" ? null : Math.max(0, parseInt(rawQty, 10));
       products.unshift({ id: Date.now(), name: n, price: pr, category: newProdCat.value.trim() || "Special Additions", inStock: stockQty === null ? true : stockQty > 0, stockQty, autoRestockQty: null });
-      saveLocal(); saveMenuToFirestore();
-      newProdName.value = newProdPrice.value = newProdCat.value = "";
+      saveLocal(); saveMenuToFirestore(); newProdName.value = newProdPrice.value = newProdCat.value = "";
       if (document.getElementById("newProdStock")) document.getElementById("newProdStock").value = "";
       renderAdmin(); renderCategories(); renderProducts();
     }
@@ -2424,8 +2382,7 @@
     }
     function restockAllProducts() {
       products = products.map(p => ({ ...p, inStock: true, stockQty: p.stockQty === 0 ? null : p.stockQty }));
-      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts();
-      showToast("All items restocked!", "emerald");
+      saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All items restocked!", "emerald");
     }
     function deleteProduct(id) { products = products.filter(x => x.id !== id); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderCategories(); renderProducts(); }
     async function deleteOrder(id) { if (confirm("Delete order?")) await db.collection("orders").doc(id).delete(); }
@@ -2450,24 +2407,21 @@
         const isUpi = String(o.payment || "").toLowerCase().includes("upi");
         const dup = isPossibleDuplicate(o);
         const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Order ${o.orderId} update`);
-
         const hasLoc = o.location && Number.isFinite(Number(o.location.lat)) && Number.isFinite(Number(o.location.lng));
         const oLat = hasLoc ? Number(o.location.lat) : null;
         const oLng = hasLoc ? Number(o.location.lng) : null;
         const distVal = hasLoc ? (o.distanceKm ?? calculateDistanceKm(getShopLat(), getShopLng(), oLat, oLng).toFixed(1)) : null;
         const mapsViewUrl = hasLoc ? `https://www.google.com/maps/search/?api=1&query=${oLat},${oLng}` : "";
         const mapsNavUrl = hasLoc ? `https://www.google.com/maps/dir/?api=1&origin=${getShopLat()},${getShopLng()}&destination=${oLat},${oLng}&travelmode=driving` : "";
-        const gpsBlock = hasLoc
-          ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
-              <span class="bg-sky-950/80 border border-sky-500/35 text-sky-200 font-mono px-2 py-0.5 rounded-lg">📍 ${distVal} km (${oLat.toFixed(4)}, ${oLng.toFixed(4)})</span>
-              <a href="${mapsViewUrl}" target="_blank" rel="noopener" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold px-2 py-0.5 rounded-lg">Map</a>
-              <a href="${mapsNavUrl}" target="_blank" rel="noopener" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2 py-0.5 rounded-lg">🧭 Nav</a>
-              <button onclick="copyCoords(${oLat},${oLng})" class="bg-stone-800 border border-white/10 text-stone-300 px-1.5 py-0.5 rounded-lg">Copy</button>
-            </div>`
-          : "";
-
+        const gpsBlock = hasLoc ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
+          <span class="bg-sky-950/80 border border-sky-500/35 text-sky-200 font-mono px-2 py-0.5 rounded-lg">📍 ${distVal} km (${oLat.toFixed(4)}, ${oLng.toFixed(4)})</span>
+          <a href="${mapsViewUrl}" target="_blank" rel="noopener" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold px-2 py-0.5 rounded-lg">Map</a>
+          <a href="${mapsNavUrl}" target="_blank" rel="noopener" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2 py-0.5 rounded-lg">🧭 Nav</a>
+          <button onclick="copyCoords(${oLat},${oLng})" class="bg-stone-800 border border-white/10 text-stone-300 px-1.5 py-0.5 rounded-lg">Copy</button>
+        </div>` : "";
         const riderRow = o.fulfillment !== "pickup" && riders.length && o.status !== "Cancelled" && o.status !== "Delivered"
-          ? `<div class="flex flex-wrap gap-1 items-center pt-0.5 text-[9px]"><span class="text-stone-400">Rider:</span>${riders.map(r => `<button onclick="assignRider('${o.docId}','${escapeHtml(r).replace(/'/g,"\\'")}')" class="px-1.5 py-0.5 rounded border ${o.riderName === r ? "bg-amber-400 text-stone-950 border-amber-300 font-bold" : "bg-stone-900 text-stone-300 border-white/10"}">${escapeHtml(r)}</button>`).join("")}</div>` : "";
+          ? `<div class="flex flex-wrap gap-1 items-center pt-0.5 text-[9px]"><span class="text-stone-400">Rider:</span>${riders.map(r => `<button onclick="assignRider('${o.docId}','${escapeHtml(r).replace(/'/g,"\\'")}')" class="px-1.5 py-0.5 rounded border ${o.riderName === r ? "bg-amber-400 text-stone-950 border-amber-300 font-bold" : "bg-stone-900 text-stone-300 border-white/10"}">${escapeHtml(r)}</button>`).join("")}</div>`
+          : "";
         return `<div class="rounded-2xl border ${o.status === "Pending" ? "border-red-500/70 bg-red-950/15" : "border-white/10 bg-stone-950/90"} p-3 space-y-1.5 text-xs">
           <div class="flex justify-between items-center font-bold gap-1 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -2508,7 +2462,6 @@
       const lowCount = products.filter(p => isQtyTracked(p) && p.stockQty > 0 && p.stockQty <= lowT).length;
       const navBadge = document.getElementById("lowStockNavBadge");
       if (navBadge) { navBadge.textContent = String(lowCount); navBadge.classList.toggle("hidden", lowCount === 0); }
-
       adminProductList.innerHTML = products.map(p => {
         const tracked = isQtyTracked(p), avail = isProductAvailable(p), isLow = tracked && p.stockQty <= lowT;
         return `<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-b border-white/5 pb-1.5 text-xs ${isLow ? "bg-rose-950/15 px-1.5 rounded-lg" : ""}">
@@ -2519,11 +2472,9 @@
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button onclick="adjustProductStock(${p.id},-1)" title="-1 stock" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">-</button>
-            <input type="number" min="0" value="${tracked ? p.stockQty : ''}" placeholder="∞" onchange="setProductStockQty(${p.id}, this.value)"
-              class="w-10 text-center rounded bg-stone-950 border border-white/10 py-0.5 text-[10px] font-mono text-amber-200" />
+            <input type="number" min="0" value="${tracked ? p.stockQty : ''}" placeholder="∞" onchange="setProductStockQty(${p.id}, this.value)" class="w-10 text-center rounded bg-stone-950 border border-white/10 py-0.5 text-[10px] font-mono text-amber-200" />
             <button onclick="adjustProductStock(${p.id},1)" title="+1 stock" class="w-5 h-5 rounded bg-stone-800 border border-white/10 text-[10px] font-bold">+</button>
-            <input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ''}" placeholder="Auto" title="Daily Auto-Restock Qty" onchange="setProductAutoRestockQty(${p.id}, this.value)"
-              class="w-11 text-center rounded bg-stone-950 border border-sky-500/30 py-0.5 text-[10px] font-mono text-sky-300" />
+            <input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ''}" placeholder="Auto" title="Daily Auto-Restock Qty" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center rounded bg-stone-950 border border-sky-500/30 py-0.5 text-[10px] font-mono text-sky-300" />
             <button onclick="setProductStockQty(${p.id}, '')" title="Unlimited" class="text-[10px] bg-stone-900 text-emerald-300 border border-white/10 px-1.5 py-0.5 rounded font-mono">∞</button>
             <button onclick="openPriceModal(${p.id})" class="text-[10px] bg-amber-950 text-amber-300 px-1.5 py-0.5 rounded">₹</button>
             <button onclick="toggleStock(${p.id})" class="text-[10px] px-2 py-0.5 rounded ${avail ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}">${avail ? 'In' : 'Out'}</button>
@@ -2532,8 +2483,8 @@
         </div>`;
       }).join("");
     }
-    function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); applySavedProfileToInputs(); updateAccountButtonLabel(); if (customerCoords) persistCustomerPin(customerCoords); }
 
+    function renderAllCustomer() { renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); syncAllDynamicCopy(); renderCustomerHistory(); applySavedProfileToInputs(); updateAccountButtonLabel(); if (customerCoords) persistCustomerPin(customerCoords); }
     syncSoundUI(); renderAllCustomer(); initCapacitorBridge(); initAuthAndListeners(); loadShopConfigFromFirestore();
     if ("speechSynthesis" in window) { refreshVoiceList(); speechSynthesis.onvoiceschanged = refreshVoiceList; }
     if ("serviceWorker" in navigator && !isNativeApk()) window.addEventListener("load", () => navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {}));
