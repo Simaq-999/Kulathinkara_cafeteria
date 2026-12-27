@@ -46,6 +46,7 @@ jobs:
           p = Path("capacitor.config.json")
           cfg = json.loads(p.read_text(encoding="utf-8"))
           cfg["webDir"] = "www"
+          cfg.setdefault("android", {})["webContentsDebuggingEnabled"] = True
           p.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
           '
           fi
@@ -67,8 +68,16 @@ jobs:
         run: |
           cat <<'PYEOF' > patch_android.py
           from pathlib import Path
+          import json
           import os
           import re
+
+          # 0. Ensure WebView debugging is enabled in capacitor.config.json
+          cap_cfg = Path("capacitor.config.json")
+          if cap_cfg.exists():
+              cfg = json.loads(cap_cfg.read_text(encoding="utf-8"))
+              cfg.setdefault("android", {})["webContentsDebuggingEnabled"] = True
+              cap_cfg.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
           # 1. POST_NOTIFICATIONS permission
           manifest = Path("android/app/src/main/AndroidManifest.xml")
