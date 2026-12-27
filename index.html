@@ -2594,7 +2594,7 @@
     function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); renderCustomerHistory(); }
 
     syncNetworkBanner(); initCapacitorBridge(); loadShopConfigFromFirestore(); applySavedProfileToInputs(); updateAccountButtonLabel(); renderAllCustomer(); initAuthAndListeners();
-    if ("serviceWorker" in navigator && !isNativeApk()) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    if ("serviceWorker" in navigator && !isNativeApk()) window.addEventListener("load", () => navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {}));
     splashTimer = setTimeout(() => dismissSplash(false), 1600);
   </script>
 </body>
