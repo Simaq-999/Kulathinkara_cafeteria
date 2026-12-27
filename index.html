@@ -342,7 +342,7 @@
         <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
       </div>
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="headerStaffQuickBtn" onclick="toggleView()" class="hidden shrink-0 whitespace-nowrap bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg">Staff</button>
+        <button id="headerStaffQuickBtn" onclick="handleStaffQuickAction()" class="shrink-0 whitespace-nowrap bg-stone-800/90 text-emerald-300 border border-emerald-500/30 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg">Staff</button>
         <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800/90 text-amber-200 text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-1.5 rounded-lg border border-white/10 max-w-[46px] sm:max-w-[84px] truncate shrink-0">Sign In</button>
         <button onclick="openCart()" class="bg-amber-400 text-stone-950 text-[11px] sm:text-xs font-extrabold px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap">
           <span>Cart</span>
@@ -352,7 +352,7 @@
       </div>
     </div>
     <div id="headerMoreDrawer" class="hidden max-w-5xl mx-auto px-3 pb-2.5 pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-      <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();" class="hidden whitespace-nowrap bg-emerald-500/20 text-emerald-200 font-bold py-1.5 rounded-lg border border-emerald-400/40">Staff Panel</button>
+      <button id="toggleAdminBtn" onclick="handleStaffQuickAction(); closeHeaderDrawer();" class="whitespace-nowrap bg-emerald-500/20 text-emerald-200 font-bold py-1.5 rounded-lg border border-emerald-400/40">Staff Login</button>
       <button id="installAppBtn" onclick="installWebApp(); closeHeaderDrawer();" class="bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">＋ Add Shortcut</button>
       <button type="button" onclick="openShareModal(); closeHeaderDrawer();" class="bg-stone-800 text-emerald-200 font-bold py-1.5 rounded-lg border border-emerald-500/30">📤 Share</button>
       <button type="button" onclick="openMapPicker(); closeHeaderDrawer();" class="bg-stone-800 text-amber-200 font-bold py-1.5 rounded-lg border border-white/10">📍 Pin Location</button>
@@ -897,6 +897,7 @@
     const SOUND_PREF_KEY = "kc_sound_enabled", AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
     const SAVED_PINS_KEY = "kc_saved_pins", WEBSITE_URL = "https://simaq-999.github.io/Kulathinkara_cafeteria/";
     const PENDING_FCM_TOKEN_KEY = "kc_pending_fcm_token";
+    const CACHED_STAFF_KEY = "kc_cached_staff_role";
     const DEFAULT_NTFY_TOPIC = "kulathinkara-orders-9x7m4k";
     const DEFAULT_SHOP_LOCATION = { lat: 12.50754, lng: 75.09589, address: "Kulathinkara Cafeteria, Bovikanam, Kasaragod, PO Muliyar, Kerala" };
     const POPULAR_ITEM_NAMES = ["al faham", "shawarma", "avil milk", "sharjah shake", "cold coffee", "oreo shake", "fresh lime"];
@@ -928,6 +929,20 @@
     function getISTDateKey() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
       return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
+    }
+
+    function handleStaffQuickAction() {
+      if (currentUser?.isStaff) {
+        toggleView();
+        return;
+      }
+      openStartupLoginModal();
+      setAuthFeedback(
+        currentUser?.email
+          ? `Signed in as ${currentUser.email}. Log out and sign in with your Staff/Dev email to open the Staff Panel.`
+          : "Sign in with your Staff or Dev email to access the Staff Panel.",
+        "warn"
+      );
     }
 
     function toIso88591Header(value, fallback = "") {
@@ -962,10 +977,7 @@
             data: safeBody
           });
           if (resp && resp.status >= 200 && resp.status < 300) return true;
-          devLog(`ntfy native HTTP ${resp?.status}`);
-        } catch (err) {
-          devLog(`ntfy native POST failed: ${err?.message || err}`);
-        }
+        } catch (_) {}
       }
 
       try {
@@ -980,10 +992,7 @@
           body: safeBody
         });
         if (res.ok) return true;
-        devLog(`ntfy HTTP ${res.status}`);
-      } catch (err) {
-        devLog(`ntfy header POST failed: ${err?.message || err}`);
-      }
+      } catch (_) {}
 
       try {
         const urlWithTitle = `${endpoint}?title=${encodeURIComponent(safeTitle)}&priority=${encodeURIComponent(safePriority)}&tags=${encodeURIComponent(safeTags)}`;
@@ -992,10 +1001,7 @@
           body: safeBody
         });
         if (res.ok) return true;
-        devLog(`ntfy fallback HTTP ${res.status}`);
-      } catch (err) {
-        devLog(`ntfy fallback failed: ${err?.message || err}`);
-      }
+      } catch (_) {}
 
       return false;
     }
@@ -1105,7 +1111,6 @@
       );
     }
 
-    // Item & Combo Detail Modal
     function selectDetailPref(pref) {
       activeDetailPref = pref;
       document.querySelectorAll(".detail-pref-chip").forEach(btn => {
@@ -1462,9 +1467,7 @@
           lights: true,
           lightColor: "#f59e0b"
         });
-      } catch (e) {
-        console.warn("createChannel error:", e);
-      }
+      } catch (_) {}
     }
 
     async function requestAllNotificationPermissions() {
@@ -2034,7 +2037,11 @@
         setChangePassFeedback("Updated!", "ok");
       } catch (e) { setChangePassFeedback(e.message, "err"); } finally { changePassInFlight = false; syncAuthControls(); }
     }
-    async function signOutUserAccount() { disconnectNtfyStream(); turnOffSoundCompletely(false); staffOnShift = false; orders = []; initialLoadDone = false; knownOrderIds.clear(); updateDocumentTitleBadge(); setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber"); }
+    async function signOutUserAccount() {
+      localStorage.removeItem(CACHED_STAFF_KEY);
+      disconnectNtfyStream(); turnOffSoundCompletely(false); staffOnShift = false; orders = []; initialLoadDone = false; knownOrderIds.clear();
+      updateDocumentTitleBadge(); setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber");
+    }
     async function sendStaffPasswordReset() {
       const e = normalizeEmail(document.getElementById("staffEmailInput").value || currentUser?.email);
       if (!e) return setAuthFeedback("Enter email first.", "warn");
@@ -2045,9 +2052,27 @@
       auth.onAuthStateChanged(async user => {
         if (!user) { disconnectNtfyStream(); currentUser = null; detachOrderListeners(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (_) {} return; }
         if (user.isAnonymous) { disconnectNtfyStream(); currentUser = { uid: user.uid, role: "customer", isStaff: false }; flushPendingFcmToken(user.uid); updateAuthUI(); loadMenuFromFirestore(); attachCustomerOrderTracker(); return; }
+
+        const cached = JSON.parse(localStorage.getItem(CACHED_STAFF_KEY) || "null");
+        if (cached && cached.uid === user.uid && cached.isStaff) {
+          currentUser = { uid: user.uid, email: user.email, role: cached.role || "staff", isStaff: true };
+          updateAuthUI();
+        }
+
         let role = "customer", isStaff = false;
-        try { const d = await db.collection("staffUsers").doc(user.uid).get(); if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = !!d.data().onShift; } } catch (_) {}
+        try {
+          const d = await db.collection("staffUsers").doc(user.uid).get();
+          if (d.exists) {
+            role = d.data().role || "staff";
+            isStaff = role === "staff" || role === "dev";
+            staffOnShift = !!d.data().onShift;
+          }
+        } catch (_) {}
         if (await isEmailAllowlisted(user.email)) { isStaff = true; if (role === "customer") role = "staff"; }
+
+        if (isStaff) localStorage.setItem(CACHED_STAFF_KEY, JSON.stringify({ uid: user.uid, role, isStaff: true }));
+        else localStorage.removeItem(CACHED_STAFF_KEY);
+
         currentUser = { uid: user.uid, email: user.email, role, isStaff };
         flushPendingFcmToken(user.uid);
         renderShiftUI(); updateAuthUI(); attachAllowlistListener(); loadMenuFromFirestore(); attachOrderListeners();
@@ -2059,12 +2084,18 @@
       const qBtn = document.getElementById("headerStaffQuickBtn");
       const dBtn = document.getElementById("toggleAdminBtn");
       if (qBtn) {
-        qBtn.classList.toggle("hidden", !s);
-        qBtn.textContent = isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff");
+        qBtn.classList.remove("hidden");
+        if (s) {
+          qBtn.className = "shrink-0 whitespace-nowrap bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg";
+          qBtn.textContent = isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff");
+        } else {
+          qBtn.className = "shrink-0 whitespace-nowrap bg-stone-800/90 text-emerald-300 border border-emerald-500/30 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg";
+          qBtn.textContent = "Staff";
+        }
       }
       if (dBtn) {
-        dBtn.classList.toggle("hidden", !s || isAdmin);
-        dBtn.textContent = "Staff Panel";
+        dBtn.classList.toggle("hidden", isAdmin);
+        dBtn.textContent = s ? "Staff Panel" : "Staff Login";
       }
       document.getElementById("devTabBtn")?.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = s ? `${currentUser.email} • ${currentUser.role.toUpperCase()}` : "Customer";
@@ -2323,8 +2354,7 @@
     function setViewAdmin(show) {
       if (show && !currentUser?.isStaff) return showToast("Staff login required.", "rose");
       isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
-      toggleAdminBtn.classList.toggle("hidden", !currentUser?.isStaff || isAdmin);
-      const qBtn = document.getElementById("headerStaffQuickBtn"); if (qBtn) qBtn.textContent = isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff");
+      updateAuthUI();
       updateFloatingCartBar(); if (isAdmin) { syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
     function toggleView() { setViewAdmin(!isAdmin); }
@@ -2653,89 +2683,102 @@
       renderAdmin(); renderCategories(); renderProducts();
     }
     function setProductStockQty(id, val) { const p = products.find(x => x.id === id); if (!p) return; const str = String(val ?? "").trim(); if (str === "") { p.stockQty = null; p.inStock = true; } else { const q = Math.max(0, parseInt(str, 10) || 0); p.stockQty = q; p.inStock = q > 0; } saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
-    function setProductAutoRestockQty(id, val) { const p = products.find(x => x.id === id); if (!p) return; const str = String(val ?? "").trim(); p.autoRestockQty = str === "" ? null : Math.max(1, parseInt(str, 10) || 1); saveLocal(); saveMenuToFirestore(); renderAdmin(); showToast(p.autoRestockQty ? `${p.name}: Auto-restock ${p.autoRestockQty}/day` : `${p.name}: Auto-restock off`, "emerald"); }
-    function adjustProductStock(id, delta) { const p = products.find(x => x.id === id); if (!p) return; const base = isQtyTracked(p) ? p.stockQty : (p.inStock ? 10 : 0); const next = Math.max(0, base + delta); p.stockQty = next; p.inStock = next > 0; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
-    function toggleStock(id) { const p = products.find(x => x.id === id); if (!p) return; p.inStock = !p.inStock; if (p.inStock && p.stockQty === 0) p.stockQty = null; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
-    function restockAllProducts() { products = products.map(p => ({ ...p, inStock: true, stockQty: p.stockQty === 0 ? null : p.stockQty })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All items restocked!", "emerald"); }
+    function setProductAutoRestockQty(id, val) { const p = products.find(x => x.id === id); if (!p) return; const str = String(val ?? "").trim(); p.autoRestockQty = str === "" ? null : Math.max(1, parseInt(str, 10) || 1); saveLocal(); saveMenuToFirestore(); renderAdmin(); showToast(p.autoRestockQty ? `Daily auto-restock set to ${p.autoRestockQty}` : "Auto-restock cleared", "sky"); }
+    function toggleStock(id) { const p = products.find(x => x.id === id); if (p) { p.inStock = !p.inStock; if (p.inStock && isQtyTracked(p) && p.stockQty === 0) p.stockQty = p.autoRestockQty || 1; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); } }
+    function restockAllProducts() { products = products.map(p => ({ ...p, inStock: true, stockQty: isQtyTracked(p) ? (p.autoRestockQty || Math.max(10, p.stockQty || 10)) : null })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("All restocked!", "emerald"); }
     function deleteProduct(id) { products = products.filter(x => x.id !== id); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderCategories(); renderProducts(); }
-    async function deleteOrder(id) { if (confirm("Delete order?")) await db.collection("orders").doc(id).delete(); }
-
-    function isPossibleDuplicate(o) {
-      if (!o?.phone || !o?.createdAt) return false;
-      const norm = normalizePhone(o.phone);
-      return orders.some(x => x.docId !== o.docId && normalizePhone(x.phone) === norm && Math.abs((x.createdAt || 0) - o.createdAt) <= 10 * 60 * 1000);
-    }
 
     function renderOrdersList() {
       const q = (orderSearchInput?.value || "").toLowerCase();
-      const filtered = orders.filter(o => {
-        const matchF = orderFilter === "all" ? true : orderFilter === "active" ? (o.status !== "Delivered" && o.status !== "Cancelled") : o.status === orderFilter;
-        return matchF && `${o.orderId} ${o.name} ${o.phone} ${o.riderName || ""} ${o.upiRef || ""}`.toLowerCase().includes(q);
-      });
-      const pages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE)); orderPage = Math.min(orderPage, pages);
-      const slice = filtered.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE);
-      adminOrderList.innerHTML = slice.map(o => {
-        const loc = o.location?.lat ? `<div class="flex flex-wrap gap-1.5 mt-1"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.location.lat},${o.location.lng}" class="text-sky-400 underline text-[10px]">Map</a><button onclick="copyCoords(${o.location.lat},${o.location.lng})" class="text-[10px] text-amber-200 bg-stone-900 border border-white/10 px-1.5 py-0.5 rounded">Copy GPS</button></div>` : "";
-        const voiceSrc = safeAudioSrc(o.voiceNote), voice = voiceSrc ? `<audio controls src="${voiceSrc}" class="w-full h-7 mt-1"></audio>` : "";
-        const riders = shopConfig.riders || [];
-        const riderSelect = `<select onchange="assignRider('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1 text-[10px] text-amber-200"><option value="">Rider...</option>${riders.map(r => `<option value="${escapeHtml(r)}" ${o.riderName === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select>`;
-        const isUpi = String(o.payment || "").toLowerCase().includes("upi");
-        const upiBadge = isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${o.paymentVerified ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-orange-950 text-orange-200 border-orange-600"}">${o.paymentVerified ? "✓ UPI Paid" : "Verify UPI"}</button>` : "";
-        const dupBadge = isPossibleDuplicate(o) ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">DUP?</span>` : "";
-        const fbBadge = o.feedback?.stars ? `<span class="text-[9px] font-mono text-amber-300">${"★".repeat(o.feedback.stars)}</span>` : "";
-        return `<div class="bg-stone-950 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
-          <div class="flex justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-amber-300">${escapeHtml(o.orderId)}</span><span class="font-semibold">${escapeHtml(o.name)}</span>${dupBadge}${fbBadge}</div><span class="font-mono font-bold text-emerald-300">₹${o.total}</span></div>
-          <p class="text-[11px] text-stone-400">${escapeHtml(o.phone)} • ${escapeHtml(o.payment)}${o.upiRef ? ` <span class="font-mono text-emerald-300">(${escapeHtml(o.upiRef)})</span>` : ""} • ${escapeHtml(o.address)}</p>
-          <p class="text-[11px]">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` <span class="text-amber-300">[${escapeHtml(i.note)}]</span>` : ""}`).join(", ")}</p>
-          ${o.notes ? `<p class="text-[10px] text-amber-200">Note: ${escapeHtml(o.notes)}</p>` : ""}${o.feedback?.note ? `<p class="text-[10px] text-emerald-300">Review: "${escapeHtml(o.feedback.note)}"</p>` : ""}${loc}${voice}
-          <div class="flex flex-wrap gap-1.5 pt-1 items-center">
-            <select onchange="updateOrderStatus('${o.docId}',this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1 text-[11px]">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
-            ${riderSelect}${upiBadge}
-            <button onclick="printKitchenTicket('${o.docId}')" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold px-2 py-1 rounded-lg">Print</button>
-            <button onclick="deleteOrder('${o.docId}')" class="text-[10px] text-rose-400 ml-auto">Del</button>
-          </div>
-        </div>`;
-      }).join("") || `<p class="text-stone-400 text-xs text-center py-4">No orders.</p>`;
+      const filtered = orders.filter(o => (orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Pending" || o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter) && `${o.orderId} ${o.name} ${o.phone} ${o.riderName || ""} ${o.upiRef || ""}`.toLowerCase().includes(q));
+      const pages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE));
+      if (orderPage > pages) orderPage = pages;
+      const pageItems = filtered.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE);
       orderPaginationBar.classList.toggle("hidden", filtered.length <= ORDERS_PER_PAGE);
       orderPageInfo.textContent = `${orderPage}/${pages}`; prevOrderPageBtn.disabled = orderPage <= 1; nextOrderPageBtn.disabled = orderPage >= pages;
+      const riders = shopConfig.riders || [];
+      adminOrderList.innerHTML = pageItems.map(o => {
+        const waTxt = encodeURIComponent(`Hi ${o.name}, your Kulathinkara Cafeteria order ${o.orderId} (₹${o.total}) is ${o.status}!`);
+        const phoneDigits = normalizePhone(o.phone);
+        const isUpi = String(o.payment || "").toLowerCase().includes("upi");
+        const hasPin = o.location && Number.isFinite(Number(o.location.lat)) && Number.isFinite(Number(o.location.lng));
+        const latNum = hasPin ? Number(o.location.lat) : null, lngNum = hasPin ? Number(o.location.lng) : null;
+        const mapsNavUrl = hasPin ? `https://www.google.com/maps/dir/?api=1&origin=${getShopLat()},${getShopLng()}&destination=${latNum},${lngNum}&travelmode=driving` : "";
+        const mapsViewUrl = hasPin ? `https://www.google.com/maps/search/?api=1&query=${latNum},${lngNum}` : "";
+        const pinSection = hasPin
+          ? `<div class="rounded-xl bg-sky-950/50 border border-sky-400/30 p-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold text-sky-300">📍 Pinned Gate ${o.distanceKm != null ? `(${o.distanceKm} km)` : ""}${o.location.accuracy ? ` • ±${o.location.accuracy}m` : ""}</p>
+                <p class="text-[10px] font-mono text-stone-300">${latNum.toFixed(5)}, ${lngNum.toFixed(5)}</p>
+              </div>
+              <div class="flex gap-1.5 text-[10px] font-bold shrink-0">
+                <a href="${mapsNavUrl}" target="_blank" rel="noopener" class="bg-sky-400 text-stone-950 px-2.5 py-1 rounded-lg">🧭 Navigate</a>
+                <a href="${mapsViewUrl}" target="_blank" rel="noopener" class="bg-stone-800 border border-white/10 text-sky-200 px-2 py-1 rounded-lg">Map</a>
+                <button type="button" onclick="copyCoords(${latNum},${lngNum})" class="bg-stone-800 border border-white/10 text-amber-200 px-2 py-1 rounded-lg">Copy</button>
+              </div>
+            </div>`
+          : (o.fulfillment !== "pickup" ? `<p class="text-[10px] text-amber-300/80 font-mono">⚠ No GPS pin attached (text address only)</p>` : "");
+
+        return `<div class="bg-stone-950/95 border border-white/10 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs font-bold text-amber-300">${escapeHtml(o.orderId)}</span> • <span class="font-bold text-xs">${escapeHtml(o.name)}</span> <span class="text-[11px] font-mono text-stone-400">${escapeHtml(o.phone)}</span>
+              <p class="text-[10px] text-stone-400 mt-0.5">${escapeHtml(o.address)}</p>
+            </div>
+            <span class="font-mono text-xs font-bold text-emerald-300 shrink-0">₹${o.total}</span>
+          </div>
+          ${pinSection}
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-stone-900 border border-white/10 font-mono">${escapeHtml(o.payment)}</span>
+            ${isUpi ? `<button onclick="togglePaymentVerified('${o.docId}',${!o.paymentVerified})" class="px-2 py-0.5 rounded font-bold ${o.paymentVerified ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40" : "bg-orange-500/20 text-orange-200 border border-orange-400/40"}">${o.paymentVerified ? "✓ UPI Paid" : "Mark UPI Paid"}</button>` : ""}
+            ${o.upiRef ? `<span class="font-mono text-emerald-300 bg-emerald-950/70 px-1.5 py-0.5 rounded">UTR: ${escapeHtml(o.upiRef)}</span>` : ""}
+            ${o.fulfillment !== "pickup" ? `<select onchange="assignRider('${o.docId}',this.value)" class="bg-stone-900 border border-white/10 rounded px-1.5 py-0.5 text-amber-200"><option value="">Assign Rider</option>${riders.map(r => `<option value="${escapeHtml(r)}" ${o.riderName === r ? "selected" : ""}>🛵 ${escapeHtml(r)}</option>`).join("")}</select>` : ""}
+          </div>
+          <div class="text-[11px] text-stone-200 bg-stone-900/80 rounded-lg p-2 space-y-0.5">${(o.items || []).map(i => `<div class="flex justify-between"><span>${i.qty}× ${escapeHtml(i.name)} ${i.note ? `<span class="text-amber-300">[${escapeHtml(i.note)}]</span>` : ""}</span><span class="font-mono">₹${i.price * i.qty}</span></div>`).join("")}</div>
+          ${o.notes ? `<p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-lg px-2 py-1">Note: ${escapeHtml(o.notes)}</p>` : ""}
+          ${safeAudioSrc(o.voiceNote) ? `<audio controls src="${safeAudioSrc(o.voiceNote)}" class="w-full h-7"></audio>` : ""}
+          ${o.feedback?.stars ? `<p class="text-[10px] text-amber-300 font-mono">Customer Rating: ${"★".repeat(o.feedback.stars)} ${o.feedback.note ? `— "${escapeHtml(o.feedback.note)}"` : ""}</p>` : ""}
+          <div class="flex flex-wrap gap-1 text-[10px]">
+            ${["Pending", "Preparing", "Out for Delivery", "Delivered", "Cancelled"].map(st => `<button onclick="updateOrderStatus('${o.docId}','${st}')" class="px-2 py-1 rounded-lg font-semibold ${o.status === st ? "bg-amber-400 text-stone-950 font-bold" : "bg-stone-800 text-stone-300"}">${st === "Out for Delivery" ? "Out" : st}</button>`).join("")}
+            <button onclick="printKitchenTicket('${o.docId}')" class="px-2 py-1 rounded-lg bg-stone-800 text-amber-200 font-bold">🖨️</button>
+            ${phoneDigits ? `<a href="tel:+${phoneDigits}" class="px-2 py-1 rounded-lg bg-sky-950 text-sky-200 font-bold">📞</a><a href="https://wa.me/${phoneDigits}?text=${waTxt}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-emerald-950 text-emerald-200 font-bold">WA</a>` : ""}
+          </div>
+        </div>`;
+      }).join("") || `<p class="text-xs text-stone-400 text-center py-6">No matching orders.</p>`;
     }
 
     function renderAdmin() {
-      renderOrdersList(); renderStats(); renderBulkCatStockBar(); renderShiftReportsHistory();
+      renderOrdersList(); renderStats(); renderBulkCatStockBar();
       const lowT = shopConfig.lowStockThreshold ?? 3;
-      const lowCount = products.filter(p => !isProductAvailable(p) || (isQtyTracked(p) && p.stockQty <= lowT)).length;
+      const lowCount = products.filter(p => !p.inStock || (isQtyTracked(p) && p.stockQty <= lowT)).length;
       const lowBadge = document.getElementById("lowStockNavBadge");
       if (lowBadge) { lowBadge.textContent = String(lowCount); lowBadge.classList.toggle("hidden", lowCount === 0); }
       adminProductList.innerHTML = products.map(p => {
-        const tracked = isQtyTracked(p), avail = isProductAvailable(p), isLow = tracked && p.stockQty <= lowT;
-        const autoVal = hasAutoRestock(p) ? p.autoRestockQty : "";
-        return `<div class="bg-stone-950 border ${isLow ? "border-amber-400/50" : "border-white/10"} rounded-xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="min-w-0 flex-1"><p class="font-semibold truncate">${escapeHtml(p.name)} <span class="font-mono text-amber-300">₹${p.price}</span></p><p class="text-[10px] text-stone-400">${escapeHtml(p.category || "Special Additions")} • ${!avail ? `<span class="text-rose-400 font-bold">Out</span>` : (tracked ? `<span class="${isLow ? "text-amber-300 font-bold" : "text-emerald-300"} font-mono">${p.stockQty} left</span>` : `<span class="text-emerald-300">∞</span>`)}</p></div>
-          <div class="flex items-center gap-1 text-[10px] flex-wrap">
-            <button onclick="adjustProductStock(${p.id},-1)" class="w-6 h-6 rounded bg-stone-900 border border-white/10 font-bold">-</button>
-            <input type="number" min="0" value="${tracked ? p.stockQty : ""}" placeholder="∞" onchange="setProductStockQty(${p.id},this.value)" title="Live stock qty" class="w-11 text-center bg-stone-900 border border-white/10 rounded py-1 font-mono text-amber-200" />
-            <button onclick="adjustProductStock(${p.id},1)" class="w-6 h-6 rounded bg-stone-900 border border-white/10 font-bold">+</button>
-            <input type="number" min="1" value="${autoVal}" placeholder="Auto" onchange="setProductAutoRestockQty(${p.id},this.value)" title="Daily IST auto-restock qty" class="w-12 text-center bg-stone-900 border border-sky-500/30 rounded py-1 font-mono text-sky-300" />
-            <button onclick="openPriceModal(${p.id})" class="bg-stone-800 px-2 py-1 rounded">₹</button>
-            <button onclick="toggleStock(${p.id})" class="px-2 py-1 rounded font-bold ${avail ? "bg-emerald-950 text-emerald-300" : "bg-red-950 text-red-300"}">${avail ? "In" : "Out"}</button>
-            <button onclick="deleteProduct(${p.id})" class="text-rose-400 px-1">✕</button>
+        const isLow = !p.inStock || (isQtyTracked(p) && p.stockQty <= lowT);
+        return `<div class="flex items-center justify-between bg-stone-950 border ${isLow ? "border-rose-500/40" : "border-white/10"} rounded-xl px-2.5 py-2 text-xs gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold truncate">${escapeHtml(p.name)} <span class="font-mono text-amber-300">₹${p.price}</span></p>
+            <p class="text-[9px] text-stone-400">${escapeHtml(p.category || "")}${hasAutoRestock(p) ? ` • <span class="text-sky-300 font-mono">Auto:${p.autoRestockQty}</span>` : ""}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input type="number" min="0" value="${isQtyTracked(p) ? p.stockQty : ""}" placeholder="∞" title="Current Stock Qty" onchange="setProductStockQty(${p.id},this.value)" class="w-11 text-center font-mono text-[10px] bg-stone-900 border border-white/10 rounded-lg py-1 text-amber-200" />
+            <input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ""}" placeholder="Auto" title="Daily IST Auto-Restock Qty" onchange="setProductAutoRestockQty(${p.id},this.value)" class="w-11 text-center font-mono text-[10px] bg-stone-900 border border-sky-500/30 rounded-lg py-1 text-sky-300" />
+            <button onclick="openPriceModal(${p.id})" class="px-2 py-1 rounded-lg bg-stone-800 text-[10px]">₹</button>
+            <button onclick="toggleStock(${p.id})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${isProductAvailable(p) ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'}">${isProductAvailable(p) ? 'In' : 'Out'}</button>
+            <button onclick="deleteProduct(${p.id})" class="text-stone-500 hover:text-red-400 px-1">✕</button>
           </div>
         </div>`;
       }).join("");
-      cfgDrinksHour.value = shopConfig.drinksStartHour ?? 9; cfgBbqHour.value = shopConfig.bbqDeliveryStartHour ?? 16; cfgCloseHour.value = shopConfig.closeHour ?? 22;
-      cfgBaseFee.value = shopConfig.baseFee ?? 30; cfgPerKm.value = shopConfig.perKmFee ?? 10; cfgMinOrder.value = shopConfig.minDeliveryOrder ?? 299; cfgFreeMin.value = shopConfig.freeDeliveryMin ?? 1499; cfgMaxKm.value = shopConfig.maxKm ?? 10;
-      cfgStaffPhone.value = shopConfig.staffPhone || ""; cfgStaffWa.value = shopConfig.staffWhatsapp || ""; cfgUpiId.value = shopConfig.upiId || "";
-      const ntfyEl = document.getElementById("cfgNtfyTopic"); if (ntfyEl) ntfyEl.value = getNtfyTopic();
-      cfgPromoTitle.value = shopConfig.customBanner?.title || ""; cfgPromoSub.value = shopConfig.customBanner?.sub || "";
-      renderAllowlistChips(); renderStaffCombos(); renderRiderChips();
     }
+    function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); renderCustomerHistory(); }
 
-    function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); renderCustomerHistory(); updateCartBadge(); }
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    syncNetworkBanner(); applySavedProfileToInputs(); updateAccountButtonLabel(); syncAuthModalState(); renderAllCustomer(); setOrderFilter("all"); syncSoundUI();
+    // BOOT
     splashTimer = setTimeout(() => dismissSplash(false), 1600);
-    initCapacitorBridge(); loadShopConfigFromFirestore(); initAuthAndListeners();
+    syncNetworkBanner(); initCapacitorBridge(); syncAllDynamicCopy(); syncSoundUI();
+    applySavedProfileToInputs(); updateAccountButtonLabel(); renderAllCustomer();
+    loadShopConfigFromFirestore(); initAuthAndListeners();
     setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
+    if ("serviceWorker" in navigator && !isNativeApk()) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
 </body>
 </html>
