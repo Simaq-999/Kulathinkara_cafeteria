@@ -39,6 +39,15 @@ jobs:
           npm install --save-dev @capacitor/assets
           if [ ! -f capacitor.config.json ]; then
             npx cap init "Kulathinkara Cafeteria" "com.kulathinkara.cafeteria" --web-dir www
+          else
+            python3 -c '
+          import json
+          from pathlib import Path
+          p = Path("capacitor.config.json")
+          cfg = json.loads(p.read_text(encoding="utf-8"))
+          cfg["webDir"] = "www"
+          p.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+          '
           fi
           npx cap add android
 
@@ -79,7 +88,7 @@ jobs:
           g_txt = g_txt.replace("minifyEnabled true", "minifyEnabled false")
           g_txt = g_txt.replace("shrinkResources true", "shrinkResources false")
 
-          release_block = "\n".join([
+          release_signing = "\n".join([
               "        release {",
               '            storeFile file("release.jks")',
               '            storePassword System.getenv("KEYSTORE_PASSWORD")',
@@ -88,36 +97,43 @@ jobs:
               "        }",
           ])
 
-          if "signingConfigs {" not in g_txt:
-              signing_block = "    signingConfigs {\n" + release_block + "\n    }\n"
+          if not re.search(r"\bsigningConfigs\s*\{", g_txt):
+              signing_block = "    signingConfigs {\n" + release_signing + "\n    }\n"
               g_txt = re.sub(r"(\n\s*buildTypes\s*\{)", "\n" + signing_block + r"\1", g_txt, count=1)
-          elif "release {" not in g_txt:
-              g_txt = g_txt.replace("signingConfigs {", "signingConfigs {\n" + release_block, 1)
+          elif not re.search(r"signingConfigs\s*\{[^}]*\brelease\s*\{", g_txt, flags=re.S):
+              g_txt = re.sub(r"(signingConfigs\s*\{)", r"\1\n" + release_signing, g_txt, count=1)
 
-          if "signingConfig signingConfigs.release" not in g_txt:
-              g_txt = re.sub(
-                  r"(buildTypes\s*\{[\s\S]*?release\s*\{)",
-                  r"\1\n            signingConfig signingConfigs.release",
-                  g_txt,
-                  count=1,
-              )
+          # Inject signingConfig signingConfigs.release specifically inside buildTypes -> release
+          bt_match = re.search(r"(buildTypes\s*\{)", g_txt)
+          if bt_match and "signingConfig signingConfigs.release" not in g_txt:
+              start = bt_match.end()
+              rel_match = re.search(r"(\n\s*release\s*\{)", g_txt[start:])
+              if rel_match:
+                  insert_at = start + rel_match.end()
+                  g_txt = g_txt[:insert_at] + "\n            signingConfig signingConfigs.release" + g_txt[insert_at:]
 
           if Path("android/app/google-services.json").exists() and "com.google.gms.google-services" not in g_txt:
               g_txt += "\napply plugin: 'com.google.gms.google-services'\n"
 
           gradle.write_text(g_txt, encoding="utf-8")
 
-          # 3. Root build.gradle google-services classpath
+          # 3. Root build.gradle: add google-services classpath inside buildscript { dependencies { ... } }
           root_gradle = Path("android/build.gradle")
           if root_gradle.exists():
               r_txt = root_gradle.read_text(encoding="utf-8")
-              if "com.google.gms:google-services" not in r_txt and "dependencies {" in r_txt:
-                  r_txt = r_txt.replace(
-                      "dependencies {",
-                      "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'",
-                      1,
-                  )
-                  root_gradle.write_text(r_txt, encoding="utf-8")
+              if "com.google.gms:google-services" not in r_txt:
+                  bs_match = re.search(r"(buildscript\s*\{)", r_txt)
+                  if bs_match:
+                      bs_start = bs_match.end()
+                      dep_match = re.search(r"(dependencies\s*\{)", r_txt[bs_start:])
+                      if dep_match:
+                          dep_insert = bs_start + dep_match.end()
+                          r_txt = (
+                              r_txt[:dep_insert]
+                              + "\n        classpath 'com.google.gms:google-services:4.4.2'"
+                              + r_txt[dep_insert:]
+                          )
+                          root_gradle.write_text(r_txt, encoding="utf-8")
           PYEOF
 
       - name: Configure AndroidManifest, Gradle signing, FCM plugin & version
