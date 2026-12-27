@@ -381,6 +381,7 @@
           <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="trackerOrderId" class="font-mono text-xs font-bold text-amber-300"></span>
           <button onclick="copyTrackerId()" class="text-[10px] text-emerald-200 bg-stone-950/80 border border-white/10 px-1.5 py-0.5 rounded">Copy</button>
+          <button onclick="copyOrderReceipt()" class="text-[10px] text-amber-200 bg-stone-950/80 border border-white/10 px-1.5 py-0.5 rounded">Receipt</button>
           <a id="trackerWaHelpBtn" target="_blank" rel="noopener" href="#" class="hidden text-[10px] text-green-200 bg-green-950/80 border border-green-500/30 px-1.5 py-0.5 rounded">Help</a>
         </div>
         <span id="trackerEta" class="font-mono text-[11px] text-amber-300"></span>
@@ -635,6 +636,7 @@
           <button id="enableSoundBtn" onclick="enableSound()" class="bg-emerald-400 text-stone-950 font-bold px-3 py-1.5 rounded-xl">Sound ON</button>
           <button onclick="turnOffSoundCompletely()" class="bg-red-950 border border-red-700 text-red-200 font-bold px-2.5 py-1.5 rounded-xl">Off</button>
           <button onclick="testOrderAlert()" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2.5 py-1.5 rounded-xl">🔔 Test Ring &amp; Notif</button>
+          <button onclick="testNtfyPush()" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2.5 py-1.5 rounded-xl">📲 Test ntfy Push</button>
           <button onclick="requestAllNotificationPermissions()" class="bg-stone-800 border border-white/10 px-2.5 py-1.5 rounded-xl">Allow Notifs</button>
         </div>
       </section>
@@ -683,7 +685,15 @@
             <input id="cfgUpiId" type="text" placeholder="UPI ID (shop@okaxis)" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1 font-mono" />
             <button onclick="saveContactButtons()" class="w-full bg-emerald-400 text-stone-950 font-bold py-1 rounded-lg">Save Contact</button>
           </div>
-          <div class="bg-stone-950 rounded-xl p-2.5 border border-white/10 space-y-1.5">
+          <div class="bg-stone-950 rounded-xl p-2.5 border border-emerald-500/30 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <p class="font-semibold text-emerald-300">ntfy.sh Push (Free Phone Alerts)</p>
+              <button type="button" onclick="testNtfyPush()" class="text-[10px] text-amber-300 font-bold hover:underline">Test Push</button>
+            </div>
+            <input id="cfgNtfyTopic" type="text" placeholder="kulathinkara-orders-9x7m4k" class="w-full bg-stone-900 border border-white/10 rounded-lg px-2 py-1 font-mono text-emerald-200" />
+            <button onclick="saveNtfyButtons()" class="w-full bg-emerald-400 text-stone-950 font-bold py-1 rounded-lg">Save ntfy Topic</button>
+          </div>
+          <div class="bg-stone-950 rounded-xl p-2.5 border border-white/10 space-y-1.5 sm:col-span-2">
             <p class="font-semibold text-amber-200">Staff Allowlist</p>
             <div class="flex gap-1.5">
               <input id="cfgAllowStaffEmail" type="email" placeholder="staff@example.com" class="flex-1 bg-stone-900 border border-white/10 rounded-lg px-2 py-1" />
@@ -714,7 +724,6 @@
       </section>
     </div>
   </main>
-
   <!-- Map Picker Modal (Customer & Dev Shop Pinning) -->
   <div id="mapModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="surface rounded-3xl w-full max-w-lg p-4 space-y-2.5 border border-amber-400/25 max-h-[94vh] overflow-y-auto">
@@ -884,6 +893,7 @@
     const SOUND_PREF_KEY = "kc_sound_enabled", AUTH_COOLDOWN_KEY = "kc_auth_cooldown_until";
     const SAVED_PINS_KEY = "kc_saved_pins", WEBSITE_URL = "https://simaq-999.github.io/Kulathinkara_cafeteria/";
     const PENDING_FCM_TOKEN_KEY = "kc_pending_fcm_token";
+    const DEFAULT_NTFY_TOPIC = "kulathinkara-orders-9x7m4k"; // Change this or edit inside Dev -> Live Settings
     const DEFAULT_SHOP_LOCATION = { lat: 12.50754, lng: 75.09589, address: "Kulathinkara Cafeteria, Bovikanam, Kasaragod, PO Muliyar, Kerala" };
     const POPULAR_ITEM_NAMES = ["al faham", "shawarma", "avil milk", "sharjah shake", "cold coffee", "oreo shake", "fresh lime"];
 
@@ -894,6 +904,7 @@
     let activeGpsWatchId = null;
     let activeDetailProductId = null;
     let activeDetailPref = "Normal";
+    let lastTrackedOrderData = null;
 
     function isPopularProduct(p) {
       const n = String(p?.name || "").toLowerCase();
@@ -903,6 +914,7 @@
     function getShopLat() { return Number(shopConfig?.lat) || DEFAULT_SHOP_LOCATION.lat; }
     function getShopLng() { return Number(shopConfig?.lng) || DEFAULT_SHOP_LOCATION.lng; }
     function getShopAddress() { return shopConfig?.address || DEFAULT_SHOP_LOCATION.address; }
+    function getNtfyTopic() { return String(shopConfig?.ntfyTopic || DEFAULT_NTFY_TOPIC).trim(); }
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function safeAudioSrc(src) { return typeof src === "string" && src.startsWith("data:audio/") ? src : ""; }
     function isNativeApk() { return Boolean(window.Capacitor?.isNativePlatform?.()) || window.location.protocol === "capacitor:"; }
@@ -910,6 +922,65 @@
     function getISTDateKey() {
       const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
       return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
+    }
+
+    // Free instant push alerts via ntfy.sh (zero Firebase Blaze needed)
+    async function sendNtfyPush({ title, body, priority = "high", tags = "loudspeaker,moneybag" } = {}) {
+      const topic = getNtfyTopic();
+      if (!topic) return false;
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+          method: "POST",
+          headers: {
+            "Title": title || "Kulathinkara Order",
+            "Priority": priority,
+            "Tags": tags,
+            "Click": WEBSITE_URL
+          },
+          body: body || "New order received"
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function testNtfyPush() {
+      const topic = getNtfyTopic();
+      if (!topic) return showToast("Set an ntfy topic in Dev Settings first.", "rose");
+      const ok = await sendNtfyPush({
+        title: "Test Alert • Kulathinkara",
+        body: `ntfy.sh connected!\nTopic: ${topic}\nPhone push notifications are working.`,
+        priority: "high",
+        tags: "white_check_mark,bell"
+      });
+      showToast(ok ? `Test push sent to ${topic}` : "Failed to reach ntfy.sh", ok ? "emerald" : "rose");
+    }
+
+    async function saveNtfyButtons() {
+      if (!currentUser?.isStaff) return;
+      const val = (document.getElementById("cfgNtfyTopic")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      if (!val) return showToast("Enter a valid topic name.", "rose");
+      shopConfig.ntfyTopic = val;
+      await saveShopConfig();
+      showToast(`ntfy topic saved: ${val}`, "emerald");
+    }
+
+    function copyOrderReceipt() {
+      const o = lastTrackedOrderData;
+      if (!o) return showToast("No active order to copy.", "amber");
+      const lines = [
+        `Kulathinkara Cafeteria — Order Receipt`,
+        `Order ID: ${o.orderId}`,
+        `Status: ${o.status}`,
+        `Customer: ${o.name} (${o.phone})`,
+        `Address: ${o.address}`,
+        `Items:`,
+        ...(o.items || []).map(i => ` - ${i.qty}× ${i.name} (₹${i.price * i.qty})${i.note ? ` [${i.note}]` : ""}`),
+        `Total: ₹${o.total} (${o.payment})`
+      ];
+      navigator.clipboard?.writeText(lines.join("\n"));
+      showToast("Receipt copied!", "emerald");
     }
 
     function fetchBestGPS({ onFix, onError, targetAccuracy = 25, maxWaitMs = 9000 } = {}) {
@@ -1398,7 +1469,7 @@
       lat: DEFAULT_SHOP_LOCATION.lat, lng: DEFAULT_SHOP_LOCATION.lng, address: DEFAULT_SHOP_LOCATION.address,
       baseFee: 30, perKmFee: 10, maxKm: 10, minDeliveryOrder: 299, localFreeMin: 499, localFreeKm: 3, freeDeliveryMin: 1499,
       drinksStartHour: 9, bbqDeliveryStartHour: 16, closeHour: 22, openMode: "auto", deliveryMode: "auto",
-      staffPhone: "", staffWhatsapp: "", upiId: "", coupons: {}, customBanner: null, combos: [],
+      staffPhone: "", staffWhatsapp: "", upiId: "", ntfyTopic: DEFAULT_NTFY_TOPIC, coupons: {}, customBanner: null, combos: [],
       riders: ["Rafeeq", "Salman", "Arjun"], lowStockThreshold: 3, pausedCategories: []
     };
     let shopConfig = { ...defaultShopConfig, ...(JSON.parse(localStorage.getItem("kc_shop_config")) || {}) };
@@ -1468,6 +1539,7 @@
       document.getElementById("deliveryOverrideText").textContent = `Del:${s.deliveryModeLabel}`;
       document.getElementById("shopLocationDisplay").textContent = `${getShopAddress()} (${getShopLat().toFixed(5)}, ${getShopLng().toFixed(5)}) • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
       const thInp = document.getElementById("lowStockThresholdInput"); if (thInp) thInp.value = shopConfig.lowStockThreshold ?? 3;
+      const ntfyInp = document.getElementById("cfgNtfyTopic"); if (ntfyInp && document.activeElement !== ntfyInp) ntfyInp.value = getNtfyTopic();
       const arTxt = document.getElementById("autoRestockStatusText"); if (arTxt) arTxt.textContent = `Last auto-restock: ${lastAutoRestockDate || "never"}`;
       syncStaffContactButtons(); renderStaffCombos(); renderRiderChips(); syncShareModalUI();
     }
@@ -1497,6 +1569,7 @@
             lat: Number(data.lat) || DEFAULT_SHOP_LOCATION.lat,
             lng: Number(data.lng) || DEFAULT_SHOP_LOCATION.lng,
             address: data.address || DEFAULT_SHOP_LOCATION.address,
+            ntfyTopic: data.ntfyTopic || DEFAULT_NTFY_TOPIC,
             coupons: data.coupons || {},
             combos: Array.isArray(data.combos) ? data.combos : [],
             riders: Array.isArray(data.riders) ? data.riders : defaultShopConfig.riders,
@@ -1904,16 +1977,16 @@
       if (enableSoundBtn) enableSoundBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off";
       if (soundStatusText) {
         soundStatusText.textContent = soundEnabled
-          ? (audioUnlocked ? "Short ring & notifications active (5m retry)." : "Ring ON — tap anywhere once to unlock audio.")
+          ? (audioUnlocked ? "Short ring, notifications & ntfy.sh active." : "Ring ON — tap anywhere once to unlock audio.")
           : "Alerts muted.";
       }
       const permBadge = document.getElementById("notifPermBadge");
       if (permBadge) {
         if (isNativeApk()) {
-          permBadge.textContent = "APK PUSH";
+          permBadge.textContent = "APK + NTFY";
           permBadge.className = "text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700";
         } else if (!("Notification" in window)) {
-          permBadge.textContent = "UNSUPPORTED";
+          permBadge.textContent = "NTFY ONLY";
         } else {
           const p = Notification.permission;
           permBadge.textContent = p === "granted" ? "ALLOWED" : p === "denied" ? "BLOCKED" : "ASK";
@@ -2267,6 +2340,16 @@
           total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`, createdAt: Date.now(), time: new Date().toLocaleString()
         };
         const ref = await db.collection("orders").add(data);
+
+        // Instant free phone notification via ntfy.sh (no Firebase Blaze needed)
+        const itemSummary = data.items.map(i => `${i.qty}× ${i.name}${i.note ? ` [${i.note}]` : ""}`).join(", ");
+        sendNtfyPush({
+          title: `New Order: ${orderId} • ₹${data.total}`,
+          body: `${name} (${phone})\n${itemSummary}\n${data.address}${data.notes ? `\nNote: ${data.notes}` : ""}`,
+          priority: "high",
+          tags: "loudspeaker,moneybag"
+        });
+
         let stockChanged = false;
         products = products.map(p => { const ordered = cart.find(i => i.id === p.id); if (ordered && isQtyTracked(p)) { stockChanged = true; const nextQty = Math.max(0, p.stockQty - ordered.qty); return { ...p, stockQty: nextQty, inStock: nextQty > 0 }; } return p; });
         if (stockChanged) { saveLocal(); db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {}); }
@@ -2292,6 +2375,7 @@
 
     function renderCustomerTracker(o) {
       if (!o) return;
+      lastTrackedOrderData = o;
       if (lastCustomerStatus && lastCustomerStatus !== o.status) {
         showRealNotification(`Order ${o.orderId}: ${o.status}`, o.status === "Cancelled" ? `Reason: ${o.cancelReason || "Out of stock"}` : "Tap to view live order tracker.", `kc-cust-${o.orderId}`);
         if (soundEnabled) playOrderRing();
