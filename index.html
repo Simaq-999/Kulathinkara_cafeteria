@@ -924,23 +924,34 @@
       return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
     }
 
-    // Free instant push alerts via ntfy.sh (zero Firebase Blaze needed)
+    function toIso88591Header(value, fallback = "") {
+      const cleaned = String(value ?? "")
+        .replace(/•/g, "-")
+        .replace(/[^\x20-\x7E\xA0-\xFF]/g, "")
+        .trim();
+      return cleaned || fallback;
+    }
+
     async function sendNtfyPush({ title, body, priority = "high", tags = "loudspeaker,moneybag" } = {}) {
       const topic = getNtfyTopic();
       if (!topic) return false;
       const endpoint = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+      const safeTitle = toIso88591Header(title, "Kulathinkara Order");
+      const safeTags = toIso88591Header(tags, "loudspeaker");
+      const safePriority = toIso88591Header(priority, "high");
+      const safeBody = String(body || "New order received");
 
-      // 1. Try standard POST with headers first
+      // 1. Primary: ASCII/ISO-8859-1 safe headers
       try {
-        const res = await fetch(endpoint, {
+       const res = await fetch(endpoint, {
           method: "POST",
           headers: {
-            "Title": title || "Kulathinkara Order",
-            "Priority": priority,
-            "Tags": tags,
+            "Title": safeTitle,
+            "Priority": safePriority,
+            "Tags": safeTags,
             "Click": WEBSITE_URL
           },
-          body: body || "New order received"
+          body: safeBody
         });
         if (res.ok) return true;
         devLog(`ntfy HTTP ${res.status}`);
@@ -948,19 +959,12 @@
         devLog(`ntfy header POST failed: ${err?.message || err}`);
       }
 
-      // 2. Fallback: JSON payload without custom preflight headers
+      // 2. Fallback: query-param title + plain text body (avoids preflight/header issues)
       try {
-        const res = await fetch(endpoint, {
+        const urlWithTitle = `${endpoint}?title=${encodeURIComponent(safeTitle)}&priority=${encodeURIComponent(safePriority)}&tags=${encodeURIComponent(safeTags)}`;
+        const res = await fetch(urlWithTitle, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: JSON.stringify({
-            topic,
-            title: title || "Kulathinkara Order",
-            message: body || "New order received",
-            priority: priority === "high" ? 4 : 3,
-            tags: String(tags).split(",").filter(Boolean),
-            click: WEBSITE_URL
-          })
+          body: safeBody
         });
         if (res.ok) return true;
         devLog(`ntfy fallback HTTP ${res.status}`);
@@ -970,6 +974,7 @@
 
       return false;
     }
+
 
     async function testNtfyPush() {
       const topic = getNtfyTopic();
