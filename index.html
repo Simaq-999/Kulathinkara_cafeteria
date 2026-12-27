@@ -326,6 +326,7 @@
         <span id="alarmEscalationNote" class="text-[10px] bg-black/25 px-2 py-0.5 rounded-full font-mono"></span>
       </div>
       <div class="flex gap-1.5">
+        <button onclick="acknowledgeAlarmOrder()" class="bg-emerald-300 text-stone-950 font-extrabold px-3 py-1 rounded-lg">Accept &amp; Prep</button>
         <button onclick="stopAlarm()" class="bg-white text-red-700 font-bold px-3 py-1 rounded-lg">Silence</button>
         <button onclick="turnOffSoundCompletely()" class="bg-stone-950/80 text-amber-200 font-bold px-2.5 py-1 rounded-lg">Sound Off</button>
       </div>
@@ -377,7 +378,7 @@
     <!-- Live Order Tracker + Feedback -->
     <section id="customerTracker" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-3 space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="trackerOrderId" class="font-mono text-xs font-bold text-amber-300"></span>
           <button onclick="copyTrackerId()" class="text-[10px] text-emerald-200 bg-stone-950/80 border border-white/10 px-1.5 py-0.5 rounded">Copy</button>
@@ -908,6 +909,8 @@
     let activeDetailProductId = null;
     let activeDetailPref = "Normal";
     let lastTrackedOrderData = null;
+    let ntfyEventSource = null, ntfyReconnectTimer = null;
+    const alertedOrderIds = new Set();
 
     function isPopularProduct(p) {
       const n = String(p?.name || "").toLowerCase();
@@ -997,6 +1000,44 @@
       return false;
     }
 
+    function connectNtfyStream() {
+      disconnectNtfyStream();
+      const topic = getNtfyTopic();
+      if (!topic || !currentUser?.isStaff || typeof EventSource === "undefined") return;
+      try {
+        const url = `https://ntfy.sh/${encodeURIComponent(topic)}/sse?since=10s`;
+        ntfyEventSource = new EventSource(url);
+        ntfyEventSource.onmessage = evt => {
+          try {
+            const payload = JSON.parse(evt.data || "{}");
+            if (payload.event !== "message") return;
+            const title = String(payload.title || "New Order");
+            if (/test alert/i.test(title)) return;
+            const match = title.match(/\bKC-\d+\b/);
+            const orderCode = match ? match[0] : (payload.id || "");
+            if (orderCode && alertedOrderIds.has(orderCode)) return;
+            if (orderCode) alertedOrderIds.add(orderCode);
+            if (staffOnShift && soundEnabled) {
+              showToast(`${title}: ${payload.message || ""}`, "emerald");
+              showRealNotification(title, payload.message || "Incoming order alert", `kc-sse-${payload.id || Date.now()}`);
+              playOrderRing();
+            }
+          } catch (_) {}
+        };
+        ntfyEventSource.onerror = () => {
+          disconnectNtfyStream();
+          if (currentUser?.isStaff) {
+            ntfyReconnectTimer = setTimeout(connectNtfyStream, 12000);
+          }
+        };
+      } catch (_) {}
+    }
+
+    function disconnectNtfyStream() {
+      if (ntfyReconnectTimer) { clearTimeout(ntfyReconnectTimer); ntfyReconnectTimer = null; }
+      if (ntfyEventSource) { try { ntfyEventSource.close(); } catch (_) {} ntfyEventSource = null; }
+    }
+
     async function testNtfyPush() {
       const topic = getNtfyTopic();
       if (!topic) return showToast("Set an ntfy topic in Dev Settings first.", "rose");
@@ -1015,6 +1056,7 @@
       if (!val) return showToast("Enter a valid topic name.", "rose");
       shopConfig.ntfyTopic = val;
       await saveShopConfig();
+      connectNtfyStream();
       showToast(`ntfy topic saved: ${val}`, "emerald");
     }
 
@@ -1306,9 +1348,12 @@
     function togglePasswordVisibility(iId, lId) { const i = document.getElementById(iId), l = document.getElementById(lId); if (!i || !l) return; const show = i.type === "password"; i.type = show ? "text" : "password"; l.textContent = show ? "Hide" : "Show"; }
     function syncAuthControls() {
       const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000)), blocked = authRequestInFlight || left > 0;
-      if (staffEmailSignInBtn) { staffEmailSignInBtn.disabled = blocked; staffEmailSignInBtn.textContent = left > 0 ? `Wait ${left}s` : (authMode === "signup" ? "Create Account" : "Sign In"); }
-      if (resetPassBtn) { resetPassBtn.disabled = blocked; resetPassBtn.textContent = left > 0 ? `${left}s` : "Reset"; }
-      if (changePasswordBtn) { changePasswordBtn.disabled = changePassInFlight; changePasswordBtn.textContent = changePassInFlight ? "Updating..." : "Update Password"; }
+      const signInBtn = document.getElementById("staffEmailSignInBtn");
+      const resetBtn = document.getElementById("resetPassBtn");
+      const changeBtn = document.getElementById("changePasswordBtn");
+      if (signInBtn) { signInBtn.disabled = blocked; signInBtn.textContent = left > 0 ? `Wait ${left}s` : (authMode === "signup" ? "Create Account" : "Sign In"); }
+      if (resetBtn) { resetBtn.disabled = blocked; resetBtn.textContent = left > 0 ? `${left}s` : "Reset"; }
+      if (changeBtn) { changeBtn.disabled = changePassInFlight; changeBtn.textContent = changePassInFlight ? "Updating..." : "Update Password"; }
       if (left > 0 && !authCooldownTimer) authCooldownTimer = setInterval(() => { syncAuthControls(); if (Date.now() >= authCooldownUntil) { clearInterval(authCooldownTimer); authCooldownTimer = null; } }, 1000);
     }
     function startAuthCooldown(sec = 120) { authCooldownUntil = Math.max(authCooldownUntil, Date.now() + sec * 1000); sessionStorage.setItem(AUTH_COOLDOWN_KEY, String(authCooldownUntil)); syncAuthControls(); }
@@ -1365,8 +1410,8 @@
     }
     function maybeShowStartupLogin() { if (startupModalShownThisSession) return; startupModalShownThisSession = true; if (localStorage.getItem(ONBOARDED_KEY) !== "1" && !currentUser?.isStaff) openStartupLoginModal(); }
     function syncNetworkBanner() { document.getElementById("offlineBanner")?.classList.toggle("hidden", navigator.onLine); }
-    window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); });
-    window.addEventListener("offline", syncNetworkBanner);
+    window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); if (currentUser?.isStaff) connectNtfyStream(); });
+    window.addEventListener("offline", () => { syncNetworkBanner(); disconnectNtfyStream(); });
     function openIosInstallModal() { document.getElementById("iosInstallModal")?.classList.remove("hidden"); }
     function closeIosInstallModal() { document.getElementById("iosInstallModal")?.classList.add("hidden"); }
     function closeTopmostModal() {
@@ -1651,6 +1696,7 @@
       shopConfigUnsubscribe = db.collection("settings").doc("shop").onSnapshot(d => {
         if (d.exists) {
           const data = d.data();
+          const prevTopic = getNtfyTopic();
           shopConfig = {
             ...defaultShopConfig, ...data,
             lat: Number(data.lat) || DEFAULT_SHOP_LOCATION.lat,
@@ -1663,6 +1709,7 @@
             pausedCategories: Array.isArray(data.pausedCategories) ? data.pausedCategories : []
           };
           localStorage.setItem("kc_shop_config", JSON.stringify(shopConfig));
+          if (currentUser?.isStaff && getNtfyTopic() !== prevTopic) connectNtfyStream();
           syncAllDynamicCopy(); renderBanner(); renderProducts(); renderCart(); if (isAdmin) renderAdmin();
         }
       }, () => {});
@@ -1951,11 +1998,12 @@
     function renderShiftUI() {
       shiftBadge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
       shiftBadge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${staffOnShift ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-stone-800 text-stone-400"}`;
-      if (!staffOnShift) stopAlarm();
+      if (!staffOnShift) { stopAlarm(); disconnectNtfyStream(); }
+      else if (currentUser?.isStaff) connectNtfyStream();
     }
     async function setStaffShift(active) {
       if (!currentUser?.isStaff) return; staffOnShift = !!active; renderShiftUI();
-      if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); await ensureAudioReady(); await requestAllNotificationPermissions(); syncSoundUI(); }
+      if (active) { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); await ensureAudioReady(); await requestAllNotificationPermissions(); syncSoundUI(); await playOrderRing(); }
       else turnOffSoundCompletely(false);
       if (db) await db.collection("staffUsers").doc(currentUser.uid).set({ onShift: staffOnShift }, { merge: true }).catch(() => {});
       showToast(active ? "Shift ON" : "Shift OFF", active ? "emerald" : "amber");
@@ -1986,7 +2034,7 @@
         setChangePassFeedback("Updated!", "ok");
       } catch (e) { setChangePassFeedback(e.message, "err"); } finally { changePassInFlight = false; syncAuthControls(); }
     }
-    async function signOutUserAccount() { turnOffSoundCompletely(false); staffOnShift = false; orders = []; updateDocumentTitleBadge(); setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber"); }
+    async function signOutUserAccount() { disconnectNtfyStream(); turnOffSoundCompletely(false); staffOnShift = false; orders = []; initialLoadDone = false; knownOrderIds.clear(); updateDocumentTitleBadge(); setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber"); }
     async function sendStaffPasswordReset() {
       const e = normalizeEmail(document.getElementById("staffEmailInput").value || currentUser?.email);
       if (!e) return setAuthFeedback("Enter email first.", "warn");
@@ -1995,8 +2043,8 @@
     async function initAuthAndListeners() {
       if (!auth || !db) return;
       auth.onAuthStateChanged(async user => {
-        if (!user) { currentUser = null; detachOrderListeners(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (_) {} return; }
-        if (user.isAnonymous) { currentUser = { uid: user.uid, role: "customer", isStaff: false }; flushPendingFcmToken(user.uid); updateAuthUI(); loadMenuFromFirestore(); attachCustomerOrderTracker(); return; }
+        if (!user) { disconnectNtfyStream(); currentUser = null; detachOrderListeners(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (_) {} return; }
+        if (user.isAnonymous) { disconnectNtfyStream(); currentUser = { uid: user.uid, role: "customer", isStaff: false }; flushPendingFcmToken(user.uid); updateAuthUI(); loadMenuFromFirestore(); attachCustomerOrderTracker(); return; }
         let role = "customer", isStaff = false;
         try { const d = await db.collection("staffUsers").doc(user.uid).get(); if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = !!d.data().onShift; } } catch (_) {}
         if (await isEmailAllowlisted(user.email)) { isStaff = true; if (role === "customer") role = "staff"; }
@@ -2015,8 +2063,8 @@
         qBtn.textContent = isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff");
       }
       if (dBtn) {
-        dBtn.classList.toggle("hidden", !s);
-        dBtn.textContent = isAdmin ? "Customer Menu" : "Staff Panel";
+        dBtn.classList.toggle("hidden", !s || isAdmin);
+        dBtn.textContent = "Staff Panel";
       }
       document.getElementById("devTabBtn")?.classList.toggle("hidden", currentUser?.role !== "dev");
       authStatus.textContent = s ? `${currentUser.email} • ${currentUser.role.toUpperCase()}` : "Customer";
@@ -2069,10 +2117,12 @@
         lastCustomerStatus = null;
 
     function syncSoundUI() {
-      if (enableSoundBtn) enableSoundBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off";
-      if (soundStatusText) {
-        soundStatusText.textContent = soundEnabled
-          ? (audioUnlocked ? "Short ring, notifications & ntfy.sh active." : "Ring ON — tap anywhere once to unlock audio.")
+      const sBtn = document.getElementById("enableSoundBtn");
+      const sTxt = document.getElementById("soundStatusText");
+      if (sBtn) sBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off";
+      if (sTxt) {
+        sTxt.textContent = soundEnabled
+          ? (audioUnlocked ? "Short ring, notifications & ntfy.sh live stream active." : "Ring ON — tap anywhere once to unlock audio.")
           : "Alerts muted.";
       }
       const permBadge = document.getElementById("notifPermBadge");
@@ -2162,6 +2212,7 @@
 
     function startAlarm(o) {
       if (!staffOnShift) return;
+      if (o?.orderId) alertedOrderIds.add(o.orderId);
       activeAlarmOrder = o;
       alarmOrderText.textContent = `${o.orderId} • ₹${o.total}`;
       alarmBanner.classList.remove("hidden");
@@ -2171,6 +2222,11 @@
         if (retryFiveMinTimeout) clearTimeout(retryFiveMinTimeout);
         retryFiveMinTimeout = setTimeout(() => { if (activeAlarmOrder && staffOnShift && soundEnabled) playOrderRing(); }, 5 * 60 * 1000);
       }
+    }
+    async function acknowledgeAlarmOrder() {
+      const target = activeAlarmOrder;
+      stopAlarm();
+      if (target?.docId) await updateOrderStatus(target.docId, "Preparing");
     }
     function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
 
@@ -2267,7 +2323,7 @@
     function setViewAdmin(show) {
       if (show && !currentUser?.isStaff) return showToast("Staff login required.", "rose");
       isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
-      toggleAdminBtn.textContent = isAdmin ? "Customer Menu" : "Staff Panel";
+      toggleAdminBtn.classList.toggle("hidden", !currentUser?.isStaff || isAdmin);
       const qBtn = document.getElementById("headerStaffQuickBtn"); if (qBtn) qBtn.textContent = isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff");
       updateFloatingCartBar(); if (isAdmin) { syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
@@ -2435,6 +2491,7 @@
           total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`, createdAt: Date.now(), time: new Date().toLocaleString()
         };
         const ref = await db.collection("orders").add(data);
+        alertedOrderIds.add(orderId);
 
         const itemSummary = data.items.map(i => `${i.qty}× ${i.name}${i.note ? ` [${i.note}]` : ""}`).join(", ");
         sendNtfyPush({
@@ -2506,7 +2563,10 @@
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(80).onSnapshot(snap => {
         liveBadge.textContent = "LIVE"; liveBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
-        if (initialLoadDone && staffOnShift) { const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending"); if (fresh) startAlarm(fresh); }
+        if (initialLoadDone && staffOnShift) {
+          const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending");
+          if (fresh) startAlarm(fresh);
+        }
         knownOrderIds = new Set(next.map(o => o.docId)); orders = next; initialLoadDone = true;
         renderOrdersList(); renderStats(); updateDocumentTitleBadge();
       }, () => {});
@@ -2603,104 +2663,79 @@
     function isPossibleDuplicate(o) {
       if (!o?.phone || !o?.createdAt) return false;
       const norm = normalizePhone(o.phone);
-      return orders.some(x => x.docId !== o.docId && normalizePhone(x.phone) === norm && Math.abs((x.createdAt || 0) - o.createdAt) <= 5 * 60 * 1000 && x.status !== "Cancelled");
+      return orders.some(x => x.docId !== o.docId && normalizePhone(x.phone) === norm && Math.abs((x.createdAt || 0) - o.createdAt) <= 10 * 60 * 1000);
     }
 
     function renderOrdersList() {
-      const q = (orderSearchInput?.value || "").toLowerCase(), riders = shopConfig.riders || [];
-      const filtered = orders.filter(o => (orderFilter === "all" ? true : orderFilter === "active" ? (o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter) && (!q || `${o.orderId} ${o.name} ${o.phone} ${o.riderName || ""} ${o.upiRef || ""}`.toLowerCase().includes(q)));
-      const pages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE)); if (orderPage > pages) orderPage = pages;
-      const items = filtered.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE);
-      orderPaginationBar.classList.toggle("hidden", filtered.length <= ORDERS_PER_PAGE);
-      orderPageInfo.textContent = `${orderPage}/${pages} (${filtered.length})`;
-      adminOrderList.innerHTML = items.map(o => {
-        const mins = Math.max(0, Math.floor((Date.now() - (o.createdAt || Date.now())) / 60000));
-        const tCls = mins >= 20 ? "bg-rose-950 text-rose-300" : mins >= 10 ? "bg-amber-950 text-amber-300" : "bg-emerald-950 text-emerald-300";
-        const isUpi = String(o.payment || "").toLowerCase().includes("upi"), dup = isPossibleDuplicate(o);
-        const { telHref, waHref } = buildContactLinks(o.phone, o.phone, `Order ${o.orderId} update`);
-        const hasLoc = o.location && Number.isFinite(Number(o.location.lat)) && Number.isFinite(Number(o.location.lng));
-        const oLat = hasLoc ? Number(o.location.lat) : null, oLng = hasLoc ? Number(o.location.lng) : null;
-        const distVal = hasLoc ? (o.distanceKm ?? calculateDistanceKm(getShopLat(), getShopLng(), oLat, oLng).toFixed(1)) : null;
-        const gpsBlock = hasLoc ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">
-          <span class="bg-sky-950/80 border border-sky-500/35 text-sky-200 font-mono px-2 py-0.5 rounded-lg">📍 ${distVal} km (${oLat.toFixed(4)}, ${oLng.toFixed(4)})</span>
-          <a href="https://www.google.com/maps/search/?api=1&query=${oLat},${oLng}" target="_blank" rel="noopener" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold px-2 py-0.5 rounded-lg">Map</a>
-          <a href="https://www.google.com/maps/dir/?api=1&origin=${getShopLat()},${getShopLng()}&destination=${oLat},${oLng}&travelmode=driving" target="_blank" rel="noopener" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold px-2 py-0.5 rounded-lg">Directions</a>
-          <button type="button" onclick="copyCoords(${oLat},${oLng})" class="bg-stone-800 border border-white/10 text-stone-200 font-bold px-2 py-0.5 rounded-lg">Copy GPS</button>
-        </div>` : "";
-        return `<div class="bg-stone-950 border border-white/10 rounded-xl p-3 space-y-2 text-xs">
-          <div class="flex flex-wrap justify-between items-start gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-mono text-amber-300 font-bold">${escapeHtml(o.orderId)}</span>
-                <span class="text-[9px] px-1.5 py-0.5 rounded-full font-mono ${tCls}">${mins}m</span>
-                ${o.fulfillment === "pickup" ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-950 text-sky-300">TAKEAWAY</span>` : ""}
-                ${dup ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600 font-bold">⚠ Dup?</span>` : ""}
-                ${o.feedback?.stars ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono">★${o.feedback.stars}/5</span>` : ""}
-              </div>
-              <p class="font-semibold mt-0.5">${escapeHtml(o.name)} • ${escapeHtml(o.phone)}</p>
-              <p class="text-[11px] text-stone-400">${escapeHtml(o.address)}</p>
-            </div>
-            <div class="flex items-center gap-1">
-              <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 px-2 py-1 rounded-lg text-[10px]">🖨</button>
-              ${telHref ? `<a href="${telHref}" class="bg-emerald-500/20 text-emerald-200 px-2 py-1 rounded-lg text-[10px] font-bold">Call</a>` : ""}
-              ${waHref ? `<a target="_blank" href="${waHref}" class="bg-green-500/20 text-green-200 px-2 py-1 rounded-lg text-[10px] font-bold">WA</a>` : ""}
-            </div>
-          </div>
-          ${gpsBlock}
-          <ul class="text-[11px] text-stone-300">${(o.items || []).map(i => `<li>• ${escapeHtml(i.name)} ×${i.qty} ${i.note ? `<span class="text-amber-300">[${escapeHtml(i.note)}]</span>` : ""}</li>`).join("")}</ul>
-          ${o.notes ? `<p class="text-[11px] text-amber-200 bg-amber-950/40 rounded-lg px-2 py-1">${escapeHtml(o.notes)}</p>` : ""}
-          ${safeAudioSrc(o.voiceNote) ? `<audio controls src="${safeAudioSrc(o.voiceNote)}" class="w-full h-7"></audio>` : ""}
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/10">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-mono font-bold text-amber-300">₹${o.total}</span>
-              <span class="text-[10px] text-stone-400">${escapeHtml(o.payment)}</span>
-              ${o.upiRef ? `<span class="text-[9px] font-mono bg-stone-900 border border-emerald-500/30 text-emerald-200 px-1.5 py-0.5 rounded">UTR:${escapeHtml(o.upiRef)}</span>` : ""}
-              ${isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="text-[9px] px-1.5 py-0.5 rounded-full font-bold ${o.paymentVerified ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-orange-950 text-orange-300 border border-orange-600"}">${o.paymentVerified ? "✓ Verified" : "Mark Paid"}</button>` : ""}
-            </div>
-            <div class="flex flex-wrap gap-1">
-              ${o.fulfillment !== "pickup" && riders.length ? `<select onchange="assignRider('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-1.5 py-1 text-[10px] text-amber-200"><option value="">Rider...</option>${riders.map(r => `<option value="${escapeHtml(r)}" ${o.riderName === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select>` : ""}
-              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1 text-[10px]">
-                ${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
-              <button onclick="deleteOrder('${o.docId}')" class="text-rose-400 text-[10px] px-1.5">Del</button>
-            </div>
+      const q = (orderSearchInput?.value || "").toLowerCase();
+      const filtered = orders.filter(o => {
+        const matchF = orderFilter === "all" ? true : orderFilter === "active" ? (o.status !== "Delivered" && o.status !== "Cancelled") : o.status === orderFilter;
+        return matchF && `${o.orderId} ${o.name} ${o.phone} ${o.riderName || ""} ${o.upiRef || ""}`.toLowerCase().includes(q);
+      });
+      const pages = Math.max(1, Math.ceil(filtered.length / ORDERS_PER_PAGE)); orderPage = Math.min(orderPage, pages);
+      const slice = filtered.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE);
+      adminOrderList.innerHTML = slice.map(o => {
+        const loc = o.location?.lat ? `<div class="flex flex-wrap gap-1.5 mt-1"><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.location.lat},${o.location.lng}" class="text-sky-400 underline text-[10px]">Map</a><button onclick="copyCoords(${o.location.lat},${o.location.lng})" class="text-[10px] text-amber-200 bg-stone-900 border border-white/10 px-1.5 py-0.5 rounded">Copy GPS</button></div>` : "";
+        const voiceSrc = safeAudioSrc(o.voiceNote), voice = voiceSrc ? `<audio controls src="${voiceSrc}" class="w-full h-7 mt-1"></audio>` : "";
+        const riders = shopConfig.riders || [];
+        const riderSelect = `<select onchange="assignRider('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1 text-[10px] text-amber-200"><option value="">Rider...</option>${riders.map(r => `<option value="${escapeHtml(r)}" ${o.riderName === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select>`;
+        const isUpi = String(o.payment || "").toLowerCase().includes("upi");
+        const upiBadge = isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${o.paymentVerified ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-orange-950 text-orange-200 border-orange-600"}">${o.paymentVerified ? "✓ UPI Paid" : "Verify UPI"}</button>` : "";
+        const dupBadge = isPossibleDuplicate(o) ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">DUP?</span>` : "";
+        const fbBadge = o.feedback?.stars ? `<span class="text-[9px] font-mono text-amber-300">${"★".repeat(o.feedback.stars)}</span>` : "";
+        return `<div class="bg-stone-950 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-amber-300">${escapeHtml(o.orderId)}</span><span class="font-semibold">${escapeHtml(o.name)}</span>${dupBadge}${fbBadge}</div><span class="font-mono font-bold text-emerald-300">₹${o.total}</span></div>
+          <p class="text-[11px] text-stone-400">${escapeHtml(o.phone)} • ${escapeHtml(o.payment)}${o.upiRef ? ` <span class="font-mono text-emerald-300">(${escapeHtml(o.upiRef)})</span>` : ""} • ${escapeHtml(o.address)}</p>
+          <p class="text-[11px]">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` <span class="text-amber-300">[${escapeHtml(i.note)}]</span>` : ""}`).join(", ")}</p>
+          ${o.notes ? `<p class="text-[10px] text-amber-200">Note: ${escapeHtml(o.notes)}</p>` : ""}${o.feedback?.note ? `<p class="text-[10px] text-emerald-300">Review: "${escapeHtml(o.feedback.note)}"</p>` : ""}${loc}${voice}
+          <div class="flex flex-wrap gap-1.5 pt-1 items-center">
+            <select onchange="updateOrderStatus('${o.docId}',this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1 text-[11px]">${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+            ${riderSelect}${upiBadge}
+            <button onclick="printKitchenTicket('${o.docId}')" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold px-2 py-1 rounded-lg">Print</button>
+            <button onclick="deleteOrder('${o.docId}')" class="text-[10px] text-rose-400 ml-auto">Del</button>
           </div>
         </div>`;
-      }).join("") || `<p class="text-center text-stone-500 text-xs py-6">No matching orders.</p>`;
+      }).join("") || `<p class="text-stone-400 text-xs text-center py-4">No orders.</p>`;
+      orderPaginationBar.classList.toggle("hidden", filtered.length <= ORDERS_PER_PAGE);
+      orderPageInfo.textContent = `${orderPage}/${pages}`; prevOrderPageBtn.disabled = orderPage <= 1; nextOrderPageBtn.disabled = orderPage >= pages;
     }
 
     function renderAdmin() {
+      renderOrdersList(); renderStats(); renderBulkCatStockBar(); renderShiftReportsHistory();
       const lowT = shopConfig.lowStockThreshold ?? 3;
-      const lowOrOutCount = products.filter(p => !isProductAvailable(p) || (isQtyTracked(p) && p.stockQty <= lowT)).length;
-      const navBadge = document.getElementById("lowStockNavBadge");
-      if (navBadge) { navBadge.textContent = String(lowOrOutCount); navBadge.classList.toggle("hidden", lowOrOutCount === 0); }
-      renderOrdersList(); renderStats();
+      const lowCount = products.filter(p => !isProductAvailable(p) || (isQtyTracked(p) && p.stockQty <= lowT)).length;
+      const lowBadge = document.getElementById("lowStockNavBadge");
+      if (lowBadge) { lowBadge.textContent = String(lowCount); lowBadge.classList.toggle("hidden", lowCount === 0); }
       adminProductList.innerHTML = products.map(p => {
-        const tracked = isQtyTracked(p), low = tracked && p.stockQty > 0 && p.stockQty <= lowT;
-        return `<div class="bg-stone-950 border ${low ? "border-amber-400/50" : (!isProductAvailable(p) ? "border-rose-500/40" : "border-white/10")} rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold truncate ${isProductAvailable(p) ? "" : "line-through text-stone-500"}">${escapeHtml(p.name)}</p>
-            <p class="text-[10px] text-amber-300 font-mono">₹${p.price} • ${escapeHtml(p.category || "")} ${tracked ? (p.stockQty === 0 ? `<span class="text-rose-400 font-bold">• OUT</span>` : (low ? `<span class="text-amber-400 font-bold">• LOW (${p.stockQty})</span>` : `<span class="text-emerald-300">• Qty ${p.stockQty}</span>`)) : `<span class="text-stone-400">• ∞</span>`}</p>
-          </div>
-          <div class="flex items-center gap-1 shrink-0 flex-wrap">
-            <button onclick="adjustProductStock(${p.id}, -1)" title="-1" class="w-6 h-6 rounded bg-stone-800 border border-white/10 text-[11px] font-bold">-</button>
-            <input type="number" min="0" value="${tracked ? p.stockQty : ""}" placeholder="∞" title="Live Qty (blank = unlimited)" onchange="setProductStockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-white/10 rounded py-0.5 text-[10px] font-mono text-amber-200" />
-            <button onclick="adjustProductStock(${p.id}, 1)" title="+1" class="w-6 h-6 rounded bg-stone-800 border border-white/10 text-[11px] font-bold">+</button>
-            <input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ""}" placeholder="Auto" title="Daily IST auto-restock qty" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-sky-500/30 rounded py-0.5 text-[10px] font-mono text-sky-300" />
-            <button onclick="openPriceModal(${p.id})" class="bg-amber-500/20 text-amber-200 px-1.5 py-0.5 rounded text-[10px]">₹</button>
-            <button onclick="toggleStock(${p.id})" class="${p.inStock ? "bg-emerald-950 text-emerald-300" : "bg-red-950 text-red-300"} px-1.5 py-0.5 rounded text-[10px] font-bold">${p.inStock ? "On" : "Off"}</button>
-            <button onclick="deleteProduct(${p.id})" class="text-rose-400 text-[10px] px-1">Del</button>
+        const tracked = isQtyTracked(p), avail = isProductAvailable(p), isLow = tracked && p.stockQty <= lowT;
+        const autoVal = hasAutoRestock(p) ? p.autoRestockQty : "";
+        return `<div class="bg-stone-950 border ${isLow ? "border-amber-400/50" : "border-white/10"} rounded-xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0 flex-1"><p class="font-semibold truncate">${escapeHtml(p.name)} <span class="font-mono text-amber-300">₹${p.price}</span></p><p class="text-[10px] text-stone-400">${escapeHtml(p.category || "Special Additions")} • ${!avail ? `<span class="text-rose-400 font-bold">Out</span>` : (tracked ? `<span class="${isLow ? "text-amber-300 font-bold" : "text-emerald-300"} font-mono">${p.stockQty} left</span>` : `<span class="text-emerald-300">∞</span>`)}</p></div>
+          <div class="flex items-center gap-1 text-[10px] flex-wrap">
+            <button onclick="adjustProductStock(${p.id},-1)" class="w-6 h-6 rounded bg-stone-900 border border-white/10 font-bold">-</button>
+            <input type="number" min="0" value="${tracked ? p.stockQty : ""}" placeholder="∞" onchange="setProductStockQty(${p.id},this.value)" title="Live stock qty" class="w-11 text-center bg-stone-900 border border-white/10 rounded py-1 font-mono text-amber-200" />
+            <button onclick="adjustProductStock(${p.id},1)" class="w-6 h-6 rounded bg-stone-900 border border-white/10 font-bold">+</button>
+            <input type="number" min="1" value="${autoVal}" placeholder="Auto" onchange="setProductAutoRestockQty(${p.id},this.value)" title="Daily IST auto-restock qty" class="w-12 text-center bg-stone-900 border border-sky-500/30 rounded py-1 font-mono text-sky-300" />
+            <button onclick="openPriceModal(${p.id})" class="bg-stone-800 px-2 py-1 rounded">₹</button>
+            <button onclick="toggleStock(${p.id})" class="px-2 py-1 rounded font-bold ${avail ? "bg-emerald-950 text-emerald-300" : "bg-red-950 text-red-300"}">${avail ? "In" : "Out"}</button>
+            <button onclick="deleteProduct(${p.id})" class="text-rose-400 px-1">✕</button>
           </div>
         </div>`;
       }).join("");
+      cfgDrinksHour.value = shopConfig.drinksStartHour ?? 9; cfgBbqHour.value = shopConfig.bbqDeliveryStartHour ?? 16; cfgCloseHour.value = shopConfig.closeHour ?? 22;
+      cfgBaseFee.value = shopConfig.baseFee ?? 30; cfgPerKm.value = shopConfig.perKmFee ?? 10; cfgMinOrder.value = shopConfig.minDeliveryOrder ?? 299; cfgFreeMin.value = shopConfig.freeDeliveryMin ?? 1499; cfgMaxKm.value = shopConfig.maxKm ?? 10;
+      cfgStaffPhone.value = shopConfig.staffPhone || ""; cfgStaffWa.value = shopConfig.staffWhatsapp || ""; cfgUpiId.value = shopConfig.upiId || "";
+      const ntfyEl = document.getElementById("cfgNtfyTopic"); if (ntfyEl) ntfyEl.value = getNtfyTopic();
+      cfgPromoTitle.value = shopConfig.customBanner?.title || ""; cfgPromoSub.value = shopConfig.customBanner?.sub || "";
+      renderAllowlistChips(); renderStaffCombos(); renderRiderChips();
     }
-    function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); renderCustomerHistory(); }
 
-    if (customerCoords) { const km = calculateDistanceKm(getShopLat(), getShopLng(), customerCoords.lat, customerCoords.lng); custLocationStatus.textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km)` : `Pinned (${km.toFixed(1)} km)`; }
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    syncNetworkBanner(); initCapacitorBridge(); syncSoundUI(); applySavedProfileToInputs(); updateAccountButtonLabel(); renderAllCustomer(); loadShopConfigFromFirestore(); initAuthAndListeners();
-    setInterval(() => syncAllDynamicCopy(), 60000);
-    splashTimer = setTimeout(() => dismissSplash(false), 1850);
+    function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); renderCustomerHistory(); updateCartBadge(); }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    syncNetworkBanner(); applySavedProfileToInputs(); updateAccountButtonLabel(); syncAuthModalState(); renderAllCustomer(); setOrderFilter("all"); syncSoundUI();
+    splashTimer = setTimeout(() => dismissSplash(false), 1600);
+    initCapacitorBridge(); loadShopConfigFromFirestore(); initAuthAndListeners();
+    setInterval(() => { syncAllDynamicCopy(); if (!isAdmin) renderProducts(); }, 30000);
   </script>
 </body>
 </html>
