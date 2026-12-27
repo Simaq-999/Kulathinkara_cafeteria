@@ -941,9 +941,31 @@
       const safePriority = toIso88591Header(priority, "high");
       const safeBody = String(body || "New order received");
 
-      // 1. Primary: ASCII/ISO-8859-1 safe headers
+      // 0. Native Android HTTP (bypasses WebView CORS/fetch blocks)
+      const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
+      if (isNativeApk() && capHttp?.post) {
+        try {
+          const resp = await capHttp.post({
+            url: endpoint,
+            headers: {
+              "Title": safeTitle,
+              "Priority": safePriority,
+              "Tags": safeTags,
+              "Click": WEBSITE_URL,
+              "Content-Type": "text/plain; charset=utf-8"
+            },
+            data: safeBody
+          });
+          if (resp && resp.status >= 200 && resp.status < 300) return true;
+          devLog(`ntfy native HTTP ${resp?.status}`);
+        } catch (err) {
+          devLog(`ntfy native POST failed: ${err?.message || err}`);
+        }
+      }
+
+      // 1. Primary browser/PWA POST
       try {
-       const res = await fetch(endpoint, {
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: {
             "Title": safeTitle,
@@ -959,7 +981,7 @@
         devLog(`ntfy header POST failed: ${err?.message || err}`);
       }
 
-      // 2. Fallback: query-param title + plain text body (avoids preflight/header issues)
+      // 2. Fallback query-param POST
       try {
         const urlWithTitle = `${endpoint}?title=${encodeURIComponent(safeTitle)}&priority=${encodeURIComponent(safePriority)}&tags=${encodeURIComponent(safeTags)}`;
         const res = await fetch(urlWithTitle, {
@@ -974,7 +996,6 @@
 
       return false;
     }
-
 
     async function testNtfyPush() {
       const topic = getNtfyTopic();
