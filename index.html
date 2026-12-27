@@ -902,6 +902,8 @@
     const DEFAULT_SHOP_LOCATION = { lat: 12.50754, lng: 75.09589, address: "Kulathinkara Cafeteria, Bovikanam, Kasaragod, PO Muliyar, Kerala" };
     const POPULAR_ITEM_NAMES = ["al faham", "shawarma", "avil milk", "sharjah shake", "cold coffee", "oreo shake", "fresh lime"];
 
+    const $ = id => document.getElementById(id);
+
     let deferredInstallPrompt = null, fulfillmentMode = "delivery", activeStaffTab = "orders";
     let selectedFeedbackStars = 0, lastAutoRestockDate = localStorage.getItem("kc_last_autorestock_date") || "";
     let shiftReports = JSON.parse(localStorage.getItem("kc_shift_reports") || "[]");
@@ -996,10 +998,7 @@
 
       try {
         const urlWithTitle = `${endpoint}?title=${encodeURIComponent(safeTitle)}&priority=${encodeURIComponent(safePriority)}&tags=${encodeURIComponent(safeTags)}`;
-        const res = await fetch(urlWithTitle, {
-          method: "POST",
-          body: safeBody
-        });
+        const res = await fetch(urlWithTitle, { method: "POST", body: safeBody });
         if (res.ok) return true;
       } catch (_) {}
 
@@ -1032,9 +1031,7 @@
         };
         ntfyEventSource.onerror = () => {
           disconnectNtfyStream();
-          if (currentUser?.isStaff) {
-            ntfyReconnectTimer = setTimeout(connectNtfyStream, 12000);
-          }
+          if (currentUser?.isStaff) ntfyReconnectTimer = setTimeout(connectNtfyStream, 12000);
         };
       } catch (_) {}
     }
@@ -1058,7 +1055,7 @@
 
     async function saveNtfyButtons() {
       if (!currentUser?.isStaff) return;
-      const val = (document.getElementById("cfgNtfyTopic")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      const val = ($("cfgNtfyTopic")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
       if (!val) return showToast("Enter a valid topic name.", "rose");
       shopConfig.ntfyTopic = val;
       await saveShopConfig();
@@ -1127,8 +1124,7 @@
       activeDetailProductId = p.id;
       activeDetailPref = "Normal";
       selectDetailPref("Normal");
-      const customInp = document.getElementById("itemDetailCustomNote");
-      if (customInp) customInp.value = "";
+      if ($("itemDetailCustomNote")) $("itemDetailCustomNote").value = "";
 
       const s = getScheduleState();
       const cat = p.category || "Special Additions";
@@ -1139,11 +1135,11 @@
       const isCombo = cat.toLowerCase() === "combos" || Boolean(p.comboId);
       const itemsText = String(p.itemsText || "").trim();
 
-      document.getElementById("itemDetailCategory").textContent = cat;
-      document.getElementById("itemDetailTitle").textContent = p.name;
-      document.getElementById("itemDetailPrice").textContent = `₹${p.price}`;
+      $("itemDetailCategory").textContent = cat;
+      $("itemDetailTitle").textContent = p.name;
+      $("itemDetailPrice").textContent = `₹${p.price}`;
 
-      const badge = document.getElementById("itemDetailStatusBadge");
+      const badge = $("itemDetailStatusBadge");
       if (ok) {
         badge.textContent = isQtyTracked(p) && p.stockQty <= lowT ? `Only ${p.stockQty} left` : "Available";
         badge.className = isQtyTracked(p) && p.stockQty <= lowT
@@ -1154,12 +1150,9 @@
         badge.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-800";
       }
 
-      const comboSection = document.getElementById("itemDetailComboSection");
-      const comboList = document.getElementById("itemDetailComboList");
-      const comboParts = itemsText
-        ? itemsText.split(/[,•\n]+/).map(x => x.trim()).filter(Boolean)
-        : [];
-
+      const comboSection = $("itemDetailComboSection");
+      const comboList = $("itemDetailComboList");
+      const comboParts = itemsText ? itemsText.split(/[,•\n]+/).map(x => x.trim()).filter(Boolean) : [];
       if (isCombo && comboParts.length > 0) {
         comboList.innerHTML = comboParts.map(part =>
           `<li class="flex items-start gap-2"><span class="text-amber-300 font-bold leading-snug">•</span><span class="leading-snug">${escapeHtml(part)}</span></li>`
@@ -1170,34 +1163,29 @@
         comboSection.classList.add("hidden");
       }
 
-      const descSection = document.getElementById("itemDetailDescSection");
-      const descEl = document.getElementById("itemDetailDesc");
+      const descSection = $("itemDetailDescSection");
+      const descEl = $("itemDetailDesc");
       const descText = p.description || (!isCombo && itemsText ? itemsText : "");
-      if (descText) {
-        descEl.textContent = descText;
-        descSection.classList.remove("hidden");
-      } else {
-        descSection.classList.add("hidden");
-      }
+      if (descText) { descEl.textContent = descText; descSection.classList.remove("hidden"); }
+      else descSection.classList.add("hidden");
 
-      document.getElementById("itemDetailCustomizeSection")?.classList.toggle("hidden", !ok);
+      $("itemDetailCustomizeSection")?.classList.toggle("hidden", !ok);
 
-      const metaEl = document.getElementById("itemDetailMeta");
       const metaChips = [];
       if (isPopularProduct(p)) metaChips.push(`<span class="bg-amber-500/15 border border-amber-400/30 text-amber-200 px-2 py-0.5 rounded-lg">★ Popular</span>`);
       if (isQtyTracked(p)) metaChips.push(`<span class="bg-stone-900 border border-white/10 text-stone-300 px-2 py-0.5 rounded-lg">Stock: ${p.stockQty}</span>`);
       if (cat === "BBQ & Shawarma") metaChips.push(`<span class="bg-stone-900 border border-white/10 text-amber-200 px-2 py-0.5 rounded-lg">BBQ Hours: ${formatHour12(shopConfig.bbqDeliveryStartHour ?? 16)}–${formatHour12(shopConfig.closeHour ?? 22)}</span>`);
       if (isCombo) metaChips.push(`<span class="bg-amber-500/15 border border-amber-400/30 text-amber-200 px-2 py-0.5 rounded-lg">Combo Deal</span>`);
-      metaEl.innerHTML = metaChips.join("");
+      $("itemDetailMeta").innerHTML = metaChips.join("");
 
       syncItemDetailFavBtn();
       renderItemDetailActions();
-      document.getElementById("itemDetailModal")?.classList.remove("hidden");
+      $("itemDetailModal")?.classList.remove("hidden");
     }
 
     function addFromDetail() {
       if (activeDetailProductId === null) return;
-      const custom = (document.getElementById("itemDetailCustomNote")?.value || "").trim();
+      const custom = ($("itemDetailCustomNote")?.value || "").trim();
       const parts = [];
       if (activeDetailPref && activeDetailPref !== "Normal") parts.push(activeDetailPref);
       if (custom) parts.push(custom);
@@ -1206,7 +1194,7 @@
     }
 
     function syncItemDetailFavBtn() {
-      const btn = document.getElementById("itemDetailFavBtn");
+      const btn = $("itemDetailFavBtn");
       if (!btn || activeDetailProductId === null) return;
       const saved = favorites.has(activeDetailProductId);
       btn.textContent = saved ? "♥ Saved" : "♡ Save";
@@ -1222,22 +1210,16 @@
     }
 
     function renderItemDetailActions() {
-      const box = document.getElementById("itemDetailActions");
+      const box = $("itemDetailActions");
       if (!box || activeDetailProductId === null) return;
       const p = products.find(x => String(x.id) === String(activeDetailProductId));
       if (!p) return;
-      const s = getScheduleState();
-      const cat = p.category || "Special Additions";
-      const avail = isProductAvailable(p);
-      const paused = (shopConfig.pausedCategories || []).includes(cat);
-      const ok = avail && isCategoryAvailable(cat, s);
+      const s = getScheduleState(), cat = p.category || "Special Additions", avail = isProductAvailable(p), paused = (shopConfig.pausedCategories || []).includes(cat), ok = avail && isCategoryAvailable(cat, s);
       const inC = cart.find(i => i.id === p.id);
-
       if (!ok) {
         box.innerHTML = `<button type="button" disabled class="w-full py-2.5 rounded-xl bg-red-950/60 border border-red-800 text-red-300 text-xs font-bold cursor-not-allowed">${!avail ? "Currently Out of Stock" : (paused ? "Category Temporarily Paused" : "Available Later Today")}</button>`;
         return;
       }
-
       if (inC) {
         box.innerHTML = `<div class="flex items-center justify-between gap-2 bg-stone-950 border border-amber-400/30 rounded-2xl p-1.5">
           <div class="flex items-center gap-2">
@@ -1249,23 +1231,19 @@
         </div>`;
         return;
       }
-
       box.innerHTML = `<button type="button" onclick="addFromDetail()" class="w-full bg-amber-400 text-stone-950 font-extrabold text-sm py-3 rounded-2xl">+ Add to Order • ₹${p.price}</button>`;
     }
 
-    function closeItemDetails() {
-      document.getElementById("itemDetailModal")?.classList.add("hidden");
-      activeDetailProductId = null;
-    }
+    function closeItemDetails() { $("itemDetailModal")?.classList.add("hidden"); activeDetailProductId = null; }
 
     function toggleUpiRefField() {
-      const isUpi = String(document.getElementById("custPayment")?.value || "").toLowerCase().includes("upi");
-      document.getElementById("upiRefWrap")?.classList.toggle("hidden", !isUpi);
+      const isUpi = String($("custPayment")?.value || "").toLowerCase().includes("upi");
+      $("upiRefWrap")?.classList.toggle("hidden", !isUpi);
     }
 
     function switchStaffTab(tab) {
       activeStaffTab = tab;
-      ["orders", "menu", "counter", "dev"].forEach(t => document.getElementById(`staffTab-${t}`)?.classList.toggle("hidden", t !== tab));
+      ["orders", "menu", "counter", "dev"].forEach(t => $(`staffTab-${t}`)?.classList.toggle("hidden", t !== tab));
       document.querySelectorAll(".staff-tab-btn").forEach(b => {
         b.className = b.dataset.stab === tab
           ? "staff-tab-btn px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 shrink-0 font-bold"
@@ -1277,44 +1255,43 @@
 
     function setFulfillmentMode(mode) {
       fulfillmentMode = mode === "pickup" ? "pickup" : "delivery";
-      document.getElementById("modeDeliveryBtn").className = fulfillmentMode === "delivery" ? "flex-1 py-1.5 rounded-xl bg-amber-400 text-stone-950" : "flex-1 py-1.5 rounded-xl bg-stone-900 text-stone-300 border border-white/10";
-      document.getElementById("modePickupBtn").className = fulfillmentMode === "pickup" ? "flex-1 py-1.5 rounded-xl bg-amber-400 text-stone-950" : "flex-1 py-1.5 rounded-xl bg-stone-900 text-stone-300 border border-white/10";
-      document.getElementById("deliveryPinBox").classList.toggle("hidden", fulfillmentMode === "pickup");
-      document.getElementById("freeDeliveryProgressWrap").classList.toggle("hidden", fulfillmentMode === "pickup");
-      document.getElementById("deliveryFeeRow").classList.toggle("hidden", fulfillmentMode === "pickup");
+      $("modeDeliveryBtn").className = fulfillmentMode === "delivery" ? "flex-1 py-1.5 rounded-xl bg-amber-400 text-stone-950" : "flex-1 py-1.5 rounded-xl bg-stone-900 text-stone-300 border border-white/10";
+      $("modePickupBtn").className = fulfillmentMode === "pickup" ? "flex-1 py-1.5 rounded-xl bg-amber-400 text-stone-950" : "flex-1 py-1.5 rounded-xl bg-stone-900 text-stone-300 border border-white/10";
+      $("deliveryPinBox").classList.toggle("hidden", fulfillmentMode === "pickup");
+      $("freeDeliveryProgressWrap").classList.toggle("hidden", fulfillmentMode === "pickup");
+      $("deliveryFeeRow").classList.toggle("hidden", fulfillmentMode === "pickup");
       renderCart();
     }
 
     function openCatJumpModal() {
       const cats = ["All", "♥ Saved", ...new Set(products.map(p => p.category || "Special Additions"))];
-      document.getElementById("catJumpGrid").innerHTML = cats.map(c =>
+      $("catJumpGrid").innerHTML = cats.map(c =>
         `<button onclick="activeCategory='${escapeHtml(c).replace(/'/g, "\\'")}';renderCategories();renderProducts();document.getElementById('catJumpModal').classList.add('hidden')" class="py-2 px-3 rounded-xl font-bold ${activeCategory === c ? "bg-amber-400 text-stone-950" : "bg-stone-900 border border-white/10 text-stone-200"} truncate">${escapeHtml(c)}</button>`
       ).join("");
-      document.getElementById("catJumpModal").classList.remove("hidden");
+      $("catJumpModal").classList.remove("hidden");
     }
 
     function openQrStandeeModal() {
-      const img = document.getElementById("qrStandeeImg");
+      const img = $("qrStandeeImg");
       if (img) img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(WEBSITE_URL)}`;
-      document.getElementById("qrStandeeModal")?.classList.remove("hidden");
+      $("qrStandeeModal")?.classList.remove("hidden");
     }
     function printQrStandee() {
-      const area = document.getElementById("printTicketArea");
-      const imgSrc = document.getElementById("qrStandeeImg")?.src || "";
+      const area = $("printTicketArea"), imgSrc = $("qrStandeeImg")?.src || "";
       if (!area || !imgSrc) return;
       area.innerHTML = `<div style="text-align:center;padding:24px;"><h2>KULATHINKARA CAFETERIA</h2><p>${escapeHtml(getShopAddress())}</p><img src="${imgSrc}" style="width:240px;height:240px;margin:16px auto;" /><p>Scan to Order Online</p><p>${WEBSITE_URL}</p></div>`;
       area.classList.remove("hidden"); window.print(); area.classList.add("hidden");
     }
 
     function toggleHeaderDrawer() {
-      const d = document.getElementById("headerMoreDrawer"), b = document.getElementById("headerMenuBtn");
+      const d = $("headerMoreDrawer"), b = $("headerMenuBtn");
       if (!d || !b) return;
       const open = d.classList.contains("hidden");
       d.classList.toggle("hidden", !open); b.setAttribute("aria-expanded", String(open));
     }
     function closeHeaderDrawer() {
-      document.getElementById("headerMoreDrawer")?.classList.add("hidden");
-      document.getElementById("headerMenuBtn")?.setAttribute("aria-expanded", "false");
+      $("headerMoreDrawer")?.classList.add("hidden");
+      $("headerMenuBtn")?.setAttribute("aria-expanded", "false");
     }
 
     const PROFILE_KEY = "kc_saved_profile", ONBOARDED_KEY = "kc_startup_done";
@@ -1329,7 +1306,7 @@
         { label: "Lowercase", ok: /[a-z]/.test(pw) }, { label: "Number", ok: /\d/.test(pw) },
         { label: "Symbol", ok: /[^A-Za-z0-9]/.test(pw) }
       ];
-      if (confirmPassword !== undefined && !document.getElementById("authConfirmPasswordInput")?.classList.contains("hidden")) {
+      if (confirmPassword !== undefined && !$("authConfirmPasswordInput")?.classList.contains("hidden")) {
         checks.push({ label: "Matches", ok: pw.length > 0 && pw === confirmPassword });
       }
       const missing = checks.filter(c => !c.ok).map(c => c.label);
@@ -1337,25 +1314,23 @@
     }
     function renderRuleList(el, checks) { if (el) el.innerHTML = checks.map(c => `<li class="${c.ok ? "text-emerald-300" : "text-stone-400"}">${c.ok ? "✓" : "•"} ${escapeHtml(c.label)}</li>`).join(""); }
     function renderPasswordRulesUI() {
-      const box = document.getElementById("authPasswordRulesBox"); if (!box) return;
+      const box = $("authPasswordRulesBox"); if (!box) return;
       box.classList.toggle("hidden", authMode !== "signup");
-      if (authMode === "signup") renderRuleList(document.getElementById("authPasswordRulesList"), evaluatePasswordPolicy(document.getElementById("staffPasswordInput")?.value, document.getElementById("authConfirmPasswordInput")?.value).checks);
+      if (authMode === "signup") renderRuleList($("authPasswordRulesList"), evaluatePasswordPolicy($("staffPasswordInput")?.value, $("authConfirmPasswordInput")?.value).checks);
     }
-    function renderChangePasswordRulesUI() { renderRuleList(document.getElementById("changePasswordRulesList"), evaluatePasswordPolicy(document.getElementById("newPasswordInput")?.value, document.getElementById("confirmNewPasswordInput")?.value).checks); }
+    function renderChangePasswordRulesUI() { renderRuleList($("changePasswordRulesList"), evaluatePasswordPolicy($("newPasswordInput")?.value, $("confirmNewPasswordInput")?.value).checks); }
     function setFeedbackEl(el, msg = "", tone = "neutral") {
       if (!el) return;
       if (!msg) { el.textContent = ""; el.className = "hidden text-[11px] rounded-lg px-2.5 py-1.5 border"; return; }
       const t = { ok: "text-emerald-200 bg-emerald-950/70 border-emerald-500/40", warn: "text-amber-200 bg-amber-950/70 border-amber-500/40", err: "text-rose-200 bg-rose-950/70 border-rose-500/40" };
       el.textContent = msg; el.className = `text-[11px] rounded-lg px-2.5 py-1.5 border ${t[tone] || t.warn}`;
     }
-    function setAuthFeedback(m, t) { setFeedbackEl(document.getElementById("authFeedbackText"), m, t); }
-    function setChangePassFeedback(m, t) { setFeedbackEl(document.getElementById("changePassFeedbackText"), m, t); }
-    function togglePasswordVisibility(iId, lId) { const i = document.getElementById(iId), l = document.getElementById(lId); if (!i || !l) return; const show = i.type === "password"; i.type = show ? "text" : "password"; l.textContent = show ? "Hide" : "Show"; }
+    function setAuthFeedback(m, t) { setFeedbackEl($("authFeedbackText"), m, t); }
+    function setChangePassFeedback(m, t) { setFeedbackEl($("changePassFeedbackText"), m, t); }
+    function togglePasswordVisibility(iId, lId) { const i = $(iId), l = $(lId); if (!i || !l) return; const show = i.type === "password"; i.type = show ? "text" : "password"; l.textContent = show ? "Hide" : "Show"; }
     function syncAuthControls() {
       const left = Math.max(0, Math.ceil((authCooldownUntil - Date.now()) / 1000)), blocked = authRequestInFlight || left > 0;
-      const signInBtn = document.getElementById("staffEmailSignInBtn");
-      const resetBtn = document.getElementById("resetPassBtn");
-      const changeBtn = document.getElementById("changePasswordBtn");
+      const signInBtn = $("staffEmailSignInBtn"), resetBtn = $("resetPassBtn"), changeBtn = $("changePasswordBtn");
       if (signInBtn) { signInBtn.disabled = blocked; signInBtn.textContent = left > 0 ? `Wait ${left}s` : (authMode === "signup" ? "Create Account" : "Sign In"); }
       if (resetBtn) { resetBtn.disabled = blocked; resetBtn.textContent = left > 0 ? `${left}s` : "Reset"; }
       if (changeBtn) { changeBtn.disabled = changePassInFlight; changeBtn.textContent = changePassInFlight ? "Updating..." : "Update Password"; }
@@ -1363,41 +1338,43 @@
     }
     function startAuthCooldown(sec = 120) { authCooldownUntil = Math.max(authCooldownUntil, Date.now() + sec * 1000); sessionStorage.setItem(AUTH_COOLDOWN_KEY, String(authCooldownUntil)); syncAuthControls(); }
     function applySavedProfileToInputs() {
-      if (!savedProfile) { savedProfileBadge.textContent = "Not saved"; return; }
-      savedProfileBadge.textContent = "Saved";
-      startupName.value = savedProfile.name || ""; startupPhone.value = savedProfile.phone || "";
-      startupAddress.value = savedProfile.address || ""; startupPayment.value = savedProfile.payment || "Cash on Delivery";
-      if (!custName.value && savedProfile.name) custName.value = savedProfile.name;
-      if (!custPhone.value && savedProfile.phone) custPhone.value = savedProfile.phone;
-      if (!custAddress.value && savedProfile.address) custAddress.value = savedProfile.address;
-      if (savedProfile.payment) custPayment.value = savedProfile.payment;
+      if (!savedProfile) { if ($("savedProfileBadge")) $("savedProfileBadge").textContent = "Not saved"; return; }
+      if ($("savedProfileBadge")) $("savedProfileBadge").textContent = "Saved";
+      if ($("startupName")) $("startupName").value = savedProfile.name || "";
+      if ($("startupPhone")) $("startupPhone").value = savedProfile.phone || "";
+      if ($("startupAddress")) $("startupAddress").value = savedProfile.address || "";
+      if ($("startupPayment")) $("startupPayment").value = savedProfile.payment || "Cash on Delivery";
+      if ($("custName") && !$("custName").value && savedProfile.name) $("custName").value = savedProfile.name;
+      if ($("custPhone") && !$("custPhone").value && savedProfile.phone) $("custPhone").value = savedProfile.phone;
+      if ($("custAddress") && !$("custAddress").value && savedProfile.address) $("custAddress").value = savedProfile.address;
+      if ($("custPayment") && savedProfile.payment) $("custPayment").value = savedProfile.payment;
       toggleUpiRefField();
     }
     function switchAuthMode(m) {
       authMode = m === "signup" ? "signup" : "signin"; const s = authMode === "signup";
-      authTabSignIn.className = !s ? "text-xs font-bold px-3 py-1 rounded-lg bg-emerald-400 text-stone-950" : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
-      authTabSignUp.className = s ? "text-xs font-bold px-3 py-1 rounded-lg bg-amber-400 text-stone-950" : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
-      authConfirmPasswordInput.classList.toggle("hidden", !s); renderPasswordRulesUI(); setAuthFeedback(""); syncAuthControls();
+      $("authTabSignIn").className = !s ? "text-xs font-bold px-3 py-1 rounded-lg bg-emerald-400 text-stone-950" : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
+      $("authTabSignUp").className = s ? "text-xs font-bold px-3 py-1 rounded-lg bg-amber-400 text-stone-950" : "text-xs font-bold px-3 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
+      $("authConfirmPasswordInput").classList.toggle("hidden", !s); renderPasswordRulesUI(); setAuthFeedback(""); syncAuthControls();
     }
     function syncAuthModalState() {
       const signedIn = Boolean(currentUser?.email);
-      authFormFields.classList.toggle("hidden", signedIn); signedInAccountActions.classList.toggle("hidden", !signedIn);
-      if (signedIn) { signedInEmailText.textContent = currentUser.email; authAccountBadge.textContent = currentUser.role === "dev" ? "DEV" : (currentUser.isStaff ? "STAFF" : "SIGNED IN"); renderChangePasswordRulesUI(); }
-      else { authAccountBadge.textContent = "GUEST"; setChangePassFeedback(""); }
+      $("authFormFields").classList.toggle("hidden", signedIn); $("signedInAccountActions").classList.toggle("hidden", !signedIn);
+      if (signedIn) { $("signedInEmailText").textContent = currentUser.email; $("authAccountBadge").textContent = currentUser.role === "dev" ? "DEV" : (currentUser.isStaff ? "STAFF" : "SIGNED IN"); renderChangePasswordRulesUI(); }
+      else { $("authAccountBadge").textContent = "GUEST"; setChangePassFeedback(""); }
       syncAuthControls();
     }
-    function openStartupLoginModal() { closeHeaderDrawer(); applySavedProfileToInputs(); switchAuthMode(authMode); syncAuthModalState(); startupLoginModal.classList.remove("hidden"); }
-    function closeStartupLoginModal() { startupLoginModal.classList.add("hidden"); }
+    function openStartupLoginModal() { closeHeaderDrawer(); applySavedProfileToInputs(); switchAuthMode(authMode); syncAuthModalState(); $("startupLoginModal").classList.remove("hidden"); }
+    function closeStartupLoginModal() { $("startupLoginModal").classList.add("hidden"); }
     function continueAsGuest() { localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); }
     async function saveStartupProfileAndEnter() {
-      savedProfile = { name: document.getElementById("startupName").value.trim(), phone: document.getElementById("startupPhone").value.trim(), address: document.getElementById("startupAddress").value.trim(), payment: document.getElementById("startupPayment").value || "Cash on Delivery" };
+      savedProfile = { name: $("startupName").value.trim(), phone: $("startupPhone").value.trim(), address: $("startupAddress").value.trim(), payment: $("startupPayment").value || "Cash on Delivery" };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(savedProfile)); localStorage.setItem(ONBOARDED_KEY, "1");
       applySavedProfileToInputs(); closeStartupLoginModal(); updateAccountButtonLabel();
       if (db && auth?.currentUser?.uid && currentUser?.email) await db.collection("users").doc(auth.currentUser.uid).set({ email: currentUser.email, profile: savedProfile, updatedAt: Date.now() }, { merge: true }).catch(() => {});
       showToast("Info saved.", "emerald");
     }
     function updateAccountButtonLabel() {
-      const btn = document.getElementById("accountBtn"); if (!btn) return;
+      const btn = $("accountBtn"); if (!btn) return;
       if (currentUser?.role === "dev") btn.textContent = "Dev";
       else if (currentUser?.isStaff) btn.textContent = "Staff";
       else if (currentUser?.email) btn.textContent = savedProfile?.name ? savedProfile.name.split(" ")[0] : currentUser.email.split("@")[0];
@@ -1407,23 +1384,23 @@
 
     let splashTimer = null;
     function dismissSplash(instant = false) {
-      const el = document.getElementById("introSplash"); if (!el) return;
+      const el = $("introSplash"); if (!el) return;
       if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
       if (instant) { el.classList.add("hidden"); maybeShowStartupLogin(); return; }
       requestAnimationFrame(() => el.classList.add("splash-hide"));
       setTimeout(() => { el.classList.add("hidden"); maybeShowStartupLogin(); }, 550);
     }
     function maybeShowStartupLogin() { if (startupModalShownThisSession) return; startupModalShownThisSession = true; if (localStorage.getItem(ONBOARDED_KEY) !== "1" && !currentUser?.isStaff) openStartupLoginModal(); }
-    function syncNetworkBanner() { document.getElementById("offlineBanner")?.classList.toggle("hidden", navigator.onLine); }
+    function syncNetworkBanner() { $("offlineBanner")?.classList.toggle("hidden", navigator.onLine); }
     window.addEventListener("online", () => { syncNetworkBanner(); showToast("Back online.", "emerald"); if (currentUser?.isStaff) connectNtfyStream(); });
     window.addEventListener("offline", () => { syncNetworkBanner(); disconnectNtfyStream(); });
-    function openIosInstallModal() { document.getElementById("iosInstallModal")?.classList.remove("hidden"); }
-    function closeIosInstallModal() { document.getElementById("iosInstallModal")?.classList.add("hidden"); }
+    function openIosInstallModal() { $("iosInstallModal")?.classList.remove("hidden"); }
+    function closeIosInstallModal() { $("iosInstallModal")?.classList.add("hidden"); }
     function closeTopmostModal() {
       for (const [id, fn] of [
         ["itemDetailModal", closeItemDetails],
-        ["catJumpModal", () => document.getElementById("catJumpModal")?.classList.add("hidden")],
-        ["qrStandeeModal", () => document.getElementById("qrStandeeModal")?.classList.add("hidden")],
+        ["catJumpModal", () => $("catJumpModal")?.classList.add("hidden")],
+        ["qrStandeeModal", () => $("qrStandeeModal")?.classList.add("hidden")],
         ["iosInstallModal", closeIosInstallModal],
         ["startupLoginModal", closeStartupLoginModal],
         ["shareAppModal", closeShareModal],
@@ -1432,7 +1409,7 @@
         ["cancelModal", closeCancelModal],
         ["cartModal", closeCart]
       ]) {
-        const el = document.getElementById(id);
+        const el = $(id);
         if (el && !el.classList.contains("hidden")) { fn(); return true; }
       }
       return false;
@@ -1444,9 +1421,7 @@
       try {
         const payload = { fcmToken: pendingFcmToken, platform: isNativeApk() ? "android" : "web", updatedAt: Date.now() };
         await db.collection("users").doc(uid).set(payload, { merge: true });
-        if (currentUser?.isStaff) {
-          await db.collection("staffUsers").doc(uid).set(payload, { merge: true }).catch(() => {});
-        }
+        if (currentUser?.isStaff) await db.collection("staffUsers").doc(uid).set(payload, { merge: true }).catch(() => {});
         pendingFcmToken = "";
         localStorage.removeItem(PENDING_FCM_TOKEN_KEY);
       } catch (_) {}
@@ -1457,15 +1432,8 @@
       if (!Push || !isNativeApk() || !Push.createChannel) return;
       try {
         await Push.createChannel({
-          id: "kc_orders",
-          name: "New Orders",
-          description: "High-priority alerts for incoming orders",
-          importance: 5,
-          visibility: 1,
-          sound: "default",
-          vibration: true,
-          lights: true,
-          lightColor: "#f59e0b"
+          id: "kc_orders", name: "New Orders", description: "High-priority alerts for incoming orders",
+          importance: 5, visibility: 1, sound: "default", vibration: true, lights: true, lightColor: "#f59e0b"
         });
       } catch (_) {}
     }
@@ -1508,19 +1476,16 @@
           }
         });
         p.addListener?.("pushNotificationReceived", n => {
-          const title = n?.title || "New Order";
-          const body = n?.body || "";
+          const title = n?.title || "New Order", body = n?.body || "";
           showToast(body ? `${title}: ${body}` : title, "emerald");
           if (soundEnabled && currentUser?.isStaff && staffOnShift) playOrderRing();
         });
-        p.addListener?.("pushNotificationActionPerformed", () => {
-          if (currentUser?.isStaff) setViewAdmin(true);
-        });
+        p.addListener?.("pushNotificationActionPerformed", () => { if (currentUser?.isStaff) setViewAdmin(true); });
       }
     }
 
     function showToast(msg, tone = "amber") {
-      const host = document.getElementById("toastHost"); if (!host) return;
+      const host = $("toastHost"); if (!host) return;
       const el = document.createElement("div");
       const m = { amber: "bg-stone-900 border-amber-400/50 text-amber-200", emerald: "bg-emerald-950 border-emerald-400/50 text-emerald-200", rose: "bg-rose-950 border-rose-400/50 text-rose-200" };
       el.className = `pointer-events-auto border rounded-xl px-3.5 py-2 text-[11px] font-semibold shadow-2xl ${m[tone] || m.amber}`;
@@ -1538,16 +1503,16 @@
     function setSharePreset(p) { sharePreset = p; syncShareModalUI(); }
     function syncShareModalUI() {
       const { title, text, url, inviteText } = getSharePayload();
-      const cap = document.getElementById("sharePreviewCaption"), inp = document.getElementById("shareUrlInput");
-      if (cap) cap.textContent = text; if (inp) inp.value = url;
-      document.getElementById("nativeShareBtn")?.classList.toggle("hidden", typeof navigator.share !== "function");
-      document.getElementById("shareWaLink").href = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
-      document.getElementById("shareTgLink").href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-      document.getElementById("shareXLink").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(inviteText)}`;
-      document.getElementById("shareMailLink").href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(inviteText)}`;
+      if ($("sharePreviewCaption")) $("sharePreviewCaption").textContent = text;
+      if ($("shareUrlInput")) $("shareUrlInput").value = url;
+      $("nativeShareBtn")?.classList.toggle("hidden", typeof navigator.share !== "function");
+      $("shareWaLink").href = `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
+      $("shareTgLink").href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+      $("shareXLink").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(inviteText)}`;
+      $("shareMailLink").href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(inviteText)}`;
     }
-    function openShareModal() { syncShareModalUI(); document.getElementById("shareAppModal")?.classList.remove("hidden"); }
-    function closeShareModal() { document.getElementById("shareAppModal")?.classList.add("hidden"); }
+    function openShareModal() { syncShareModalUI(); $("shareAppModal")?.classList.remove("hidden"); }
+    function closeShareModal() { $("shareAppModal")?.classList.add("hidden"); }
     async function triggerNativeShare() { const { title, inviteText } = getSharePayload(); try { await navigator.share({ title, text: inviteText }); } catch (_) {} }
     async function shareToDiscord() { try { await navigator.clipboard?.writeText(getSharePayload().inviteText); } catch (_) {} showToast("Copied for Discord!", "emerald"); }
     async function copyShareInvite() { try { await navigator.clipboard?.writeText(getSharePayload().inviteText); } catch (_) {} showToast("Invite copied!", "emerald"); }
@@ -1586,7 +1551,7 @@
     function buildContactLinks(pRaw, wRaw, text = "") { const p = normalizePhone(pRaw), w = normalizePhone(wRaw || pRaw); return { telHref: p ? `tel:+${p}` : "", waHref: w ? `https://wa.me/${w}${text ? `?text=${encodeURIComponent(text)}` : ""}` : "" }; }
     function syncStaffContactButtons() {
       const { telHref, waHref } = buildContactLinks(shopConfig.staffPhone, shopConfig.staffWhatsapp, "Hi Kulathinkara Cafeteria, I need help with my order.");
-      [["callStaffBtn", telHref], ["waStaffBtn", waHref]].forEach(([id, h]) => { const el = document.getElementById(id); if (!el) return; el.href = h || "#"; el.classList.toggle("opacity-40", !h); el.classList.toggle("pointer-events-none", !h); });
+      [["callStaffBtn", telHref], ["waStaffBtn", waHref]].forEach(([id, h]) => { const el = $(id); if (!el) return; el.href = h || "#"; el.classList.toggle("opacity-40", !h); el.classList.toggle("pointer-events-none", !h); });
     }
     const formatHour12 = h => { const n = Number(h) || 0, w = Math.floor(((n % 24) + 24) % 24), m = Math.round((n - Math.floor(n)) * 60); return `${w % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${w >= 12 ? "PM" : "AM"}`; };
     function getISTMinutesAndLabel() {
@@ -1624,23 +1589,23 @@
       const s = getScheduleState(), dL = formatHour12(shopConfig.drinksStartHour ?? 9), bL = formatHour12(shopConfig.bbqDeliveryStartHour ?? 16), cL = formatHour12(shopConfig.closeHour ?? 22);
       const maxKm = shopConfig.maxKm ?? 10, minO = shopConfig.minDeliveryOrder ?? 299, freeM = shopConfig.freeDeliveryMin ?? 1499, lMin = shopConfig.localFreeMin ?? 499, lKm = shopConfig.localFreeKm ?? 3;
       const coupons = Object.entries(shopConfig.coupons || {}).map(([k, v]) => `${k} -₹${v}`).join(" • ");
-      document.getElementById("istClock").textContent = `${s.istLabel}`;
-      const pill = document.getElementById("shopStatusPill"), dp = document.getElementById("deliveryStatusPill");
+      $("istClock").textContent = `${s.istLabel}`;
+      const pill = $("shopStatusPill"), dp = $("deliveryStatusPill");
       pill.textContent = s.shopOpen ? "OPEN" : "CLOSED";
       pill.className = `hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${s.shopOpen ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-red-950 text-red-300 border border-red-700"}`;
       dp.textContent = s.deliveryOpen ? "DEL ON" : "DEL OFF";
       dp.className = `hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${s.deliveryOpen ? "bg-sky-950 text-sky-300 border border-sky-700" : "bg-stone-800 text-stone-400"}`;
-      document.getElementById("statusNoticeText").textContent = !s.shopOpen ? `Closed • Opens ${dL}` : (!s.deliveryOpen ? `Counter open • Delivery ${bL}–${cL}` : `Free ≥₹${lMin} (<${lKm}km) • ≥₹${freeM} (≤${maxKm}km)`);
-      const ob = document.getElementById("offerStripBadge");
+      $("statusNoticeText").textContent = !s.shopOpen ? `Closed • Opens ${dL}` : (!s.deliveryOpen ? `Counter open • Delivery ${bL}–${cL}` : `Free ≥₹${lMin} (<${lKm}km) • ≥₹${freeM} (≤${maxKm}km)`);
+      const ob = $("offerStripBadge");
       if (coupons) { ob.textContent = coupons; ob.classList.remove("hidden"); } else ob.classList.add("hidden");
-      document.getElementById("bannerMeta").textContent = `Min ₹${minO} • ${bL}–${cL} IST • Max ${maxKm} km`;
-      document.getElementById("cartLocTitle").textContent = `Pin (Max ${maxKm} km)`;
-      document.getElementById("overrideStatusText").textContent = `Shop:${s.shopModeLabel}`;
-      document.getElementById("deliveryOverrideText").textContent = `Del:${s.deliveryModeLabel}`;
-      document.getElementById("shopLocationDisplay").textContent = `${getShopAddress()} (${getShopLat().toFixed(5)}, ${getShopLng().toFixed(5)}) • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
-      const thInp = document.getElementById("lowStockThresholdInput"); if (thInp) thInp.value = shopConfig.lowStockThreshold ?? 3;
-      const ntfyInp = document.getElementById("cfgNtfyTopic"); if (ntfyInp && document.activeElement !== ntfyInp) ntfyInp.value = getNtfyTopic();
-      const arTxt = document.getElementById("autoRestockStatusText"); if (arTxt) arTxt.textContent = `Last auto-restock: ${lastAutoRestockDate || "never"}`;
+      $("bannerMeta").textContent = `Min ₹${minO} • ${bL}–${cL} IST • Max ${maxKm} km`;
+      $("cartLocTitle").textContent = `Pin (Max ${maxKm} km)`;
+      $("overrideStatusText").textContent = `Shop:${s.shopModeLabel}`;
+      $("deliveryOverrideText").textContent = `Del:${s.deliveryModeLabel}`;
+      $("shopLocationDisplay").textContent = `${getShopAddress()} (${getShopLat().toFixed(5)}, ${getShopLng().toFixed(5)}) • ₹${shopConfig.baseFee}+₹${shopConfig.perKmFee}/km`;
+      if ($("lowStockThresholdInput")) $("lowStockThresholdInput").value = shopConfig.lowStockThreshold ?? 3;
+      const ntfyInp = $("cfgNtfyTopic"); if (ntfyInp && document.activeElement !== ntfyInp) ntfyInp.value = getNtfyTopic();
+      if ($("autoRestockStatusText")) $("autoRestockStatusText").textContent = `Last auto-restock: ${lastAutoRestockDate || "never"}`;
       syncStaffContactButtons(); renderStaffCombos(); renderRiderChips(); syncShareModalUI();
     }
 
@@ -1652,41 +1617,40 @@
     async function saveLowStockThreshold(val) { shopConfig.lowStockThreshold = Math.max(1, parseInt(val, 10) || 3); await saveShopConfig(); renderAdmin(); showToast(`Low stock alert ≤ ${shopConfig.lowStockThreshold}`, "emerald"); }
     async function saveHoursButtons() {
       if (!currentUser?.isStaff) return;
-      shopConfig.drinksStartHour = +document.getElementById("cfgDrinksHour").value;
-      shopConfig.bbqDeliveryStartHour = +document.getElementById("cfgBbqHour").value;
-      shopConfig.closeHour = +document.getElementById("cfgCloseHour").value;
+      shopConfig.drinksStartHour = +$("cfgDrinksHour").value;
+      shopConfig.bbqDeliveryStartHour = +$("cfgBbqHour").value;
+      shopConfig.closeHour = +$("cfgCloseHour").value;
       await saveShopConfig(); showToast("Hours saved.", "emerald");
     }
     async function savePricingButtons() {
       if (!currentUser?.isStaff) return;
-      shopConfig.baseFee = +document.getElementById("cfgBaseFee").value;
-      shopConfig.perKmFee = +document.getElementById("cfgPerKm").value;
-      shopConfig.minDeliveryOrder = +document.getElementById("cfgMinOrder").value;
-      shopConfig.freeDeliveryMin = +document.getElementById("cfgFreeMin").value;
-      shopConfig.maxKm = +document.getElementById("cfgMaxKm").value;
+      shopConfig.baseFee = +$("cfgBaseFee").value;
+      shopConfig.perKmFee = +$("cfgPerKm").value;
+      shopConfig.minDeliveryOrder = +$("cfgMinOrder").value;
+      shopConfig.freeDeliveryMin = +$("cfgFreeMin").value;
+      shopConfig.maxKm = +$("cfgMaxKm").value;
       await saveShopConfig(); showToast("Pricing saved.", "emerald");
     }
     async function saveContactButtons() {
       if (!currentUser?.isStaff) return;
-      const phone = document.getElementById("cfgStaffPhone").value.trim();
+      const phone = $("cfgStaffPhone").value.trim();
       shopConfig.staffPhone = phone;
-      shopConfig.staffWhatsapp = document.getElementById("cfgStaffWa").value.trim() || phone;
-      shopConfig.upiId = document.getElementById("cfgUpiId").value.trim();
+      shopConfig.staffWhatsapp = $("cfgStaffWa").value.trim() || phone;
+      shopConfig.upiId = $("cfgUpiId").value.trim();
       await saveShopConfig(); showToast("Contact saved.", "emerald");
     }
     async function savePromoButtons() {
       if (!currentUser?.isStaff) return;
       shopConfig.customBanner = {
-        title: document.getElementById("cfgPromoTitle").value.trim() || "Special Offer",
-        sub: document.getElementById("cfgPromoSub").value.trim()
+        title: $("cfgPromoTitle").value.trim() || "Special Offer",
+        sub: $("cfgPromoSub").value.trim()
       };
       await saveShopConfig(); showToast("Banner saved.", "emerald");
     }
     async function removeBannerButton() { if (!currentUser?.isStaff) return; shopConfig.customBanner = null; await saveShopConfig(); showToast("Banner removed.", "amber"); }
     async function saveCouponButtons() {
       if (!currentUser?.isStaff) return;
-      const c = document.getElementById("cfgCouponCode").value.trim().toUpperCase();
-      const o = +document.getElementById("cfgCouponOff").value;
+      const c = $("cfgCouponCode").value.trim().toUpperCase(), o = +$("cfgCouponOff").value;
       if (!c || !o) return;
       shopConfig.coupons = { ...(shopConfig.coupons || {}), [c]: o };
       await saveShopConfig(); showToast(`Saved ${c}`, "emerald");
@@ -1698,8 +1662,7 @@
       if (!db) return; if (shopConfigUnsubscribe) shopConfigUnsubscribe();
       shopConfigUnsubscribe = db.collection("settings").doc("shop").onSnapshot(d => {
         if (d.exists) {
-          const data = d.data();
-          const prevTopic = getNtfyTopic();
+          const data = d.data(), prevTopic = getNtfyTopic();
           shopConfig = {
             ...defaultShopConfig, ...data,
             lat: Number(data.lat) || DEFAULT_SHOP_LOCATION.lat,
@@ -1719,12 +1682,12 @@
     }
 
     function renderRiderChips() {
-      const box = document.getElementById("riderChipsBox"); if (!box) return;
+      const box = $("riderChipsBox"); if (!box) return;
       const riders = shopConfig.riders || [];
       box.innerHTML = riders.map(r => `<span class="inline-flex items-center gap-1 bg-stone-900 border border-amber-400/30 text-amber-200 px-2 py-0.5 rounded-lg">${escapeHtml(r)} <button onclick="removeRiderName('${escapeHtml(r).replace(/'/g,"\\'")}')" class="text-rose-400">✕</button></span>`).join("") || `<span class="text-stone-500">No riders configured.</span>`;
     }
     async function addRiderName() {
-      const inp = document.getElementById("newRiderInput"), name = inp?.value.trim(); if (!name) return;
+      const inp = $("newRiderInput"), name = inp?.value.trim(); if (!name) return;
       shopConfig.riders = [...new Set([...(shopConfig.riders || []), name])]; inp.value = "";
       await saveShopConfig(); renderOrdersList(); showToast(`Added rider ${name}`, "emerald");
     }
@@ -1732,20 +1695,20 @@
     async function assignRider(docId, riderName) { await db.collection("orders").doc(docId).update({ riderName, assignedAt: Date.now() }); showToast(`Assigned to ${riderName}`, "emerald"); }
 
     function renderStaffCombos() {
-      const box = document.getElementById("staffComboList"), badge = document.getElementById("comboCountBadge");
+      const box = $("staffComboList"), badge = $("comboCountBadge");
       const combos = Array.isArray(shopConfig.combos) ? shopConfig.combos : [];
       if (badge) badge.textContent = `${combos.length}`;
       if (box) box.innerHTML = combos.map(c => `<div class="rounded-xl bg-stone-950 border border-amber-400/20 p-2.5 flex justify-between items-start gap-2"><div><p class="font-bold text-xs text-amber-200">${escapeHtml(c.name)} <span class="font-mono text-emerald-300">₹${c.price}</span></p><p class="text-[10px] text-stone-400">${escapeHtml(c.itemsText)}</p></div><button onclick="deleteComboOffer('${escapeHtml(c.id)}')" class="text-[10px] text-rose-300 font-bold">Del</button></div>`).join("") || `<p class="text-[11px] text-stone-500">No combos yet.</p>`;
     }
     async function addComboOffer() {
       if (!currentUser?.isStaff) return;
-      const name = comboNameInput.value.trim(), itemsText = comboItemsInput.value.trim(), price = +comboPriceInput.value;
+      const name = $("comboNameInput").value.trim(), itemsText = $("comboItemsInput").value.trim(), price = +$("comboPriceInput").value;
       if (!name || !itemsText || !price) return showToast("Fill combo fields.", "rose");
       const id = `combo-${Date.now()}`;
       shopConfig.combos = [{ id, name, itemsText, price }, ...(shopConfig.combos || [])];
       products = [{ id: Date.now(), comboId: id, name, itemsText, price, category: "Combos", inStock: true, stockQty: null, autoRestockQty: null }, ...products];
       saveLocal(); await saveShopConfig(); await saveMenuToFirestore();
-      comboNameInput.value = comboItemsInput.value = comboPriceInput.value = "";
+      $("comboNameInput").value = $("comboItemsInput").value = $("comboPriceInput").value = "";
       renderCategories(); renderProducts(); renderAdmin(); showToast(`Added ${name}`, "emerald");
     }
     async function deleteComboOffer(id) {
@@ -1757,7 +1720,7 @@
     }
 
     function renderAllowlistChips() {
-      const box = document.getElementById("staffAllowlistChips");
+      const box = $("staffAllowlistChips");
       if (box) box.innerHTML = allowedStaffEmails.map(e => `<span class="inline-flex items-center gap-1 bg-stone-900 border border-emerald-500/30 text-emerald-200 font-mono text-[10px] px-2 py-0.5 rounded-lg">${escapeHtml(e)} <button onclick="removeStaffEmail('${escapeHtml(e)}')" class="text-rose-400">✕</button></span>`).join("") || `<span class="text-[10px] text-stone-500">None</span>`;
     }
     function attachAllowlistListener() {
@@ -1781,7 +1744,7 @@
       await db.collection("settings").doc("staffAllowlist").set({ emails: next }, { merge: true });
       allowedStaffEmails = next; renderAllowlistChips();
     }
-    async function addStaffEmailButton() { await addStaffEmail(cfgAllowStaffEmail.value); cfgAllowStaffEmail.value = ""; }
+    async function addStaffEmailButton() { await addStaffEmail($("cfgAllowStaffEmail").value); $("cfgAllowStaffEmail").value = ""; }
     async function isEmailAllowlisted(raw) {
       try { const d = await db.collection("settings").doc("staffAllowlist").get(); return d.exists && (d.data().emails || []).map(normalizeEmail).includes(normalizeEmail(raw)); } catch (_) { return false; }
     }
@@ -1792,8 +1755,7 @@
     function createPinIcon(c, l) { return L.divIcon({ className: "", html: `<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;"><div style="background:${c};color:#000;font-size:9px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);">${l}</div></div>`, iconSize: [0,0], iconAnchor: [0,0] }); }
     function setMapLayer(m) {
       currentMapLayerMode = m === "satellite" ? "satellite" : "street";
-      const streetBtn = document.getElementById("mapLayerStreetBtn");
-      const satBtn = document.getElementById("mapLayerSatBtn");
+      const streetBtn = $("mapLayerStreetBtn"), satBtn = $("mapLayerSatBtn");
       if (streetBtn) streetBtn.className = currentMapLayerMode === "street" ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       if (satBtn) satBtn.className = currentMapLayerMode === "satellite" ? "px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold" : "px-2 py-1 rounded-lg bg-stone-900 text-stone-300 border border-white/10";
       if (!leafletMap) return;
@@ -1803,8 +1765,7 @@
     function ensureMapInitialized(lat, lng, accuracy = null) {
       if (!window.L) return;
       const sLat = getShopLat(), sLng = getShopLng(), r = (+shopConfig.maxKm || 10) * 1000;
-      const pinColor = mapPickerMode === "shop" ? "#38bdf8" : "#10b981";
-      const pinLabel = mapPickerMode === "shop" ? "NEW SHOP" : "YOU";
+      const pinColor = mapPickerMode === "shop" ? "#38bdf8" : "#10b981", pinLabel = mapPickerMode === "shop" ? "NEW SHOP" : "YOU";
       if (!leafletMap) {
         leafletMap = L.map("mapPicker", { maxZoom: 20 }).setView([lat, lng], 16);
         streetTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxNativeZoom: 18, maxZoom: 20 }).addTo(leafletMap);
@@ -1825,24 +1786,22 @@
     }
     function setTempPin(lat, lng, accuracy = null) {
       tempPickedCoords = { lat, lng, ...(accuracy ? { accuracy } : {}) };
-      mapPickedCoords.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}${accuracy ? ` (±${accuracy}m)` : ""}`;
+      $("mapPickedCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}${accuracy ? ` (±${accuracy}m)` : ""}`;
       if (leafletMap) {
         if (accuracyCircle) { leafletMap.removeLayer(accuracyCircle); accuracyCircle = null; }
-        if (accuracy && accuracy > 0) {
-          accuracyCircle = L.circle([lat, lng], { radius: accuracy, color: "#38bdf8", weight: 1, fillOpacity: 0.12 }).addTo(leafletMap);
-        }
+        if (accuracy && accuracy > 0) accuracyCircle = L.circle([lat, lng], { radius: accuracy, color: "#38bdf8", weight: 1, fillOpacity: 0.12 }).addTo(leafletMap);
       }
       if (mapPickerMode === "shop") {
-        mapPickedMeta.textContent = "Will update live shop location for all deliveries";
-        mapZoneBadge.textContent = "SHOP MODE";
-        mapZoneBadge.className = "font-mono font-bold px-2 py-0.5 rounded-full border bg-sky-950 text-sky-300 border-sky-600";
+        $("mapPickedMeta").textContent = "Will update live shop location for all deliveries";
+        $("mapZoneBadge").textContent = "SHOP MODE";
+        $("mapZoneBadge").className = "font-mono font-bold px-2 py-0.5 rounded-full border bg-sky-950 text-sky-300 border-sky-600";
         if (routeLine && leafletMap) { leafletMap.removeLayer(routeLine); routeLine = null; }
         return;
       }
       const km = calculateDistanceKm(getShopLat(), getShopLng(), lat, lng), inZ = km <= (+shopConfig.maxKm || 10), eta = estimateSmartEtaMinutes(cart, km, false);
-      mapPickedMeta.textContent = `${km.toFixed(1)} km • Est. ${eta}–${eta + 10}m`;
-      mapZoneBadge.textContent = inZ ? `IN (${km.toFixed(1)}km)` : `OUT (${km.toFixed(1)}km)`;
-      mapZoneBadge.className = `font-mono font-bold px-2 py-0.5 rounded-full border ${inZ ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-rose-950 text-rose-300 border-rose-600"}`;
+      $("mapPickedMeta").textContent = `${km.toFixed(1)} km • Est. ${eta}–${eta + 10}m`;
+      $("mapZoneBadge").textContent = inZ ? `IN (${km.toFixed(1)}km)` : `OUT (${km.toFixed(1)}km)`;
+      $("mapZoneBadge").className = `font-mono font-bold px-2 py-0.5 rounded-full border ${inZ ? "bg-emerald-950 text-emerald-300 border-emerald-600" : "bg-rose-950 text-rose-300 border-rose-600"}`;
       if (leafletMap) {
         if (routeLine) leafletMap.removeLayer(routeLine);
         routeLine = L.polyline([[getShopLat(), getShopLng()], [lat, lng]], { color: inZ ? "#10b981" : "#f43f5e", weight: 2.5, dashArray: "5 6" }).addTo(leafletMap);
@@ -1850,43 +1809,36 @@
     }
     function centerMapOnShop() { leafletMap?.setView([getShopLat(), getShopLng()], 16); }
     function clearCustomerPin() { customerCoords = null; localStorage.removeItem("kc_customer_pin"); closeMapModal(); renderCart(); }
-    function renderSavedPinsChips() { document.getElementById("savedPinsChips").innerHTML = savedPins.map((p, i) => `<button onclick="applySavedPin(${i})" class="bg-stone-900 border border-white/10 text-amber-200 px-2 py-0.5 rounded-lg">${escapeHtml(p.label)}</button>`).join(""); }
+    function renderSavedPinsChips() { $("savedPinsChips").innerHTML = savedPins.map((p, i) => `<button onclick="applySavedPin(${i})" class="bg-stone-900 border border-white/10 text-amber-200 px-2 py-0.5 rounded-lg">${escapeHtml(p.label)}</button>`).join(""); }
     function saveCurrentPinPreset() { if (!tempPickedCoords) return; const l = prompt("Label:", `Pin ${savedPins.length + 1}`); if (!l) return; savedPins = [{ label: l.slice(0, 16), lat: tempPickedCoords.lat, lng: tempPickedCoords.lng }, ...savedPins].slice(0, 4); localStorage.setItem(SAVED_PINS_KEY, JSON.stringify(savedPins)); renderSavedPinsChips(); }
     function applySavedPin(i) { const p = savedPins[i]; if (p) { leafletMap?.setView([p.lat, p.lng], 16); leafletMarker?.setLatLng([p.lat, p.lng]); setTempPin(p.lat, p.lng, null); } }
     async function searchMapPlace() {
-      const q = mapSearchInput.value.trim(), b = mapSearchResults; if (!q) return;
+      const q = $("mapSearchInput").value.trim(), b = $("mapSearchResults"); if (!q) return;
       b.classList.remove("hidden"); b.innerHTML = `<div class="p-2 text-stone-400">Searching...</div>`;
       try {
         const items = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(q + " Kerala India")}`)).json();
-        b.innerHTML = items.map(it => `<button onclick="mapSearchResults.classList.add('hidden');leafletMap.setView([${+it.lat},${+it.lon}],16);leafletMarker.setLatLng([${+it.lat},${+it.lon}]);setTempPin(${+it.lat},${+it.lon},null)" class="w-full text-left p-2 hover:bg-stone-900 truncate">${escapeHtml(it.display_name)}</button>`).join("") || `<div class="p-2">No results</div>`;
+        b.innerHTML = items.map(it => `<button onclick="document.getElementById('mapSearchResults').classList.add('hidden');leafletMap.setView([${+it.lat},${+it.lon}],16);leafletMarker.setLatLng([${+it.lat},${+it.lon}]);setTempPin(${+it.lat},${+it.lon},null)" class="w-full text-left p-2 hover:bg-stone-900 truncate">${escapeHtml(it.display_name)}</button>`).join("") || `<div class="p-2">No results</div>`;
       } catch (_) { b.innerHTML = `<div class="p-2 text-rose-300">Search failed.</div>`; }
     }
     function openMapPicker(mode = "customer") {
       mapPickerMode = mode === "shop" && currentUser?.role === "dev" ? "shop" : "customer";
       const isShop = mapPickerMode === "shop";
-      document.getElementById("mapModalTitle").textContent = isShop ? "Set Shop Location (DEV)" : "Delivery Pin Picker";
-      document.getElementById("mapModalSub").textContent = isShop ? "Tap or drag the blue pin to your exact shop coordinates." : "Tap map or drag pin inside the dashed zone.";
-      document.getElementById("mapConfirmBtn").textContent = isShop ? "Save Shop Pin" : "Confirm";
-      document.getElementById("savedPinsRow")?.classList.toggle("hidden", isShop);
-      document.getElementById("mapClearBtn")?.classList.toggle("hidden", isShop);
+      $("mapModalTitle").textContent = isShop ? "Set Shop Location (DEV)" : "Delivery Pin Picker";
+      $("mapModalSub").textContent = isShop ? "Tap or drag the blue pin to your exact shop coordinates." : "Tap map or drag pin inside the dashed zone.";
+      $("mapConfirmBtn").textContent = isShop ? "Save Shop Pin" : "Confirm";
+      $("savedPinsRow")?.classList.toggle("hidden", isShop);
+      $("mapClearBtn")?.classList.toggle("hidden", isShop);
       const start = isShop ? { lat: getShopLat(), lng: getShopLng() } : (customerCoords || { lat: getShopLat(), lng: getShopLng() });
-      mapModal.classList.remove("hidden");
+      $("mapModal").classList.remove("hidden");
       ensureMapInitialized(start.lat, start.lng, isShop ? null : start.accuracy || null);
     }
-    function closeMapModal() { mapModal.classList.add("hidden"); }
+    function closeMapModal() { $("mapModal").classList.add("hidden"); }
     function centerMapOnGPS() {
-      const btn = document.getElementById("mapGpsBtn");
+      const btn = $("mapGpsBtn");
       if (btn) { btn.disabled = true; btn.textContent = "Locking..."; }
       fetchBestGPS({
-        onFix: fix => {
-          ensureMapInitialized(fix.lat, fix.lng, fix.accuracy);
-          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
-          showToast(`GPS locked (±${fix.accuracy}m)`, "emerald");
-        },
-        onError: err => {
-          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
-          showToast(err.message || "GPS failed", "rose");
-        }
+        onFix: fix => { ensureMapInitialized(fix.lat, fix.lng, fix.accuracy); if (btn) { btn.disabled = false; btn.textContent = "GPS"; } showToast(`GPS locked (±${fix.accuracy}m)`, "emerald"); },
+        onError: err => { if (btn) { btn.disabled = false; btn.textContent = "GPS"; } showToast(err.message || "GPS failed", "rose"); }
       });
     }
     function persistCustomerPin(c) {
@@ -1894,7 +1846,7 @@
       localStorage.setItem("kc_customer_pin", JSON.stringify(customerCoords));
       const km = calculateDistanceKm(getShopLat(), getShopLng(), customerCoords.lat, customerCoords.lng);
       const accTxt = customerCoords.accuracy ? ` • ±${customerCoords.accuracy}m` : "";
-      custLocationStatus.textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km${accTxt})` : `Pinned (${km.toFixed(1)} km${accTxt})`;
+      $("custLocationStatus").textContent = km > (shopConfig.maxKm ?? 10) ? `Outside zone (${km.toFixed(1)} km${accTxt})` : `Pinned (${km.toFixed(1)} km${accTxt})`;
       renderCart();
     }
     async function confirmMapLocation() {
@@ -1903,37 +1855,20 @@
         if (currentUser?.role !== "dev") return;
         shopConfig.lat = Number(tempPickedCoords.lat.toFixed(6));
         shopConfig.lng = Number(tempPickedCoords.lng.toFixed(6));
-        await saveShopConfig();
-        closeMapModal();
-        devLog(`Shop set via map: ${shopConfig.lat}, ${shopConfig.lng}`);
-        showToast("Shop location updated!", "emerald");
-        return;
+        await saveShopConfig(); closeMapModal(); devLog(`Shop set via map: ${shopConfig.lat}, ${shopConfig.lng}`); showToast("Shop location updated!", "emerald"); return;
       }
-      persistCustomerPin({ ...tempPickedCoords });
-      closeMapModal();
-      showToast("Pin saved.", "emerald");
+      persistCustomerPin({ ...tempPickedCoords }); closeMapModal(); showToast("Pin saved.", "emerald");
     }
     function getCustomerLocation() {
-      const btn = document.getElementById("cartGpsBtn");
+      const btn = $("cartGpsBtn");
       if (btn) { btn.disabled = true; btn.textContent = "..."; }
-      custLocationStatus.textContent = "Locking high-accuracy GPS...";
+      $("custLocationStatus").textContent = "Locking high-accuracy GPS...";
       fetchBestGPS({
-        onFix: fix => {
-          persistCustomerPin(fix);
-          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
-          showToast(`GPS locked (±${fix.accuracy}m)`, "emerald");
-        },
-        onError: () => {
-          if (btn) { btn.disabled = false; btn.textContent = "GPS"; }
-          openMapPicker("customer");
-        }
+        onFix: fix => { persistCustomerPin(fix); if (btn) { btn.disabled = false; btn.textContent = "GPS"; } showToast(`GPS locked (±${fix.accuracy}m)`, "emerald"); },
+        onError: () => { if (btn) { btn.disabled = false; btn.textContent = "GPS"; } openMapPicker("customer"); }
       });
     }
-    function copyCoords(lat, lng) {
-      const txt = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
-      navigator.clipboard?.writeText(txt);
-      showToast(`Copied: ${txt}`, "emerald");
-    }
+    function copyCoords(lat, lng) { const txt = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`; navigator.clipboard?.writeText(txt); showToast(`Copied: ${txt}`, "emerald"); }
     function calculateDistanceKm(a, b, c, d) { const R = 6371, dL = (c - a) * Math.PI / 180, dO = (d - b) * Math.PI / 180, x = Math.sin(dL / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dO / 2) ** 2; return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
     function getDeliveryBreakdown(sub) {
       if (fulfillmentMode === "pickup") return { distanceKm: 0, fee: 0, isFree: true, freeReason: "TAKEAWAY", outOfRange: false, belowMinimum: false };
@@ -1949,17 +1884,14 @@
     }
 
     let mediaRecorder = null, recordedChunks = [], voiceNoteDataUrl = null;
-    function appendNoteChip(t) { custNotes.value = custNotes.value.trim() ? `${custNotes.value.trim()} • ${t}` : t; }
+    function appendNoteChip(t) { $("custNotes").value = $("custNotes").value.trim() ? `${$("custNotes").value.trim()} • ${t}` : t; }
     function getSupportedAudioMimeType() {
       if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
-      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"];
-      return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
+      return ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t)) || "";
     }
     async function toggleVoiceRecording() {
       if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-        return showToast("Voice notes not supported on this browser.", "rose");
-      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return showToast("Voice notes not supported on this browser.", "rose");
       let stream = null;
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1967,23 +1899,23 @@
         const preferredMime = getSupportedAudioMimeType();
         mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
         mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onerror = () => { stream?.getTracks().forEach(t => t.stop()); recordVoiceLabel.textContent = "Voice Note"; voiceNoteStatus.textContent = "Recording error"; showToast("Recording failed. Try again.", "rose"); };
+        mediaRecorder.onerror = () => { stream?.getTracks().forEach(t => t.stop()); $("recordVoiceLabel").textContent = "Voice Note"; $("voiceNoteStatus").textContent = "Recording error"; showToast("Recording failed. Try again.", "rose"); };
         mediaRecorder.onstop = () => {
           stream?.getTracks().forEach(t => t.stop());
           const actualMime = mediaRecorder?.mimeType || preferredMime || "audio/webm";
-          if (!recordedChunks.length) { recordVoiceLabel.textContent = "Voice Note"; voiceNoteStatus.textContent = "No audio captured"; return; }
+          if (!recordedChunks.length) { $("recordVoiceLabel").textContent = "Voice Note"; $("voiceNoteStatus").textContent = "No audio captured"; return; }
           const blob = new Blob(recordedChunks, { type: actualMime });
           const r = new FileReader();
           r.onloadend = () => {
             const result = String(r.result || "");
             if (result.length > MAX_VOICE_DATA_URL_CHARS) { showToast("Voice note too long — keep it under ~20 seconds.", "rose"); return clearVoiceNote(); }
-            voiceNoteDataUrl = result; voiceNotePreview.src = result; voiceNotePreview.classList.remove("hidden"); clearVoiceBtn.classList.remove("hidden"); voiceNoteStatus.textContent = "Ready";
+            voiceNoteDataUrl = result; $("voiceNotePreview").src = result; $("voiceNotePreview").classList.remove("hidden"); $("clearVoiceBtn").classList.remove("hidden"); $("voiceNoteStatus").textContent = "Ready";
           };
           r.readAsDataURL(blob);
-          recordVoiceLabel.textContent = "Voice Note";
+          $("recordVoiceLabel").textContent = "Voice Note";
         };
         mediaRecorder.start();
-        recordVoiceLabel.textContent = "Stop"; voiceNoteStatus.textContent = "Recording...";
+        $("recordVoiceLabel").textContent = "Stop"; $("voiceNoteStatus").textContent = "Recording...";
       } catch (err) {
         stream?.getTracks().forEach(t => t.stop());
         const name = err?.name || "";
@@ -1993,14 +1925,14 @@
         else showToast("Could not start mic.", "rose");
       }
     }
-    function clearVoiceNote() { voiceNoteDataUrl = null; voiceNotePreview.src = ""; voiceNotePreview.classList.add("hidden"); clearVoiceBtn.classList.add("hidden"); voiceNoteStatus.textContent = "No voice note"; }
+    function clearVoiceNote() { voiceNoteDataUrl = null; $("voiceNotePreview").src = ""; $("voiceNotePreview").classList.add("hidden"); $("clearVoiceBtn").classList.add("hidden"); $("voiceNoteStatus").textContent = "No voice note"; }
 
     let currentUser = null, ordersUnsubscribe = null, customerTrackerUnsubscribe = null;
-    function devLog(m) { const b = document.getElementById("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; b.scrollTop = b.scrollHeight; } }
+    function devLog(m) { const b = $("devConsoleLog"); if (b) { b.textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; b.scrollTop = b.scrollHeight; } }
     function copyCurrentUid() { if (currentUser?.uid) { navigator.clipboard?.writeText(currentUser.uid); showToast("UID copied.", "emerald"); } }
     function renderShiftUI() {
-      shiftBadge.textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
-      shiftBadge.className = `text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${staffOnShift ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-stone-800 text-stone-400"}`;
+      $("shiftBadge").textContent = staffOnShift ? "ON SHIFT" : "OFF DUTY";
+      $("shiftBadge").className = `text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${staffOnShift ? "bg-emerald-950 text-emerald-300 border border-emerald-600" : "bg-stone-800 text-stone-400"}`;
       if (!staffOnShift) { stopAlarm(); disconnectNtfyStream(); }
       else if (currentUser?.isStaff) connectNtfyStream();
     }
@@ -2013,27 +1945,27 @@
     }
     async function submitEmailAuth() {
       if (authRequestInFlight) return;
-      const email = normalizeEmail(document.getElementById("staffEmailInput").value), pw = document.getElementById("staffPasswordInput").value;
+      const email = normalizeEmail($("staffEmailInput").value), pw = $("staffPasswordInput").value;
       if (!email || !pw) return setAuthFeedback("Enter email and password.", "warn");
       authRequestInFlight = true; syncAuthControls();
       try {
         if (authMode === "signup") {
-          const p = evaluatePasswordPolicy(pw, document.getElementById("authConfirmPasswordInput").value);
+          const p = evaluatePasswordPolicy(pw, $("authConfirmPasswordInput").value);
           if (!p.valid) return setAuthFeedback(`Need: ${p.missing.join(", ")}`, "err");
           const c = await auth.createUserWithEmailAndPassword(email, pw);
           if (c.user?.uid && db) await db.collection("users").doc(c.user.uid).set({ email, role: (await isEmailAllowlisted(email)) ? "staff" : "customer", createdAt: Date.now() }, { merge: true });
         } else { window.__wantAdminOnAuth = true; await auth.signInWithEmailAndPassword(email, pw); }
-        document.getElementById("staffPasswordInput").value = ""; localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); showToast("Signed in.", "emerald");
+        $("staffPasswordInput").value = ""; localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); showToast("Signed in.", "emerald");
       } catch (e) { setAuthFeedback(e.message || "Auth error", "err"); } finally { authRequestInFlight = false; syncAuthControls(); }
     }
     async function changeAccountPassword() {
       const u = auth?.currentUser; if (!u || u.isAnonymous) return;
-      const p = evaluatePasswordPolicy(document.getElementById("newPasswordInput").value, document.getElementById("confirmNewPasswordInput").value);
+      const p = evaluatePasswordPolicy($("newPasswordInput").value, $("confirmNewPasswordInput").value);
       if (!p.valid) return setChangePassFeedback(`Need: ${p.missing.join(", ")}`, "err");
       changePassInFlight = true; syncAuthControls();
       try {
-        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, document.getElementById("currentPasswordInput").value));
-        await u.updatePassword(document.getElementById("newPasswordInput").value);
+        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, $("currentPasswordInput").value));
+        await u.updatePassword($("newPasswordInput").value);
         setChangePassFeedback("Updated!", "ok");
       } catch (e) { setChangePassFeedback(e.message, "err"); } finally { changePassInFlight = false; syncAuthControls(); }
     }
@@ -2043,7 +1975,7 @@
       updateDocumentTitleBadge(); setViewAdmin(false); await auth?.signOut(); syncAuthModalState(); showToast("Logged out.", "amber");
     }
     async function sendStaffPasswordReset() {
-      const e = normalizeEmail(document.getElementById("staffEmailInput").value || currentUser?.email);
+      const e = normalizeEmail($("staffEmailInput").value || currentUser?.email);
       if (!e) return setAuthFeedback("Enter email first.", "warn");
       try { await auth.sendPasswordResetEmail(e); startAuthCooldown(30); setAuthFeedback(`Reset sent to ${e}`, "ok"); } catch (err) { setAuthFeedback(err.message, "err"); }
     }
@@ -2062,11 +1994,7 @@
         let role = "customer", isStaff = false;
         try {
           const d = await db.collection("staffUsers").doc(user.uid).get();
-          if (d.exists) {
-            role = d.data().role || "staff";
-            isStaff = role === "staff" || role === "dev";
-            staffOnShift = !!d.data().onShift;
-          }
+          if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = !!d.data().onShift; }
         } catch (_) {}
         if (await isEmailAllowlisted(user.email)) { isStaff = true; if (role === "customer") role = "staff"; }
 
@@ -2080,48 +2008,33 @@
       });
     }
     function updateAuthUI() {
-      const s = !!currentUser?.isStaff;
-      const qBtn = document.getElementById("headerStaffQuickBtn");
-      const dBtn = document.getElementById("toggleAdminBtn");
+      const s = !!currentUser?.isStaff, qBtn = $("headerStaffQuickBtn"), dBtn = $("toggleAdminBtn");
       if (qBtn) {
         qBtn.classList.remove("hidden");
-        if (s) {
-          qBtn.className = "shrink-0 whitespace-nowrap bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg";
-          qBtn.textContent = isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff");
-        } else {
-          qBtn.className = "shrink-0 whitespace-nowrap bg-stone-800/90 text-emerald-300 border border-emerald-500/30 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg";
-          qBtn.textContent = "Staff";
-        }
+        qBtn.className = s ? "shrink-0 whitespace-nowrap bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg" : "shrink-0 whitespace-nowrap bg-stone-800/90 text-emerald-300 border border-emerald-500/30 text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-1.5 rounded-lg";
+        qBtn.textContent = s ? (isAdmin ? "Menu" : (currentUser?.role === "dev" ? "Dev" : "Staff")) : "Staff";
       }
-      if (dBtn) {
-        dBtn.classList.toggle("hidden", isAdmin);
-        dBtn.textContent = s ? "Staff Panel" : "Staff Login";
-      }
-      document.getElementById("devTabBtn")?.classList.toggle("hidden", currentUser?.role !== "dev");
-      authStatus.textContent = s ? `${currentUser.email} • ${currentUser.role.toUpperCase()}` : "Customer";
+      if (dBtn) { dBtn.classList.toggle("hidden", isAdmin); dBtn.textContent = s ? "Staff Panel" : "Staff Login"; }
+      $("devTabBtn")?.classList.toggle("hidden", currentUser?.role !== "dev");
+      $("authStatus").textContent = s ? `${currentUser.email} • ${currentUser.role.toUpperCase()}` : "Customer";
       updateAccountButtonLabel(); syncAuthModalState(); if (!s && isAdmin) setViewAdmin(false);
     }
     function logoutStaff() { signOutUserAccount(); }
 
     async function executeCommand() {
       if (currentUser?.role !== "dev") return;
-      const raw = devCmdInput.value.trim(); if (!raw) return;
+      const raw = $("devCmdInput").value.trim(); if (!raw) return;
       const p = raw.split(/\s+/), cmd = p[0].toLowerCase();
       if (cmd === "/addstaff") await addStaffEmail(p[1]);
       else if (cmd === "/removestaff") await removeStaffEmail(p[1]);
       else if (cmd === "/removebanner") await removeBannerButton();
-      else if (cmd === "/resetcounter") {
-        await db.collection("settings").doc("orderCounter").set({ lastNumber: 0 }, { merge: true });
-        showToast("Order counter reset to 0 (next: KC-1).", "emerald");
-      } else if (cmd === "/setshop") {
+      else if (cmd === "/resetcounter") { await db.collection("settings").doc("orderCounter").set({ lastNumber: 0 }, { merge: true }); showToast("Order counter reset to 0 (next: KC-1).", "emerald"); }
+      else if (cmd === "/setshop") {
         const sub = (p[1] || "").toLowerCase();
         if (sub === "gps") {
           devLog("Locking device GPS for shop location...");
           fetchBestGPS({
-            onFix: async fix => {
-              shopConfig.lat = Number(fix.lat.toFixed(6)); shopConfig.lng = Number(fix.lng.toFixed(6));
-              await saveShopConfig(); devLog(`Shop GPS updated: ${shopConfig.lat}, ${shopConfig.lng} (±${fix.accuracy}m)`); showToast(`Shop GPS saved (±${fix.accuracy}m)`, "emerald");
-            },
+            onFix: async fix => { shopConfig.lat = Number(fix.lat.toFixed(6)); shopConfig.lng = Number(fix.lng.toFixed(6)); await saveShopConfig(); devLog(`Shop GPS updated: ${shopConfig.lat}, ${shopConfig.lng} (±${fix.accuracy}m)`); showToast(`Shop GPS saved (±${fix.accuracy}m)`, "emerald"); },
             onError: err => { devLog(`GPS error: ${err.message || "Permission denied"}`); showToast("GPS failed. Try /setshop map", "rose"); }
           });
         } else if (sub === "map") { openMapPicker("shop"); devLog("Opened map picker in Shop mode."); }
@@ -2134,43 +2047,24 @@
           } else devLog("Usage: /setshop gps | /setshop map | /setshop <lat> <lng> [address]");
         }
       } else if (cmd === "/help") devLog("/setshop gps | /setshop map | /setshop <lat> <lng> [addr] | /addstaff email | /removestaff email | /removebanner | /resetcounter");
-      devLog(`Ran: ${raw}`); devCmdInput.value = "";
+      devLog(`Ran: ${raw}`); $("devCmdInput").value = "";
     }
 
-    // REAL NOTIFICATIONS + SHORT RING (No Voice Reader)
-    let audioCtx = null,
-        soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false",
-        retryFiveMinTimeout = null,
-        activeAlarmOrder = null,
-        knownOrderIds = new Set(),
-        initialLoadDone = false,
-        audioUnlocked = false,
-        lastCustomerStatus = null;
+    // REAL NOTIFICATIONS + SHORT RING
+    let audioCtx = null, soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false", retryFiveMinTimeout = null, activeAlarmOrder = null, knownOrderIds = new Set(), initialLoadDone = false, audioUnlocked = false, lastCustomerStatus = null;
 
     function syncSoundUI() {
-      const sBtn = document.getElementById("enableSoundBtn");
-      const sTxt = document.getElementById("soundStatusText");
+      const sBtn = $("enableSoundBtn"), sTxt = $("soundStatusText");
       if (sBtn) sBtn.textContent = soundEnabled ? "Sound ON" : "Sound Off";
-      if (sTxt) {
-        sTxt.textContent = soundEnabled
-          ? (audioUnlocked ? "Short ring, notifications & ntfy.sh live stream active." : "Ring ON — tap anywhere once to unlock audio.")
-          : "Alerts muted.";
-      }
-      const permBadge = document.getElementById("notifPermBadge");
+      if (sTxt) sTxt.textContent = soundEnabled ? (audioUnlocked ? "Short ring, notifications & ntfy.sh live stream active." : "Ring ON — tap anywhere once to unlock audio.") : "Alerts muted.";
+      const permBadge = $("notifPermBadge");
       if (permBadge) {
-        if (isNativeApk()) {
-          permBadge.textContent = "APK + NTFY";
-          permBadge.className = "text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700";
-        } else if (!("Notification" in window)) {
-          permBadge.textContent = "NTFY ONLY";
-        } else {
+        if (isNativeApk()) { permBadge.textContent = "APK + NTFY"; permBadge.className = "text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700"; }
+        else if (!("Notification" in window)) permBadge.textContent = "NTFY ONLY";
+        else {
           const p = Notification.permission;
           permBadge.textContent = p === "granted" ? "ALLOWED" : p === "denied" ? "BLOCKED" : "ASK";
-          permBadge.className = `text-[9px] font-mono px-2 py-0.5 rounded-full ${
-            p === "granted" ? "bg-emerald-950 text-emerald-300 border border-emerald-700"
-            : p === "denied" ? "bg-rose-950 text-rose-300 border border-rose-700"
-            : "bg-amber-950 text-amber-300 border border-amber-700"
-          }`;
+          permBadge.className = `text-[9px] font-mono px-2 py-0.5 rounded-full ${p === "granted" ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : p === "denied" ? "bg-rose-950 text-rose-300 border border-rose-700" : "bg-amber-950 text-amber-300 border border-amber-700"}`;
         }
       }
     }
@@ -2182,26 +2076,17 @@
         if (!audioCtx) audioCtx = new AudioCtx();
         if (audioCtx.state === "suspended") await audioCtx.resume();
         if (!audioUnlocked && audioCtx.state === "running") {
-          const buf = audioCtx.createBuffer(1, 1, 22050);
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf;
-          src.connect(audioCtx.destination);
-          src.start(0);
-          audioUnlocked = true;
-          syncSoundUI();
+          const buf = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource();
+          src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
+          audioUnlocked = true; syncSoundUI();
         }
         return audioCtx;
       } catch (_) { return null; }
     }
 
-    ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
-      window.addEventListener(evt, () => { if (!audioUnlocked && soundEnabled) ensureAudioReady(); }, { passive: true });
-    });
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => { window.addEventListener(evt, () => { if (!audioUnlocked && soundEnabled) ensureAudioReady(); }, { passive: true }); });
 
-    async function enableSound() {
-      soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true");
-      await ensureAudioReady(); await setupAndroidNotificationChannel(); await requestAllNotificationPermissions(); syncSoundUI(); await playOrderRing();
-    }
+    async function enableSound() { soundEnabled = true; localStorage.setItem(SOUND_PREF_KEY, "true"); await ensureAudioReady(); await setupAndroidNotificationChannel(); await requestAllNotificationPermissions(); syncSoundUI(); await playOrderRing(); }
     function turnOffSoundCompletely(m = true) { soundEnabled = false; localStorage.setItem(SOUND_PREF_KEY, "false"); stopAlarm(); syncSoundUI(); if (m) showToast("Sound OFF", "amber"); }
 
     async function playOrderRing() {
@@ -2210,8 +2095,7 @@
       const now = ctx.currentTime + 0.03;
       [880, 1174.66].forEach((freq, idx) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle";
-        o.frequency.setValueAtTime(freq, now + idx * 0.14);
+        o.type = "triangle"; o.frequency.setValueAtTime(freq, now + idx * 0.14);
         g.gain.setValueAtTime(0.001, now + idx * 0.14);
         g.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.14 + 0.025);
         g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.32);
@@ -2224,25 +2108,16 @@
     function showRealNotification(title, body, tag = "kc-order") {
       if (isNativeApk() || !("Notification" in window) || Notification.permission !== "granted") return;
       const opts = { body, icon: "./icon-192.png", tag, renotify: true, requireInteraction: tag.startsWith("kc-order-") };
-      if (navigator.serviceWorker?.controller) {
-        navigator.serviceWorker.ready
-          .then(reg => reg.showNotification(title, opts))
-          .catch(() => { try { new Notification(title, opts); } catch (_) {} });
-      } else {
-        try { new Notification(title, opts); } catch (_) {}
-      }
+      if (navigator.serviceWorker?.controller) navigator.serviceWorker.ready.then(reg => reg.showNotification(title, opts)).catch(() => { try { new Notification(title, opts); } catch (_) {} });
+      else { try { new Notification(title, opts); } catch (_) {} }
     }
 
-    async function testOrderAlert() {
-      await enableSound();
-      showRealNotification("Test Order • KC-999", "₹260 • 1× Al Faham (Half) — Notification working!", "kc-test");
-      showToast("Test ring & notification sent!", "emerald");
-    }
+    async function testOrderAlert() { await enableSound(); showRealNotification("Test Order • KC-999", "₹260 • 1× Al Faham (Half) — Notification working!", "kc-test"); showToast("Test ring & notification sent!", "emerald"); }
 
     function updateDocumentTitleBadge() {
       const pendingCount = orders.filter(o => o.status === "Pending").length;
       document.title = (currentUser?.isStaff && pendingCount > 0) ? `(${pendingCount}) New Order • Kulathinkara` : "Kulathinkara Cafeteria — Online Delivery";
-      const navBadge = document.getElementById("pendingOrdersNavBadge");
+      const navBadge = $("pendingOrdersNavBadge");
       if (navBadge) { navBadge.textContent = String(pendingCount); navBadge.classList.toggle("hidden", pendingCount === 0); }
     }
 
@@ -2250,8 +2125,8 @@
       if (!staffOnShift) return;
       if (o?.orderId) alertedOrderIds.add(o.orderId);
       activeAlarmOrder = o;
-      alarmOrderText.textContent = `${o.orderId} • ₹${o.total}`;
-      alarmBanner.classList.remove("hidden");
+      $("alarmOrderText").textContent = `${o.orderId} • ₹${o.total}`;
+      $("alarmBanner").classList.remove("hidden");
       showRealNotification(`New Order: ${o.orderId}`, `${o.name} • ₹${o.total} (${(o.items || []).map(i => `${i.qty}× ${i.name}`).join(", ")})`, `kc-order-${o.orderId}`);
       if (soundEnabled) {
         playOrderRing();
@@ -2259,12 +2134,8 @@
         retryFiveMinTimeout = setTimeout(() => { if (activeAlarmOrder && staffOnShift && soundEnabled) playOrderRing(); }, 5 * 60 * 1000);
       }
     }
-    async function acknowledgeAlarmOrder() {
-      const target = activeAlarmOrder;
-      stopAlarm();
-      if (target?.docId) await updateOrderStatus(target.docId, "Preparing");
-    }
-    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; alarmBanner.classList.add("hidden"); }
+    async function acknowledgeAlarmOrder() { const target = activeAlarmOrder; stopAlarm(); if (target?.docId) await updateOrderStatus(target.docId, "Preparing"); }
+    function stopAlarm() { if (retryFiveMinTimeout) { clearTimeout(retryFiveMinTimeout); retryFiveMinTimeout = null; } activeAlarmOrder = null; $("alarmBanner").classList.add("hidden"); }
 
     const defaultProducts = [
       { id: 1, name: "Al Faham (Full)", price: 480, category: "BBQ & Shawarma", inStock: true, stockQty: null, autoRestockQty: null },
@@ -2316,9 +2187,7 @@
     function isProductAvailable(p) { return Boolean(p?.inStock) && (!isQtyTracked(p) || p.stockQty > 0); }
 
     async function saveMenuToFirestore() {
-      if (db && currentUser?.isStaff) {
-        await db.collection("settings").doc("menu").set({ items: products, lastAutoRestockDate, updatedAt: Date.now() }, { merge: true }).catch(() => {});
-      }
+      if (db && currentUser?.isStaff) await db.collection("settings").doc("menu").set({ items: products, lastAutoRestockDate, updatedAt: Date.now() }, { merge: true }).catch(() => {});
     }
     async function seedMenuToFirestore() { await saveMenuToFirestore(); showToast("Menu synced!", "emerald"); }
 
@@ -2350,34 +2219,32 @@
 
     function toggleInStockOnly() {
       inStockOnly = !inStockOnly;
-      inStockToggleBtn.className = inStockOnly ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-2 text-[11px] font-bold text-emerald-200 shrink-0" : "rounded-xl bg-stone-900/90 border border-white/10 px-2.5 py-2 text-[11px] font-bold text-stone-300 shrink-0";
+      $("inStockToggleBtn").className = inStockOnly ? "rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-2 text-[11px] font-bold text-emerald-200 shrink-0" : "rounded-xl bg-stone-900/90 border border-white/10 px-2.5 py-2 text-[11px] font-bold text-stone-300 shrink-0";
       renderProducts();
     }
-    function clearSearch() { searchInput.value = ""; renderProducts(); }
+    function clearSearch() { $("searchInput").value = ""; renderProducts(); }
     function saveLocal() { localStorage.setItem("kc_products", JSON.stringify(products)); localStorage.setItem("kc_cart", JSON.stringify(cart)); localStorage.setItem("kc_favorites", JSON.stringify([...favorites])); localStorage.setItem("kc_order_history", JSON.stringify(customerOrderHistory.slice(0, 10))); }
     function toggleFav(id) { favorites.has(id) ? favorites.delete(id) : favorites.add(id); saveLocal(); renderProducts(); }
     function setViewAdmin(show) {
       if (show && !currentUser?.isStaff) return showToast("Staff login required.", "rose");
-      isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
-      updateAuthUI();
-      updateFloatingCartBar(); if (isAdmin) { syncSoundUI(); renderAdmin(); } else renderAllCustomer();
+      isAdmin = !!show; $("customerView").classList.toggle("hidden", isAdmin); $("adminView").classList.toggle("hidden", !isAdmin);
+      updateAuthUI(); updateFloatingCartBar(); if (isAdmin) { syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
     function toggleView() { setViewAdmin(!isAdmin); }
     function renderBanner() {
       const list = shopConfig.customBanner ? [shopConfig.customBanner, ...defaultBanners] : defaultBanners;
-      const b = list[bannerIndex % list.length]; bannerTitle.textContent = b.title; bannerSub.textContent = b.sub;
-      bannerDots.innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-1 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-5 bg-amber-300' : 'w-1.5 bg-white/30'}"></span>`).join("");
+      const b = list[bannerIndex % list.length]; $("bannerTitle").textContent = b.title; $("bannerSub").textContent = b.sub;
+      $("bannerDots").innerHTML = list.map((_, i) => `<span onclick="bannerIndex=${i};renderBanner()" class="h-1 rounded-full cursor-pointer ${i === bannerIndex % list.length ? 'w-5 bg-amber-300' : 'w-1.5 bg-white/30'}"></span>`).join("");
     }
     setInterval(() => { if (!isAdmin) { bannerIndex++; renderBanner(); } }, 5000);
     function renderCategories() {
       const cats = ["All", "♥ Saved", ...new Set(products.map(p => p.category || "Special Additions"))];
       if (!cats.includes(activeCategory)) activeCategory = "All";
-      categoryBar.innerHTML = cats.map(c => `<button data-cat="${escapeHtml(c)}" class="cat-pill px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${escapeHtml(c)}</button>`).join("");
-      categoryBar.querySelectorAll(".cat-pill").forEach(b => b.onclick = () => { activeCategory = b.dataset.cat; renderCategories(); renderProducts(); });
+      $("categoryBar").innerHTML = cats.map(c => `<button data-cat="${escapeHtml(c)}" class="cat-pill px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${activeCategory === c ? 'bg-amber-400 text-stone-950' : 'surface text-stone-300'}">${escapeHtml(c)}</button>`).join("");
+      $("categoryBar").querySelectorAll(".cat-pill").forEach(b => b.onclick = () => { activeCategory = b.dataset.cat; renderCategories(); renderProducts(); });
     }
     function renderProducts() {
-      const s = getScheduleState(), q = (searchInput?.value || "").toLowerCase(), sort = sortSelect?.value || "default";
-      const lowT = shopConfig.lowStockThreshold ?? 3;
+      const s = getScheduleState(), q = ($("searchInput")?.value || "").toLowerCase(), sort = $("sortSelect")?.value || "default", lowT = shopConfig.lowStockThreshold ?? 3;
       let list = products.filter(p => {
         const cat = p.category || "Special Additions";
         const matchCat = activeCategory === "All" ? true : activeCategory === "♥ Saved" ? favorites.has(p.id) : cat === activeCategory;
@@ -2387,7 +2254,7 @@
       if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
       if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
       if (sort === "fav") list.sort((a, b) => (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0));
-      productGrid.innerHTML = list.map(p => {
+      $("productGrid").innerHTML = list.map(p => {
         const cat = p.category || "Special Additions", avail = isProductAvailable(p), paused = (shopConfig.pausedCategories || []).includes(cat), ok = avail && isCategoryAvailable(cat, s), inC = cart.find(i => i.id === p.id);
         const popBadge = isPopularProduct(p) ? `<span class="text-[8px] font-bold bg-amber-500/20 text-amber-300 px-1 py-0.2 rounded shrink-0">★</span>` : "";
         const lowBadge = avail && isQtyTracked(p) && p.stockQty <= lowT ? `<span class="text-[9px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.2 rounded">${p.stockQty} left</span>` : "";
@@ -2408,8 +2275,8 @@
       }).join("") || `<p class="col-span-full text-center text-stone-400 py-8 text-xs">${activeCategory === "♥ Saved" ? "Tap ♥ on any item to save favorites." : "No matching items."}</p>`;
     }
 
-    function updateFloatingCartBar() { const c = cart.reduce((s, i) => s + i.qty, 0); floatCartCount.textContent = c; floatCartSubtotal.textContent = `₹${cart.reduce((s, i) => s + i.price * i.qty, 0)}`; floatingCartBar.classList.toggle("hidden", isAdmin || c === 0); }
-    function updateCartBadge() { cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
+    function updateFloatingCartBar() { const c = cart.reduce((s, i) => s + i.qty, 0); $("floatCartCount").textContent = c; $("floatCartSubtotal").textContent = `₹${cart.reduce((s, i) => s + i.price * i.qty, 0)}`; $("floatingCartBar").classList.toggle("hidden", isAdmin || c === 0); }
+    function updateCartBadge() { $("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0); updateFloatingCartBar(); }
     function addToCart(id, itemNote = "") {
       const p = products.find(x => x.id === id);
       if (!p || !isProductAvailable(p)) return showToast("Out of stock.", "rose");
@@ -2418,22 +2285,22 @@
       const cleanNote = String(itemNote || "").trim().slice(0, 80);
       if (ex) { ex.qty++; if (cleanNote) ex.note = cleanNote; }
       else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: cleanNote });
-      saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart(); hapticTap("light");
+      saveLocal(); updateCartBadge(); renderProducts(); if (!$("cartModal").classList.contains("hidden")) renderCart(); hapticTap("light");
     }
     function editCartItemNote(id) { const it = cart.find(x => x.id === id); if (!it) return; const n = prompt(`Note for ${it.name}:`, it.note || ""); if (n !== null) { it.note = n.trim().slice(0, 60); saveLocal(); renderCart(); } }
     function changeQty(id, d) {
       const it = cart.find(x => x.id === id); if (!it) return;
       if (d > 0) { const p = products.find(x => x.id === id); if (p && isQtyTracked(p) && it.qty + d > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "amber"); }
       it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id);
-      saveLocal(); updateCartBadge(); renderProducts(); if (!cartModal.classList.contains("hidden")) renderCart();
+      saveLocal(); updateCartBadge(); renderProducts(); if (!$("cartModal").classList.contains("hidden")) renderCart();
     }
     function clearCart() { cart = []; appliedCoupon = null; saveLocal(); updateCartBadge(); renderProducts(); renderCart(); }
-    function openCart() { applySavedProfileToInputs(); renderCart(); cartModal.classList.remove("hidden"); }
-    function closeCart() { cartModal.classList.add("hidden"); }
-    function applyPromoCode() { const code = promoInput.value.trim().toUpperCase(); appliedCoupon = shopConfig.coupons?.[code] ? { code, discount: +shopConfig.coupons[code] } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
+    function openCart() { applySavedProfileToInputs(); renderCart(); $("cartModal").classList.remove("hidden"); }
+    function closeCart() { $("cartModal").classList.add("hidden"); }
+    function applyPromoCode() { const code = $("promoInput").value.trim().toUpperCase(); appliedCoupon = shopConfig.coupons?.[code] ? { code, discount: +shopConfig.coupons[code] } : null; showToast(appliedCoupon ? `Applied ${code}` : "Invalid code", appliedCoupon ? "emerald" : "rose"); renderCart(); }
 
     function renderCartUpsell() {
-      const strip = document.getElementById("cartUpsellStrip"), txt = document.getElementById("cartUpsellText"), btn = document.getElementById("cartUpsellBtn");
+      const strip = $("cartUpsellStrip"), txt = $("cartUpsellText"), btn = $("cartUpsellBtn");
       if (!strip || !txt || !btn) return;
       const hasAlFaham = cart.some(i => String(i.name || "").toLowerCase().includes("al faham"));
       const hasKuboose = cart.some(i => String(i.name || "").toLowerCase().includes("kuboose"));
@@ -2450,9 +2317,9 @@
     function renderCart() {
       const s = getScheduleState(), minO = +(shopConfig.minDeliveryOrder ?? 299), maxKm = +(shopConfig.maxKm ?? 10), fMin = +(shopConfig.freeDeliveryMin ?? 1499), lMin = +(shopConfig.localFreeMin ?? 499), lKm = +(shopConfig.localFreeKm ?? 3);
       renderCartUpsell();
-      if (!cart.length) { cartItems.innerHTML = `<p class="text-center text-stone-400 text-xs py-10">Cart is empty.</p>`; cartSubtotal.textContent = cartDeliveryFee.textContent = cartTotal.textContent = "₹0"; placeOrderBtn.disabled = true; return; }
+      if (!cart.length) { $("cartItems").innerHTML = `<p class="text-center text-stone-400 text-xs py-10">Cart is empty.</p>`; $("cartSubtotal").textContent = $("cartDeliveryFee").textContent = $("cartTotal").textContent = "₹0"; $("placeOrderBtn").disabled = true; return; }
       let sub = 0;
-      cartItems.innerHTML = cart.map(i => {
+      $("cartItems").innerHTML = cart.map(i => {
         sub += i.price * i.qty;
         return `<div class="surface rounded-xl p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0"><p class="text-xs font-semibold truncate">${escapeHtml(i.name)}</p><p class="text-[10px] font-mono text-stone-400">₹${i.price} × ${i.qty} ${i.note ? `<span class="text-amber-300">• ${escapeHtml(i.note)}</span>` : ""}</p></div>
@@ -2461,28 +2328,28 @@
       }).join("");
       const disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
       const target = (d.distanceKm !== null && d.distanceKm < lKm) ? lMin : fMin, pct = Math.min(100, Math.round((dSub / Math.max(1, target)) * 100));
-      freeDeliveryBar.style.width = `${pct}%`; freeDeliveryPct.textContent = `${pct}%`;
-      freeDeliveryProgressText.textContent = d.isFree ? "Free delivery unlocked!" : `Add ₹${Math.max(0, target - dSub)} for free delivery`;
-      discountRow.classList.toggle("hidden", !disc); discountRow.classList.toggle("flex", !!disc);
-      if (disc) { discountLabel.textContent = `Promo (${appliedCoupon.code})`; cartDiscount.textContent = `-₹${disc}`; }
-      cartSubtotal.textContent = `₹${sub}`; cartDeliveryFee.textContent = d.isFree ? "FREE" : `₹${d.fee}`; cartTotal.textContent = `₹${dSub + d.fee}`;
+      $("freeDeliveryBar").style.width = `${pct}%`; $("freeDeliveryPct").textContent = `${pct}%`;
+      $("freeDeliveryProgressText").textContent = d.isFree ? "Free delivery unlocked!" : `Add ₹${Math.max(0, target - dSub)} for free delivery`;
+      $("discountRow").classList.toggle("hidden", !disc); $("discountRow").classList.toggle("flex", !!disc);
+      if (disc) { $("discountLabel").textContent = `Promo (${appliedCoupon.code})`; $("cartDiscount").textContent = `-₹${disc}`; }
+      $("cartSubtotal").textContent = `₹${sub}`; $("cartDeliveryFee").textContent = d.isFree ? "FREE" : `₹${d.fee}`; $("cartTotal").textContent = `₹${dSub + d.fee}`;
       const smartEta = estimateSmartEtaMinutes(cart, d.distanceKm || 0, fulfillmentMode === "pickup");
-      cartEtaEstimate.textContent = (fulfillmentMode === "delivery" && d.distanceKm !== null && !d.outOfRange) ? `Est. ${smartEta}–${smartEta + 10} min (live queue)` : "";
+      $("cartEtaEstimate").textContent = (fulfillmentMode === "delivery" && d.distanceKm !== null && !d.outOfRange) ? `Est. ${smartEta}–${smartEta + 10} min (live queue)` : "";
       const err = fulfillmentMode === "pickup" ? (!s.shopOpen ? "Shop closed" : "") : (!s.deliveryOpen ? "Delivery OFF" : (!customerCoords ? "Pin your map location" : (d.belowMinimum ? `Min ₹${minO}` : (d.outOfRange ? `Max ${maxKm} km` : ""))));
-      deliveryRuleMsg.className = err ? "text-[10px] text-red-400 font-semibold" : "text-[10px] text-emerald-400";
-      deliveryRuleMsg.textContent = err || (fulfillmentMode === "pickup" ? `Ready at counter in ~${smartEta}–${smartEta + 5}m` : (d.freeReason || "Ready to order"));
-      placeOrderBtn.disabled = !!err;
+      $("deliveryRuleMsg").className = err ? "text-[10px] text-red-400 font-semibold" : "text-[10px] text-emerald-400";
+      $("deliveryRuleMsg").textContent = err || (fulfillmentMode === "pickup" ? `Ready at counter in ~${smartEta}–${smartEta + 5}m` : (d.freeReason || "Ready to order"));
+      $("placeOrderBtn").disabled = !!err;
     }
 
     function renderCustomerHistory() {
-      const box = document.getElementById("customerOrderHistory"), strip = document.getElementById("quickReorderStrip"), sum = document.getElementById("quickReorderSummary"), loy = document.getElementById("loyaltyBadge");
+      const box = $("customerOrderHistory"), strip = $("quickReorderStrip"), sum = $("quickReorderSummary"), loy = $("loyaltyBadge");
       if (loy) loy.textContent = `${customerOrderHistory.length % 5}/5 Stamps`;
       if (strip && sum) { strip.classList.toggle("hidden", !customerOrderHistory.length); if (customerOrderHistory.length) sum.textContent = (customerOrderHistory[0].items || []).map(i => `${i.name} ×${i.qty}`).join(", "); }
       if (box) box.innerHTML = customerOrderHistory.slice(0, 5).map((h, i) => `<div class="flex items-center justify-between bg-stone-950 border border-white/10 rounded-xl px-2.5 py-1.5 gap-2"><div><span class="font-mono text-amber-300 font-bold">${escapeHtml(h.orderId)}</span> • <span class="font-mono">₹${escapeHtml(h.total)}</span></div><button onclick="reorderHistoryIndex(${i})" class="bg-amber-400 text-stone-950 font-bold px-2 py-0.5 rounded-lg text-[10px]">Reorder</button></div>`).join("") || `<p class="text-stone-500">No recent orders.</p>`;
     }
     function reorderHistoryIndex(i) { const h = customerOrderHistory[i]; if (!h?.items) return; cart = h.items.map(x => ({ ...x })); saveLocal(); updateCartBadge(); renderProducts(); openCart(); }
     function clearOrderHistory() { customerOrderHistory = []; saveLocal(); renderCustomerHistory(); }
-    function copyTrackerId() { const id = trackerOrderId.textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast("Copied ID", "emerald"); } }
+    function copyTrackerId() { const id = $("trackerOrderId").textContent?.trim(); if (id) { navigator.clipboard?.writeText(id); showToast("Copied ID", "emerald"); } }
 
     async function getNextOrderNumber() {
       const counterRef = db.collection("settings").doc("orderCounter");
@@ -2499,7 +2366,7 @@
       const isPickup = fulfillmentMode === "pickup";
       if (!isPickup && !customerCoords) return showToast("Pin location or switch to Takeaway.", "rose");
       const sub = cart.reduce((s, i) => s + i.price * i.qty, 0), disc = appliedCoupon ? Math.min(sub, appliedCoupon.discount) : 0, dSub = Math.max(0, sub - disc), d = getDeliveryBreakdown(dSub);
-      const name = document.getElementById("custName").value.trim(), phone = document.getElementById("custPhone").value.trim();
+      const name = $("custName").value.trim(), phone = $("custPhone").value.trim();
       if (!name || !phone) return showToast("Enter name & phone.", "rose");
       for (const item of cart) {
         const p = products.find(x => x.id === item.id);
@@ -2507,7 +2374,7 @@
         if (p && isQtyTracked(p) && item.qty > p.stockQty) return showToast(`Only ${p.stockQty} left for ${p.name}.`, "rose");
       }
       const prevProductsSnapshot = JSON.parse(JSON.stringify(products));
-      const orderBtn = document.getElementById("placeOrderBtn");
+      const orderBtn = $("placeOrderBtn");
       try {
         orderBtn.disabled = true;
         let orderNum = 1;
@@ -2515,12 +2382,12 @@
         catch (_) { const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(1).get(); const m = (snap.empty ? "" : String(snap.docs[0].data().orderId || "")).match(/^KC-(\d+)$/); orderNum = m ? Number(m[1]) + 1 : 1; }
         const orderId = `KC-${orderNum}`;
         const smartEta = estimateSmartEtaMinutes(cart, d.distanceKm || 0, isPickup);
-        const upiRef = (document.getElementById("custUpiRef")?.value || "").trim();
+        const upiRef = ($("custUpiRef")?.value || "").trim();
         const data = {
           customerUid: auth?.currentUser?.uid, orderId, orderNumber: orderNum, name, phone, fulfillment: fulfillmentMode,
-          address: isPickup ? "TAKEAWAY / PICKUP" : (document.getElementById("custAddress").value.trim() || `Pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`),
-          notes: document.getElementById("custNotes").value.trim(), voiceNote: voiceNoteDataUrl || null,
-          payment: document.getElementById("custPayment").value, upiRef: upiRef || "", paymentVerified: false, riderName: "", feedback: null,
+          address: isPickup ? "TAKEAWAY / PICKUP" : ($("custAddress").value.trim() || `Pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`),
+          notes: $("custNotes").value.trim(), voiceNote: voiceNoteDataUrl || null,
+          payment: $("custPayment").value, upiRef: upiRef || "", paymentVerified: false, riderName: "", feedback: null,
           items: [...cart], subtotal: sub, discount: disc, deliveryFee: d.fee,
           location: isPickup ? null : customerCoords, distanceKm: isPickup ? 0 : (d.distanceKm !== null ? Number(d.distanceKm.toFixed(2)) : null),
           total: dSub + d.fee, status: "Pending", cancelReason: "", eta: `${smartEta}–${smartEta + 8}m`, createdAt: Date.now(), time: new Date().toLocaleString()
@@ -2541,7 +2408,7 @@
         if (stockChanged) { saveLocal(); db.collection("settings").doc("menu").set({ items: products, updatedAt: Date.now() }, { merge: true }).catch(() => {}); }
         activeCustomerOrderId = ref.id; localStorage.setItem("kc_last_order_doc", ref.id); lastCustomerStatus = "Pending";
         customerOrderHistory.unshift({ docId: ref.id, orderId, total: data.total, time: data.time, items: data.items });
-        cart = []; appliedCoupon = null; clearVoiceNote(); document.getElementById("custNotes").value = ""; if (document.getElementById("custUpiRef")) document.getElementById("custUpiRef").value = "";
+        cart = []; appliedCoupon = null; clearVoiceNote(); $("custNotes").value = ""; if ($("custUpiRef")) $("custUpiRef").value = "";
         saveLocal(); updateCartBadge(); renderProducts(); renderCustomerHistory();
         renderCustomerTracker({ ...data, docId: ref.id }); attachCustomerOrderTracker(); closeCart(); hapticTap("medium"); showToast(`Placed ${orderId}`, "emerald");
       } catch (e) {
@@ -2552,10 +2419,10 @@
     function selectFeedbackStar(n) { selectedFeedbackStars = n; document.querySelectorAll(".fb-star").forEach((el, idx) => { el.className = `fb-star text-lg ${idx < n ? "text-amber-300" : "text-stone-500"}`; }); }
     async function submitOrderFeedback() {
       if (!activeCustomerOrderId || !selectedFeedbackStars) return showToast("Tap a star rating first.", "amber");
-      const note = (document.getElementById("feedbackNoteInput")?.value || "").trim().slice(0, 120);
+      const note = ($("feedbackNoteInput")?.value || "").trim().slice(0, 120);
       try {
         await db.collection("orders").doc(activeCustomerOrderId).update({ feedback: { stars: selectedFeedbackStars, note, createdAt: Date.now() } });
-        document.getElementById("feedbackSavedTag")?.classList.remove("hidden"); document.getElementById("feedbackNoteRow")?.classList.add("hidden"); showToast("Thanks for your feedback!", "emerald");
+        $("feedbackSavedTag")?.classList.remove("hidden"); $("feedbackNoteRow")?.classList.add("hidden"); showToast("Thanks for your feedback!", "emerald");
       } catch (_) { showToast("Could not save feedback.", "rose"); }
     }
 
@@ -2570,21 +2437,21 @@
       const statusForStep = (o.fulfillment === "pickup" && o.status === "Out for Delivery") ? "Ready" : o.status;
       const steps = ["Pending", "Preparing", o.fulfillment === "pickup" ? "Ready" : "Out for Delivery", "Delivered"];
       const idx = steps.indexOf(statusForStep);
-      customerTracker.classList.remove("hidden"); trackerOrderId.textContent = o.orderId; trackerStatus.textContent = statusForStep; trackerEta.textContent = o.eta ? `ETA ${o.eta}` : "";
-      const waHelp = document.getElementById("trackerWaHelpBtn");
+      $("customerTracker").classList.remove("hidden"); $("trackerOrderId").textContent = o.orderId; $("trackerStatus").textContent = statusForStep; $("trackerEta").textContent = o.eta ? `ETA ${o.eta}` : "";
+      const waHelp = $("trackerWaHelpBtn");
       const { waHref } = buildContactLinks(shopConfig.staffPhone, shopConfig.staffWhatsapp, `Hi Kulathinkara Cafeteria, asking about my order ${o.orderId}.`);
       if (waHelp) { waHelp.href = waHref || "#"; waHelp.classList.toggle("hidden", !waHref); }
       const riderTxt = o.riderName ? ` • Rider: ${o.riderName}` : "";
-      trackerMessage.textContent = o.status === "Cancelled" ? `Cancelled: ${o.cancelReason || "out of stock"}` : (o.fulfillment === "pickup" ? "Takeaway order at counter." : `Delivery order in progress${riderTxt}.`);
+      $("trackerMessage").textContent = o.status === "Cancelled" ? `Cancelled: ${o.cancelReason || "out of stock"}` : (o.fulfillment === "pickup" ? "Takeaway order at counter." : `Delivery order in progress${riderTxt}.`);
       const upiId = (shopConfig.upiId || "").trim(), showUpi = upiId && o.payment === "UPI on Delivery" && o.status !== "Cancelled" && o.status !== "Delivered";
-      trackerUpiPayBtn.classList.toggle("hidden", !showUpi);
-      if (showUpi) { trackerUpiPayBtn.href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Kulathinkara&am=${o.total}&cu=INR&tn=${o.orderId}`; trackerUpiPayLabel.textContent = `Pay ₹${o.total}`; }
-      trackerSteps.innerHTML = o.status === "Cancelled" ? `<div class="col-span-4 bg-rose-950 border border-rose-700 rounded-lg p-1.5 text-rose-200 text-center">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-lg py-1 px-1 text-center border font-semibold truncate ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${s}</div>`).join("");
-      const fbBox = document.getElementById("trackerFeedbackBox");
+      $("trackerUpiPayBtn").classList.toggle("hidden", !showUpi);
+      if (showUpi) { $("trackerUpiPayBtn").href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=Kulathinkara&am=${o.total}&cu=INR&tn=${o.orderId}`; $("trackerUpiPayLabel").textContent = `Pay ₹${o.total}`; }
+      $("trackerSteps").innerHTML = o.status === "Cancelled" ? `<div class="col-span-4 bg-rose-950 border border-rose-700 rounded-lg p-1.5 text-rose-200 text-center">Cancelled</div>` : steps.map((s, i) => `<div class="rounded-lg py-1 px-1 text-center border font-semibold truncate ${i <= idx ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : "bg-stone-950/60 border-white/10 text-stone-500"}">${s}</div>`).join("");
+      const fbBox = $("trackerFeedbackBox");
       if (fbBox) {
         const showFb = o.status === "Delivered"; fbBox.classList.toggle("hidden", !showFb);
-        if (showFb && o.feedback?.stars) { selectFeedbackStar(o.feedback.stars); document.getElementById("feedbackSavedTag")?.classList.remove("hidden"); document.getElementById("feedbackNoteRow")?.classList.add("hidden"); }
-        else if (showFb) { document.getElementById("feedbackSavedTag")?.classList.add("hidden"); document.getElementById("feedbackNoteRow")?.classList.remove("hidden"); }
+        if (showFb && o.feedback?.stars) { selectFeedbackStar(o.feedback.stars); $("feedbackSavedTag")?.classList.remove("hidden"); $("feedbackNoteRow")?.classList.add("hidden"); }
+        else if (showFb) { $("feedbackSavedTag")?.classList.add("hidden"); $("feedbackNoteRow")?.classList.remove("hidden"); }
       }
     }
 
@@ -2596,7 +2463,7 @@
     function attachOrderListeners() {
       detachOrderListeners(); attachCustomerOrderTracker(); if (!currentUser?.isStaff) return;
       ordersUnsubscribe = db.collection("orders").orderBy("createdAt", "desc").limit(80).onSnapshot(snap => {
-        liveBadge.textContent = "LIVE"; liveBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
+        $("liveBadge").textContent = "LIVE"; $("liveBadge").className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold";
         const next = []; snap.forEach(d => next.push({ docId: d.id, ...d.data() }));
         if (initialLoadDone && staffOnShift) {
           const fresh = next.find(o => !knownOrderIds.has(o.docId) && o.status === "Pending");
@@ -2609,16 +2476,16 @@
 
     function renderStats() {
       const valid = orders.filter(o => o.status !== "Cancelled");
-      statOrdersCount.textContent = orders.length; statPendingCount.textContent = orders.filter(o => o.status === "Pending").length;
-      statDeliveredCount.textContent = orders.filter(o => o.status === "Delivered").length; statCancelledCount.textContent = orders.filter(o => o.status === "Cancelled").length;
-      statRevenue.textContent = "₹" + valid.reduce((s, o) => s + (o.total || 0), 0);
-      statCashTotal.textContent = "₹" + valid.filter(o => String(o.payment || "").toLowerCase().includes("cash")).reduce((s, o) => s + (o.total || 0), 0);
+      $("statOrdersCount").textContent = orders.length; $("statPendingCount").textContent = orders.filter(o => o.status === "Pending").length;
+      $("statDeliveredCount").textContent = orders.filter(o => o.status === "Delivered").length; $("statCancelledCount").textContent = orders.filter(o => o.status === "Cancelled").length;
+      $("statRevenue").textContent = "₹" + valid.reduce((s, o) => s + (o.total || 0), 0);
+      $("statCashTotal").textContent = "₹" + valid.filter(o => String(o.payment || "").toLowerCase().includes("cash")).reduce((s, o) => s + (o.total || 0), 0);
       const upiOrders = valid.filter(o => String(o.payment || "").toLowerCase().includes("upi"));
-      statUpiTotal.textContent = "₹" + upiOrders.filter(o => o.paymentVerified).reduce((s, o) => s + (o.total || 0), 0);
-      document.getElementById("statUpiPendingTotal").textContent = "₹" + upiOrders.filter(o => !o.paymentVerified).reduce((s, o) => s + (o.total || 0), 0);
-      statDeliveryTotal.textContent = "₹" + valid.reduce((s, o) => s + (o.deliveryFee || 0), 0);
+      $("statUpiTotal").textContent = "₹" + upiOrders.filter(o => o.paymentVerified).reduce((s, o) => s + (o.total || 0), 0);
+      $("statUpiPendingTotal").textContent = "₹" + upiOrders.filter(o => !o.paymentVerified).reduce((s, o) => s + (o.total || 0), 0);
+      $("statDeliveryTotal").textContent = "₹" + valid.reduce((s, o) => s + (o.deliveryFee || 0), 0);
       const counts = {}; valid.forEach(o => (o.items || []).forEach(it => counts[it.name] = (counts[it.name] || 0) + +it.qty));
-      topSellersBox.innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, q]) => `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 font-mono">${escapeHtml(n)} ×${q}</span>`).join("");
+      $("topSellersBox").innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, q]) => `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 font-mono">${escapeHtml(n)} ×${q}</span>`).join("");
     }
     async function togglePaymentVerified(docId, nextVal) { await db.collection("orders").doc(docId).update({ paymentVerified: !!nextVal }); showToast(nextVal ? "UPI Verified" : "Marked Unverified", nextVal ? "emerald" : "amber"); }
     async function saveDailyShiftReport() {
@@ -2630,23 +2497,23 @@
       renderShiftReportsHistory(); showToast(`Saved Z-Report for ${dateKey}`, "emerald");
     }
     function renderShiftReportsHistory() {
-      const box = document.getElementById("shiftReportsHistory"); if (!box) return;
+      const box = $("shiftReportsHistory"); if (!box) return;
       box.innerHTML = shiftReports.length ? `<p class="text-[9px] uppercase tracking-wider text-stone-400 font-bold mb-1">Recent Shift Snapshots</p>` + shiftReports.slice(0, 5).map(r => `<div class="flex justify-between bg-stone-950 border border-white/10 rounded-lg px-2 py-1 font-mono"><span>${escapeHtml(r.date)} (${r.orders} ord)</span><span class="text-emerald-300">₹${r.revenue}</span></div>`).join("") : "";
     }
     function copyClosingReport() {
-      const text = [`Kulathinkara Closing Report (${getISTDateKey()})`, `Orders: ${orders.length} (Done: ${statDeliveredCount.textContent}, Canc: ${statCancelledCount.textContent})`, `Revenue: ${statRevenue.textContent}`, `Cash: ${statCashTotal.textContent} | UPI Verified: ${statUpiTotal.textContent} | UPI Pending: ${document.getElementById("statUpiPendingTotal").textContent}`, `Delivery Fees: ${statDeliveryTotal.textContent}`].join("\n");
+      const text = [`Kulathinkara Closing Report (${getISTDateKey()})`, `Orders: ${orders.length} (Done: ${$("statDeliveredCount").textContent}, Canc: ${$("statCancelledCount").textContent})`, `Revenue: ${$("statRevenue").textContent}`, `Cash: ${$("statCashTotal").textContent} | UPI Verified: ${$("statUpiTotal").textContent} | UPI Pending: ${$("statUpiPendingTotal").textContent}`, `Delivery Fees: ${$("statDeliveryTotal").textContent}`].join("\n");
       navigator.clipboard?.writeText(text); showToast("Closing report copied!", "emerald");
     }
     function printKitchenTicket(docId) {
       const o = orders.find(x => x.docId === docId); if (!o) return;
-      const area = document.getElementById("printTicketArea");
+      const area = $("printTicketArea");
       const locLine = o.location?.lat ? `<p>GPS: ${Number(o.location.lat).toFixed(5)}, ${Number(o.location.lng).toFixed(5)}${o.distanceKm ? ` (${o.distanceKm} km)` : ""}</p>` : "";
       area.innerHTML = `<h2>KULATHINKARA CAFETERIA</h2><p><strong>${escapeHtml(o.orderId)}</strong> • ${escapeHtml(o.time)}</p><p>${escapeHtml(o.name)} (${escapeHtml(o.phone)})</p><p>${escapeHtml(o.address)}</p>${locLine}${o.riderName ? `<p>RIDER: ${escapeHtml(o.riderName)}</p>` : ""}<hr/>${(o.items || []).map(i => `<p>${i.qty} x ${escapeHtml(i.name)} ${i.note ? `(${escapeHtml(i.note)})` : ""}</p>`).join("")}${o.notes ? `<p>NOTE: ${escapeHtml(o.notes)}</p>` : ""}<hr/><p><strong>TOTAL: ₹${o.total} (${escapeHtml(o.payment)})</strong></p>`;
       area.classList.remove("hidden"); window.print(); area.classList.add("hidden");
     }
     function renderBulkCatStockBar() {
       const cats = [...new Set(products.map(p => p.category || "Special Additions"))], paused = shopConfig.pausedCategories || [];
-      document.getElementById("bulkCatStockBar").innerHTML = cats.map(c => {
+      $("bulkCatStockBar").innerHTML = cats.map(c => {
         const isP = paused.includes(c);
         return `<button onclick="toggleCategoryPause('${escapeHtml(c).replace(/'/g,"\\'")}')" class="border px-2.5 py-1 rounded-lg shrink-0 font-semibold ${isP ? "bg-rose-950 border-rose-700 text-rose-200" : "bg-stone-900 border-white/10 text-amber-200"}">${isP ? "▶ Resume" : "⏸ Pause"} ${escapeHtml(c)}</button>`;
       }).join("");
@@ -2660,17 +2527,17 @@
       const rows = ["OrderID,Name,Phone,Status,Payment,Verified,UTR,Rider,Lat,Lng,DistanceKm,Total", ...orders.map(o => `${o.orderId},"${o.name}",${o.phone},${o.status},${o.payment},${o.paymentVerified ? "YES" : "NO"},"${o.upiRef || ""}","${o.riderName || ""}",${o.location?.lat ?? ""},${o.location?.lng ?? ""},${o.distanceKm ?? ""},${o.total}`)];
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = `orders-${getISTDateKey()}.csv`; a.click();
     }
-    function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p) return; pendingPriceProductId = id; priceModalItemName.textContent = p.name; priceModalInput.value = p.price; priceModal.classList.remove("hidden"); }
-    function closePriceModal() { priceModal.classList.add("hidden"); }
-    function confirmEditPrice() { const p = products.find(x => x.id === pendingPriceProductId); if (p && +priceModalInput.value > 0) { p.price = +priceModalInput.value; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); } closePriceModal(); }
-    function setCancelPreset(t) { cancelReasonInput.value = t; }
-    function openCancelModal(id) { pendingCancelDocId = id; cancelReasonInput.value = ""; const o = orders.find(x => x.docId === id); if (cancelModalOrderLabel) cancelModalOrderLabel.textContent = o ? `${o.orderId} • ${o.name}` : ""; cancelModal.classList.remove("hidden"); }
-    function closeCancelModal() { cancelModal.classList.add("hidden"); }
+    function openPriceModal(id) { const p = products.find(x => x.id === id); if (!p) return; pendingPriceProductId = id; $("priceModalItemName").textContent = p.name; $("priceModalInput").value = p.price; $("priceModal").classList.remove("hidden"); }
+    function closePriceModal() { $("priceModal").classList.add("hidden"); }
+    function confirmEditPrice() { const p = products.find(x => x.id === pendingPriceProductId); if (p && +$("priceModalInput").value > 0) { p.price = +$("priceModalInput").value; saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); } closePriceModal(); }
+    function setCancelPreset(t) { $("cancelReasonInput").value = t; }
+    function openCancelModal(id) { pendingCancelDocId = id; $("cancelReasonInput").value = ""; const o = orders.find(x => x.docId === id); if ($("cancelModalOrderLabel")) $("cancelModalOrderLabel").textContent = o ? `${o.orderId} • ${o.name}` : ""; $("cancelModal").classList.remove("hidden"); }
+    function closeCancelModal() { $("cancelModal").classList.add("hidden"); }
     async function confirmCancelOrder() {
       if (!pendingCancelDocId) return;
       const o = orders.find(x => x.docId === pendingCancelDocId);
-      await db.collection("orders").doc(pendingCancelDocId).update({ status: "Cancelled", cancelReason: cancelReasonInput.value.trim() });
-      if (document.getElementById("cancelMarkSoldOut")?.checked && o?.items?.length) {
+      await db.collection("orders").doc(pendingCancelDocId).update({ status: "Cancelled", cancelReason: $("cancelReasonInput").value.trim() });
+      if ($("cancelMarkSoldOut")?.checked && o?.items?.length) {
         const ids = new Set(o.items.map(i => i.id));
         products = products.map(p => ids.has(p.id) ? { ...p, inStock: false, stockQty: isQtyTracked(p) ? 0 : p.stockQty } : p);
         saveLocal(); await saveMenuToFirestore(); renderAdmin(); renderProducts(); showToast("Order cancelled & items marked Sold Out.", "amber");
@@ -2679,12 +2546,12 @@
     }
     async function updateOrderStatus(id, s) { if (s === "Cancelled") return openCancelModal(id); await db.collection("orders").doc(id).update({ status: s, updatedAt: Date.now() }); showToast(`→ ${s}`, "emerald"); }
     function addProduct() {
-      const n = newProdName.value.trim(), pr = +newProdPrice.value; if (!n || !pr) return;
-      const rawQty = document.getElementById("newProdStock")?.value.trim();
+      const n = $("newProdName").value.trim(), pr = +$("newProdPrice").value; if (!n || !pr) return;
+      const rawQty = $("newProdStock")?.value.trim();
       const stockQty = rawQty === "" ? null : Math.max(0, parseInt(rawQty, 10));
-      products.unshift({ id: Date.now(), name: n, price: pr, category: newProdCat.value.trim() || "Special Additions", inStock: stockQty === null ? true : stockQty > 0, stockQty, autoRestockQty: null });
-      saveLocal(); saveMenuToFirestore(); newProdName.value = newProdPrice.value = newProdCat.value = "";
-      if (document.getElementById("newProdStock")) document.getElementById("newProdStock").value = "";
+      products.unshift({ id: Date.now(), name: n, price: pr, category: $("newProdCat").value.trim() || "Special Additions", inStock: stockQty === null ? true : stockQty > 0, stockQty, autoRestockQty: null });
+      saveLocal(); saveMenuToFirestore(); $("newProdName").value = $("newProdPrice").value = $("newProdCat").value = "";
+      if ($("newProdStock")) $("newProdStock").value = "";
       renderAdmin(); renderCategories(); renderProducts();
     }
     function setProductStockQty(id, val) { const p = products.find(x => x.id === id); if (!p) return; const str = String(val ?? "").trim(); if (str === "") { p.stockQty = null; p.inStock = true; } else { const q = Math.max(0, parseInt(str, 10) || 0); p.stockQty = q; p.inStock = q > 0; } saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
@@ -2694,12 +2561,12 @@
     function restockAllProducts() { products = products.map(p => ({ ...p, inStock: true, stockQty: isQtyTracked(p) ? (p.autoRestockQty || Math.max(10, p.stockQty || 0)) : null })); saveLocal(); saveMenuToFirestore(); renderAdmin(); renderProducts(); }
 
     function renderOrdersList() {
-      const q = (orderSearchInput?.value || "").toLowerCase();
+      const q = ($("orderSearchInput")?.value || "").toLowerCase();
       const filt = orders.filter(o => (orderFilter === "all" || (orderFilter === "active" ? (o.status === "Pending" || o.status === "Preparing" || o.status === "Out for Delivery") : o.status === orderFilter)) && `${o.orderId} ${o.name} ${o.phone} ${o.riderName || ""} ${o.upiRef || ""}`.toLowerCase().includes(q));
       const pages = Math.max(1, Math.ceil(filt.length / ORDERS_PER_PAGE)); orderPage = Math.min(orderPage, pages);
-      orderPaginationBar.classList.toggle("hidden", pages <= 1); orderPageInfo.textContent = `${orderPage}/${pages}`;
+      $("orderPaginationBar").classList.toggle("hidden", pages <= 1); $("orderPageInfo").textContent = `${orderPage}/${pages}`;
       const riders = shopConfig.riders || [];
-      adminOrderList.innerHTML = filt.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE).map(o => {
+      $("adminOrderList").innerHTML = filt.slice((orderPage - 1) * ORDERS_PER_PAGE, orderPage * ORDERS_PER_PAGE).map(o => {
         const isPickup = o.fulfillment === "pickup", isUpi = String(o.payment || "").toLowerCase().includes("upi");
         const nextStatus = o.status === "Pending" ? "Preparing" : o.status === "Preparing" ? "Out for Delivery" : o.status === "Out for Delivery" ? "Delivered" : null;
         const nextLabel = nextStatus === "Preparing" ? "Start Prep" : nextStatus === "Out for Delivery" ? (isPickup ? "Ready" : "Send Out") : nextStatus === "Delivered" ? "Mark Delivered" : "";
@@ -2709,68 +2576,71 @@
         const mapsUrl = o.location?.lat && o.location?.lng ? `https://www.google.com/maps/dir/?api=1&destination=${Number(o.location.lat)},${Number(o.location.lng)}&travelmode=driving` : "";
         const riderSel = !isPickup ? `<select onchange="assignRider('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-0.5 text-[10px] text-amber-200"><option value="">Rider...</option>${riders.map(r => `<option value="${escapeHtml(r)}" ${o.riderName === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select>` : "";
         const upiVerifyBtn = isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${o.paymentVerified ? "bg-emerald-950 border-emerald-600 text-emerald-300" : "bg-orange-950 border-orange-600 text-orange-300"}">${o.paymentVerified ? "✓ UPI Paid" : "Verify UPI"}</button>` : "";
-        const fbTag = o.feedback?.stars ? `<span class="text-[10px] font-mono bg-amber-500/15 text-amber-300 px-1.5 py-0.5 rounded">★${o.feedback.stars}${o.feedback.note ? ` "${escapeHtml(o.feedback.note)}"` : ""}</span>` : "";
-        return `<div class="rounded-2xl p-3 bg-stone-950 border ${o.status === "Pending" ? "border-red-500/50" : "border-white/10"} space-y-2 text-xs">
-          <div class="flex flex-wrap justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-mono text-amber-300 font-bold">${escapeHtml(o.orderId)}</span>
-                <span class="font-bold">${escapeHtml(o.name)}</span>
-                <span class="text-[10px] font-mono text-stone-400">(${ageMin}m)</span>
-                ${o.status === "Pending" ? `<span class="text-[9px] bg-red-600 text-white px-1.5 py-0.2 rounded font-bold">NEW</span>` : ""}
-                ${fbTag}
-              </div>
-              <p class="text-[11px] text-stone-400 mt-0.5">${escapeHtml(o.address)} ${o.distanceKm ? `<span class="text-sky-300 font-mono">• ${o.distanceKm}km</span>` : ""} ${o.location?.accuracy ? `<span class="text-emerald-300 font-mono">• ±${o.location.accuracy}m</span>` : ""}</p>
+        const pinAccuracy = o.location?.accuracy ? ` • ±${o.location.accuracy}m` : "";
+        return `<div class="bg-stone-950 border ${o.status === "Pending" ? "border-amber-400/50" : "border-white/10"} rounded-xl p-2.5 space-y-1.5 text-xs">
+          <div class="flex flex-wrap justify-between items-center gap-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-mono font-bold text-amber-300">${escapeHtml(o.orderId)}</span>
+              <span class="font-bold">${escapeHtml(o.name)}</span>
+              <span class="text-[9px] font-mono ${ageMin > 20 && o.status === 'Pending' ? 'text-rose-400 font-bold' : 'text-stone-400'}">${ageMin}m ago</span>
+              ${isPickup ? `<span class="text-[9px] bg-sky-950 text-sky-300 px-1.5 py-0.2 rounded">PICKUP</span>` : ""}
+              ${upiVerifyBtn}
             </div>
-            <div class="text-right shrink-0">
-              <span class="font-mono text-sm font-bold text-emerald-300">₹${o.total}</span>
-              <span class="block text-[9px] font-mono text-stone-400">${escapeHtml(o.payment)}${o.upiRef ? ` • UTR:${escapeHtml(o.upiRef)}` : ""}</span>
+            <div class="flex gap-1 items-center">
+              ${riderSel}
+              <a href="${telHref}" class="bg-emerald-500/20 text-emerald-200 px-1.5 py-0.5 rounded text-[10px] font-bold">Call</a>
+              <a href="${waHref}" target="_blank" class="bg-green-500/20 text-green-200 px-1.5 py-0.5 rounded text-[10px] font-bold">WA</a>
+              <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 px-1.5 py-0.5 rounded text-[10px]">🖨</button>
+              <span class="font-mono font-bold text-amber-300">₹${o.total}</span>
             </div>
           </div>
-          <p class="text-[11px] text-stone-200">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` <span class="text-amber-300">[${escapeHtml(i.note)}]</span>` : ""}`).join(", ")}</p>
-          ${o.notes ? `<p class="text-[10px] text-amber-200 bg-amber-500/10 rounded-lg px-2 py-1">Note: ${escapeHtml(o.notes)}</p>` : ""}
-          ${audioSafe ? `<audio controls src="${audioSafe}" class="w-full h-7"></audio>` : ""}
-          <div class="flex flex-wrap gap-1.5 items-center pt-1.5 border-t border-white/10">
-            ${nextStatus ? `<button onclick="updateOrderStatus('${o.docId}','${nextStatus}')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg text-[10px]">${nextLabel} →</button>` : ""}
-            <button onclick="updateOrderStatus('${o.docId}','Cancelled')" class="bg-rose-950 border border-rose-700 text-rose-200 font-bold px-2 py-1 rounded-lg text-[10px]">Cancel</button>
-            ${riderSel}
-            ${upiVerifyBtn}
-            <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 px-2 py-1 rounded-lg text-[10px]">Print</button>
-            ${mapsUrl ? `<a target="_blank" rel="noopener" href="${mapsUrl}" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 px-2 py-1 rounded-lg text-[10px] font-bold">🗺️ Route</a><button onclick="copyCoords(${Number(o.location.lat)}, ${Number(o.location.lng)})" class="bg-stone-800 border border-white/10 text-amber-200 px-2 py-1 rounded-lg text-[10px] font-mono">📍 Copy</button>` : ""}
-            ${telHref ? `<a href="${telHref}" class="bg-stone-800 px-2 py-1 rounded-lg text-[10px]">Call</a>` : ""}
-            ${waHref ? `<a target="_blank" rel="noopener" href="${waHref}" class="bg-green-950 border border-green-700 text-green-200 px-2 py-1 rounded-lg text-[10px]">WA</a>` : ""}
+          <p class="text-[11px] text-stone-300">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` [${escapeHtml(i.note)}]` : ""}`).join(", ")}</p>
+          ${o.upiRef ? `<p class="text-[10px] font-mono text-emerald-300">UPI Ref/UTR: ${escapeHtml(o.upiRef)}</p>` : ""}
+          ${o.feedback?.stars ? `<p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-lg px-2 py-0.5">Customer Rating: ${"★".repeat(o.feedback.stars)} ${o.feedback.note ? `— "${escapeHtml(o.feedback.note)}"` : ""}</p>` : ""}
+          ${audioSafe ? `<audio controls src="${audioSafe}" class="w-full h-7 mt-1"></audio>` : ""}
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-stone-400">${escapeHtml(o.address)} ${o.distanceKm ? `(${o.distanceKm} km)` : ""}${pinAccuracy}</span>
+              ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" rel="noopener" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2 py-0.5 rounded-lg">🧭 Navigate</a><button onclick="copyCoords(${Number(o.location.lat)}, ${Number(o.location.lng)})" class="bg-stone-800 border border-white/10 text-amber-200 font-mono px-1.5 py-0.5 rounded-lg">📍 Copy Pin</button>` : ""}
+            </div>
+            <div class="flex gap-1.5 items-center">
+              ${nextStatus ? `<button onclick="updateOrderStatus('${o.docId}','${nextStatus}')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">${nextLabel} →</button>` : ""}
+              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1">
+                ${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
           </div>
         </div>`;
-      }).join("") || `<p class="text-xs text-stone-400 text-center py-6">No orders.</p>`;
+      }).join("") || `<p class="text-center text-stone-500 py-4 text-xs">No orders.</p>`;
     }
 
     function renderAdmin() {
-      renderStaffCombos(); renderBulkCatStockBar();
+      renderStats(); renderOrdersList(); renderStaffCombos(); renderRiderChips();
       const lowT = shopConfig.lowStockThreshold ?? 3;
       const lowCount = products.filter(p => !isProductAvailable(p) || (isQtyTracked(p) && p.stockQty <= lowT)).length;
-      const lowBadge = document.getElementById("lowStockNavBadge");
-      if (lowBadge) { lowBadge.textContent = String(lowCount); lowBadge.classList.toggle("hidden", lowCount === 0); }
-      adminProductList.innerHTML = products.map(p => {
-        const avail = isProductAvailable(p), qtyVal = isQtyTracked(p) ? p.stockQty : "", autoVal = hasAutoRestock(p) ? p.autoRestockQty : "", isLow = avail && isQtyTracked(p) && p.stockQty <= lowT;
-        return `<div class="flex flex-wrap items-center justify-between bg-stone-950 rounded-xl px-2.5 py-2 border ${isLow ? "border-amber-400/50" : "border-white/10"} text-xs gap-2">
-          <div class="min-w-0 flex-1"><p class="font-semibold truncate">${escapeHtml(p.name)}</p><p class="text-[10px] font-mono text-amber-300">₹${p.price} • ${escapeHtml(p.category || "")}</p></div>
-          <div class="flex items-center gap-1 shrink-0 flex-wrap">
-            <input type="number" min="0" placeholder="∞" title="Current live stock" value="${qtyVal}" onchange="setProductStockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border ${isLow ? "border-amber-400 text-amber-300" : "border-white/10 text-stone-200"} rounded-md px-1 py-0.5 text-[10px] font-mono" />
-            <input type="number" min="1" placeholder="Auto" title="Daily IST auto-restock qty" value="${autoVal}" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-sky-500/30 text-sky-300 rounded-md px-1 py-0.5 text-[10px] font-mono" />
-            <button onclick="openPriceModal(${p.id})" class="bg-stone-800 px-2 py-0.5 rounded-md text-[10px]">₹</button>
-            <button onclick="toggleStock(${p.id})" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${avail ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}">${avail ? 'In' : 'Out'}</button>
-            <button onclick="deleteProduct(${p.id})" class="text-rose-400 font-bold px-1">×</button>
+      const navBadge = $("lowStockNavBadge");
+      if (navBadge) { navBadge.textContent = String(lowCount); navBadge.classList.toggle("hidden", lowCount === 0); }
+      $("adminProductList").innerHTML = products.map(p => {
+        const avail = isProductAvailable(p), low = avail && isQtyTracked(p) && p.stockQty <= lowT;
+        return `<div class="bg-stone-950 border ${!avail ? "border-red-900/60" : low ? "border-amber-500/40" : "border-white/10"} rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0 flex-1"><p class="font-semibold truncate">${escapeHtml(p.name)} ${low ? `<span class="text-[9px] text-amber-300 font-mono">LOW</span>` : ""}</p><p class="text-[10px] text-stone-400 font-mono">₹${p.price} • ${escapeHtml(p.category || "Special Additions")}</p></div>
+          <div class="flex gap-1 items-center text-[10px]">
+            <label class="flex items-center gap-1 text-stone-400" title="Live stock qty (blank = unlimited)">Qty<input type="number" min="0" value="${isQtyTracked(p) ? p.stockQty : ""}" placeholder="∞" onchange="setProductStockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-white/10 rounded px-1 py-0.5 font-mono text-amber-200" /></label>
+            <label class="flex items-center gap-1 text-stone-400" title="Daily IST auto-restock qty">Auto<input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ""}" placeholder="-" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-white/10 rounded px-1 py-0.5 font-mono text-sky-300" /></label>
+            <button onclick="openPriceModal(${p.id})" class="bg-stone-800 px-2 py-1 rounded-lg">₹</button>
+            <button onclick="toggleStock(${p.id})" class="px-2 py-1 rounded-lg font-bold ${avail ? "bg-emerald-950 text-emerald-300" : "bg-red-950 text-red-300"}">${avail ? "In" : "Out"}</button>
+            <button onclick="deleteProduct(${p.id})" class="bg-stone-800 text-rose-300 px-2 py-1 rounded-lg">✕</button>
           </div>
         </div>`;
       }).join("");
-      renderOrdersList(); renderStats();
     }
 
-    function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); renderCustomerHistory(); updateCartBadge(); }
-    if ("serviceWorker" in navigator && !isNativeApk()) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    syncNetworkBanner(); initCapacitorBridge(); applySavedProfileToInputs(); renderAllCustomer(); loadShopConfigFromFirestore(); initAuthAndListeners();
-    setInterval(() => syncAllDynamicCopy(), 60000);
-    splashTimer = setTimeout(() => dismissSplash(false), 1600);
+    function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); renderCustomerHistory(); }
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    if (customerCoords) $("custLocationStatus").textContent = `Saved pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`;
+    splashTimer = setTimeout(() => dismissSplash(false), 1800);
+    setInterval(syncAllDynamicCopy, 30000);
+    initCapacitorBridge(); syncNetworkBanner(); applySavedProfileToInputs(); toggleUpiRefField(); renderAllCustomer(); loadShopConfigFromFirestore(); initAuthAndListeners();
   </script>
 </body>
 </html>
