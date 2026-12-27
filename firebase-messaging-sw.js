@@ -11,22 +11,28 @@ firebase.initializeApp({
 });
 
 const messaging = firebase.messaging();
-const CACHE_NAME = "kulathinkara-shell-v1";
+const CACHE_NAME = "kulathinkara-shell-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./icon-192.png"
 ];
 
 function isSafeUrl(url) {
   if (typeof url !== "string" || !url.trim()) return false;
   if (url.startsWith("./") || url.startsWith("/")) return true;
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(url, self.location.origin);
     return parsed.protocol === "https:";
   } catch (_) {
     return false;
   }
+}
+
+function resolveTargetUrl(rawUrl) {
+  if (!isSafeUrl(rawUrl)) return new URL("./?view=admin", self.location.origin).href;
+  return new URL(rawUrl, self.location.origin).href;
 }
 
 self.addEventListener("install", (event) => {
@@ -61,8 +67,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
@@ -88,31 +96,34 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-messaging.onBackgroundMessage((payload) => {
-  const data = payload?.data || {};
-  // If payload has a top-level notification, FCM may already display it in some environments.
-  if (payload?.notification && data.forceShow !== "1") return;
+if (messaging && typeof messaging.onBackgroundMessage === "function") {
+  messaging.onBackgroundMessage((payload) => {
+    const data = payload?.data || {};
+    // If payload has a top-level notification, FCM may already display it in some environments.
+    if (payload?.notification && data.forceShow !== "1") return;
 
-  const title = data.title || payload?.notification?.title || "New Order — Kulathinkara Cafeteria";
-  const body = data.body || payload?.notification?.body || "Tap to view Live Orders.";
+    const title = data.title || payload?.notification?.title || "New Order — Kulathinkara Cafeteria";
+    const body = data.body || payload?.notification?.body || "Tap to view Live Orders.";
 
-  return self.registration.showNotification(title, {
-    body,
-    tag: data.docId || "kc-new-order",
-    renotify: true,
-    data
+    return self.registration.showNotification(title, {
+      body,
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      tag: data.docId || "kc-new-order",
+      renotify: true,
+      data
+    });
   });
-});
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const candidate =
+  const candidate = resolveTargetUrl(
     event.action === "open_map" && isSafeUrl(data.mapsUrl)
       ? data.mapsUrl
-      : isSafeUrl(data.url)
-        ? data.url
-        : "./?view=admin";
+      : data.url
+  );
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
