@@ -336,22 +336,22 @@
   <header class="sticky top-0 z-30 surface border-b border-amber-500/20 safe-header">
     <div class="max-w-5xl mx-auto px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
       <div class="flex items-center gap-1.5 min-w-0">
-        <button onclick="dismissSplash(false)" class="font-display text-base sm:text-lg font-extrabold tracking-tight text-amber-300 whitespace-nowrap">Kulathinkara</button>
-        <span id="shopStatusPill" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
+        <button onclick="dismissSplash(false)" class="font-display text-base sm:text-lg font-extrabold tracking-tight text-amber-300 whitespace-nowrap shrink-0">Kulathinkara</button>
+        <span id="shopStatusPill" class="hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
         <span id="deliveryStatusPill" class="hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-300 shrink-0">...</span>
       </div>
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="headerStaffQuickBtn" onclick="toggleView()" class="hidden bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2 py-1.5 rounded-lg">Staff</button>
-        <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800/90 text-amber-200 text-[10px] sm:text-[11px] font-semibold px-2 py-1.5 rounded-lg border border-white/10 max-w-[70px] truncate">Sign In</button>
-        <button onclick="openCart()" class="bg-amber-400 text-stone-950 text-[11px] sm:text-xs font-extrabold px-2 py-1.5 rounded-lg flex items-center gap-1">
+        <button id="headerStaffQuickBtn" onclick="toggleView()" class="hidden shrink-0 whitespace-nowrap bg-emerald-400 text-stone-950 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">Staff</button>
+        <button onclick="openStartupLoginModal()" id="accountBtn" class="bg-stone-800/90 text-amber-200 text-[10px] sm:text-[11px] font-semibold px-2 py-1.5 rounded-lg border border-white/10 max-w-[68px] truncate shrink-0">Sign In</button>
+        <button onclick="openCart()" class="bg-amber-400 text-stone-950 text-[11px] sm:text-xs font-extrabold px-2 py-1.5 rounded-lg flex items-center gap-1 shrink-0 whitespace-nowrap">
           <span>Cart</span>
           <span id="cartCount" class="font-mono bg-stone-950 text-amber-300 text-[9px] px-1.5 py-0.2 rounded-full">0</span>
         </button>
-        <button id="headerMenuBtn" type="button" onclick="toggleHeaderDrawer()" aria-expanded="false" class="bg-stone-800/90 text-stone-100 text-xs font-bold px-2 py-1.5 rounded-lg border border-white/10">☰</button>
+        <button id="headerMenuBtn" type="button" onclick="toggleHeaderDrawer()" aria-expanded="false" class="bg-stone-800/90 text-stone-100 text-xs font-bold px-2 py-1.5 rounded-lg border border-white/10 shrink-0">☰</button>
       </div>
     </div>
     <div id="headerMoreDrawer" class="hidden max-w-5xl mx-auto px-3 pb-2.5 pt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-      <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();" class="hidden bg-stone-800 text-amber-200 font-semibold py-1.5 rounded-lg border border-white/10">Staff Panel</button>
+      <button id="toggleAdminBtn" onclick="toggleView(); closeHeaderDrawer();" class="hidden bg-emerald-500/20 text-emerald-200 font-bold py-1.5 rounded-lg border border-emerald-400/40">Staff Panel</button>
       <button id="installAppBtn" onclick="installWebApp(); closeHeaderDrawer();" class="bg-emerald-400 text-stone-950 font-bold py-1.5 rounded-lg">＋ Add Shortcut</button>
       <button type="button" onclick="openShareModal(); closeHeaderDrawer();" class="bg-stone-800 text-emerald-200 font-bold py-1.5 rounded-lg border border-emerald-500/30">📤 Share</button>
       <button type="button" onclick="openMapPicker(); closeHeaderDrawer();" class="bg-stone-800 text-amber-200 font-bold py-1.5 rounded-lg border border-white/10">📍 Pin Location</button>
@@ -487,6 +487,7 @@
         <span id="authStatus" class="text-xs text-stone-300 truncate">Staff</span>
       </div>
       <div class="flex gap-1.5">
+        <button onclick="setViewAdmin(false)" class="bg-amber-400 text-stone-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">Menu</button>
         <button id="startWorkBtn" onclick="setStaffShift(true)" class="bg-emerald-400 text-stone-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">Start</button>
         <button id="endWorkBtn" onclick="setStaffShift(false)" class="bg-stone-800 text-stone-200 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-white/10">End</button>
         <button onclick="logoutStaff()" class="bg-rose-950 border border-rose-700 text-rose-200 text-[11px] font-bold px-3 py-1.5 rounded-lg">Logout</button>
@@ -1579,7 +1580,7 @@
       document.getElementById("istClock").textContent = `${s.istLabel}`;
       const pill = document.getElementById("shopStatusPill"), dp = document.getElementById("deliveryStatusPill");
       pill.textContent = s.shopOpen ? "OPEN" : "CLOSED";
-      pill.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${s.shopOpen ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-red-950 text-red-300 border border-red-700"}`;
+      pill.className = `hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${s.shopOpen ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-red-950 text-red-300 border border-red-700"}`;
       dp.textContent = s.deliveryOpen ? "DEL ON" : "DEL OFF";
       dp.className = `hidden sm:inline-flex text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${s.deliveryOpen ? "bg-sky-950 text-sky-300 border border-sky-700" : "bg-stone-800 text-stone-400"}`;
       document.getElementById("statusNoticeText").textContent = !s.shopOpen ? `Closed • Opens ${dL}` : (!s.deliveryOpen ? `Counter open • Delivery ${bL}–${cL}` : `Free ≥₹${lMin} (<${lKm}km) • ≥₹${freeM} (≤${maxKm}km)`);
@@ -2224,7 +2225,7 @@
     function setViewAdmin(show) {
       if (show && !currentUser?.isStaff) return showToast("Staff login required.", "rose");
       isAdmin = !!show; customerView.classList.toggle("hidden", isAdmin); adminView.classList.toggle("hidden", !isAdmin);
-      toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff";
+      toggleAdminBtn.textContent = isAdmin ? "Menu" : "Staff Panel";
       const qBtn = document.getElementById("headerStaffQuickBtn"); if (qBtn) qBtn.textContent = isAdmin ? "Menu" : "Staff";
       updateFloatingCartBar(); if (isAdmin) { syncSoundUI(); renderAdmin(); } else renderAllCustomer();
     }
