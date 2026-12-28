@@ -1746,7 +1746,8 @@
     }
     async function addStaffEmailButton() { await addStaffEmail($("cfgAllowStaffEmail").value); $("cfgAllowStaffEmail").value = ""; }
     async function isEmailAllowlisted(raw) {
-      try { const d = await db.collection("settings").doc("staffAllowlist").get(); return d.exists && (d.data().emails || []).map(normalizeEmail).includes(normalizeEmail(raw)); } catch (_) { return false; }
+      const d = await db.collection("settings").doc("staffAllowlist").get();
+      return d.exists && (d.data().emails || []).map(normalizeEmail).includes(normalizeEmail(raw));
     }
 
     // MAP PICKER
@@ -1953,7 +1954,9 @@
           const p = evaluatePasswordPolicy(pw, $("authConfirmPasswordInput").value);
           if (!p.valid) return setAuthFeedback(`Need: ${p.missing.join(", ")}`, "err");
           const c = await auth.createUserWithEmailAndPassword(email, pw);
-          if (c.user?.uid && db) await db.collection("users").doc(c.user.uid).set({ email, role: (await isEmailAllowlisted(email)) ? "staff" : "customer", createdAt: Date.now() }, { merge: true });
+          let role = "customer";
+          try { if (await isEmailAllowlisted(email)) role = "staff"; } catch (_) {}
+          if (c.user?.uid && db) await db.collection("users").doc(c.user.uid).set({ email, role, createdAt: Date.now() }, { merge: true });
         } else { window.__wantAdminOnAuth = true; await auth.signInWithEmailAndPassword(email, pw); }
         $("staffPasswordInput").value = ""; localStorage.setItem(ONBOARDED_KEY, "1"); closeStartupLoginModal(); showToast("Signed in.", "emerald");
       } catch (e) { setAuthFeedback(e.message || "Auth error", "err"); } finally { authRequestInFlight = false; syncAuthControls(); }
@@ -1982,29 +1985,81 @@
     async function initAuthAndListeners() {
       if (!auth || !db) return;
       auth.onAuthStateChanged(async user => {
-        if (!user) { disconnectNtfyStream(); currentUser = null; detachOrderListeners(); updateAuthUI(); try { await auth.signInAnonymously(); } catch (_) {} return; }
-        if (user.isAnonymous) { disconnectNtfyStream(); currentUser = { uid: user.uid, role: "customer", isStaff: false }; flushPendingFcmToken(user.uid); updateAuthUI(); loadMenuFromFirestore(); attachCustomerOrderTracker(); return; }
+        if (!user) {
+          disconnectNtfyStream();
+          currentUser = null;
+          detachOrderListeners();
+          updateAuthUI();
+          try { await auth.signInAnonymously(); } catch (_) {}
+          return;
+        }
+        if (user.isAnonymous) {
+          disconnectNtfyStream();
+          currentUser = { uid: user.uid, role: "customer", isStaff: false };
+          flushPendingFcmToken(user.uid);
+          updateAuthUI();
+          loadMenuFromFirestore();
+          attachCustomerOrderTracker();
+          return;
+        }
 
         const cached = JSON.parse(localStorage.getItem(CACHED_STAFF_KEY) || "null");
-        if (cached && cached.uid === user.uid && cached.isStaff) {
+        const hasCachedStaff = Boolean(cached && cached.uid === user.uid && cached.isStaff);
+        if (hasCachedStaff) {
           currentUser = { uid: user.uid, email: user.email, role: cached.role || "staff", isStaff: true };
           updateAuthUI();
         }
 
-        let role = "customer", isStaff = false;
+        let role = hasCachedStaff ? (cached.role || "staff") : "customer";
+        let isStaff = hasCachedStaff;
+        let checkFailed = false;
+
         try {
           const d = await db.collection("staffUsers").doc(user.uid).get();
-          if (d.exists) { role = d.data().role || "staff"; isStaff = role === "staff" || role === "dev"; staffOnShift = !!d.data().onShift; }
-        } catch (_) {}
-        if (await isEmailAllowlisted(user.email)) { isStaff = true; if (role === "customer") role = "staff"; }
+          if (d.exists) {
+            role = d.data().role || "staff";
+            isStaff = role === "staff" || role === "dev";
+            staffOnShift = !!d.data().onShift;
+          } else {
+            isStaff = false;
+            role = "customer";
+          }
+        } catch (err) {
+          checkFailed = true;
+          console.error("staffUsers check failed:", err);
+          showToast("Staff check error: " + (err.code || err.message), "rose");
+        }
 
-        if (isStaff) localStorage.setItem(CACHED_STAFF_KEY, JSON.stringify({ uid: user.uid, role, isStaff: true }));
-        else localStorage.removeItem(CACHED_STAFF_KEY);
+        if (!isStaff) {
+          try {
+            if (await isEmailAllowlisted(user.email)) {
+              isStaff = true;
+              if (role === "customer") role = "staff";
+            }
+          } catch (err) {
+            checkFailed = true;
+            console.error("staffAllowlist check failed:", err);
+          }
+        }
+
+        if (isStaff) {
+          localStorage.setItem(CACHED_STAFF_KEY, JSON.stringify({ uid: user.uid, role, isStaff: true }));
+        } else if (!checkFailed) {
+          localStorage.removeItem(CACHED_STAFF_KEY);
+        }
 
         currentUser = { uid: user.uid, email: user.email, role, isStaff };
         flushPendingFcmToken(user.uid);
-        renderShiftUI(); updateAuthUI(); attachAllowlistListener(); loadMenuFromFirestore(); attachOrderListeners();
-        if (isStaff && (window.__wantAdminOnAuth || autoEnteredStaffForUid !== user.uid)) { window.__wantAdminOnAuth = false; autoEnteredStaffForUid = user.uid; setViewAdmin(true); }
+        renderShiftUI();
+        updateAuthUI();
+        attachAllowlistListener();
+        loadMenuFromFirestore();
+        attachOrderListeners();
+        if (isStaff && (window.__wantAdminOnAuth || autoEnteredStaffForUid !== user.uid)) {
+          window.__wantAdminOnAuth = false;
+          autoEnteredStaffForUid = user.uid;
+          setViewAdmin(true);
+        }
       });
     }
     function updateAuthUI() {
@@ -2577,70 +2632,76 @@
         const riderSel = !isPickup ? `<select onchange="assignRider('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-0.5 text-[10px] text-amber-200"><option value="">Rider...</option>${riders.map(r => `<option value="${escapeHtml(r)}" ${o.riderName === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select>` : "";
         const upiVerifyBtn = isUpi ? `<button onclick="togglePaymentVerified('${o.docId}', ${!o.paymentVerified})" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${o.paymentVerified ? "bg-emerald-950 border-emerald-600 text-emerald-300" : "bg-orange-950 border-orange-600 text-orange-300"}">${o.paymentVerified ? "✓ UPI Paid" : "Verify UPI"}</button>` : "";
         const pinAccuracy = o.location?.accuracy ? ` • ±${o.location.accuracy}m` : "";
-        return `<div class="bg-stone-950 border ${o.status === "Pending" ? "border-amber-400/50" : "border-white/10"} rounded-xl p-2.5 space-y-1.5 text-xs">
-          <div class="flex flex-wrap justify-between items-center gap-1">
+        return `<div class="bg-stone-950 border ${o.status === 'Pending' ? 'border-red-500/70' : 'border-white/10'} rounded-2xl p-3 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-mono font-bold text-amber-300">${escapeHtml(o.orderId)}</span>
-              <span class="font-bold">${escapeHtml(o.name)}</span>
-              <span class="text-[9px] font-mono ${ageMin > 20 && o.status === 'Pending' ? 'text-rose-400 font-bold' : 'text-stone-400'}">${ageMin}m ago</span>
-              ${isPickup ? `<span class="text-[9px] bg-sky-950 text-sky-300 px-1.5 py-0.2 rounded">PICKUP</span>` : ""}
-              ${upiVerifyBtn}
+              <span class="font-bold text-stone-100">${escapeHtml(o.name)}</span>
+              <span class="text-[10px] font-mono text-stone-400">(${escapeHtml(o.phone)})</span>
+              <span class="text-[9px] font-mono px-1.5 py-0.2 rounded ${isPickup ? "bg-sky-950 text-sky-300" : "bg-stone-800 text-stone-300"}">${isPickup ? "PICKUP" : "DEL"}</span>
+              <span class="text-[9px] font-mono ${ageMin > 20 && o.status !== "Delivered" && o.status !== "Cancelled" ? "text-rose-400 font-bold" : "text-stone-500"}">${ageMin}m ago</span>
             </div>
-            <div class="flex gap-1 items-center">
-              ${riderSel}
-              <a href="${telHref}" class="bg-emerald-500/20 text-emerald-200 px-1.5 py-0.5 rounded text-[10px] font-bold">Call</a>
-              <a href="${waHref}" target="_blank" class="bg-green-500/20 text-green-200 px-1.5 py-0.5 rounded text-[10px] font-bold">WA</a>
-              <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 px-1.5 py-0.5 rounded text-[10px]">🖨</button>
-              <span class="font-mono font-bold text-amber-300">₹${o.total}</span>
-            </div>
+            <div class="flex items-center gap-1.5">${upiVerifyBtn}<span class="font-mono font-bold text-emerald-300">₹${o.total}</span></div>
           </div>
           <p class="text-[11px] text-stone-300">${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}${i.note ? ` [${escapeHtml(i.note)}]` : ""}`).join(", ")}</p>
-          ${o.upiRef ? `<p class="text-[10px] font-mono text-emerald-300">UPI Ref/UTR: ${escapeHtml(o.upiRef)}</p>` : ""}
-          ${o.feedback?.stars ? `<p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-lg px-2 py-0.5">Customer Rating: ${"★".repeat(o.feedback.stars)} ${o.feedback.note ? `— "${escapeHtml(o.feedback.note)}"` : ""}</p>` : ""}
-          ${audioSafe ? `<audio controls src="${audioSafe}" class="w-full h-7 mt-1"></audio>` : ""}
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-stone-400">${escapeHtml(o.address)} ${o.distanceKm ? `(${o.distanceKm} km)` : ""}${pinAccuracy}</span>
-              ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" rel="noopener" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2 py-0.5 rounded-lg">🧭 Navigate</a><button onclick="copyCoords(${Number(o.location.lat)}, ${Number(o.location.lng)})" class="bg-stone-800 border border-white/10 text-amber-200 font-mono px-1.5 py-0.5 rounded-lg">📍 Copy Pin</button>` : ""}
+          ${o.notes ? `<p class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/20 rounded-lg px-2 py-1">Note: ${escapeHtml(o.notes)}</p>` : ""}
+          ${o.upiRef ? `<p class="text-[10px] font-mono text-emerald-300 bg-emerald-950/50 border border-emerald-700/40 rounded-lg px-2 py-0.5">UPI UTR: ${escapeHtml(o.upiRef)}</p>` : ""}
+          ${o.feedback?.stars ? `<p class="text-[10px] text-amber-300 bg-stone-900 rounded-lg px-2 py-1">${"★".repeat(o.feedback.stars)} ${escapeHtml(o.feedback.note || "")}</p>` : ""}
+          ${audioSafe ? `<audio controls src="${audioSafe}" class="w-full h-7"></audio>` : ""}
+          ${o.location?.lat ? `<div class="flex items-center justify-between gap-2 bg-stone-900/90 border border-sky-500/30 rounded-xl px-2.5 py-1.5 text-[10px]">
+            <div class="min-w-0 truncate">
+              <span class="font-mono text-sky-300 font-bold">📍 ${Number(o.location.lat).toFixed(5)}, ${Number(o.location.lng).toFixed(5)}${pinAccuracy}</span>
+              <span class="text-stone-400 ml-1">${escapeHtml(o.address || "")}</span>
             </div>
-            <div class="flex gap-1.5 items-center">
-              ${nextStatus ? `<button onclick="updateOrderStatus('${o.docId}','${nextStatus}')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg">${nextLabel} →</button>` : ""}
-              <select onchange="updateOrderStatus('${o.docId}', this.value)" class="bg-stone-900 border border-white/10 rounded-lg px-2 py-1">
-                ${["Pending","Preparing","Out for Delivery","Delivered","Cancelled"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" onclick="copyCoords(${Number(o.location.lat)}, ${Number(o.location.lng)})" class="bg-stone-800 border border-white/10 text-amber-200 font-bold px-2 py-1 rounded-lg">Copy</button>
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold px-2 py-1 rounded-lg">🗺 Navigate</a>
+            </div>
+          </div>` : `<p class="text-[10px] text-stone-400">${escapeHtml(o.address || "")}</p>`}
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-white/10">
+            <div class="flex flex-wrap items-center gap-1">
+              ${nextStatus ? `<button onclick="updateOrderStatus('${o.docId}','${nextStatus}')" class="bg-emerald-400 text-stone-950 font-extrabold px-2.5 py-1 rounded-lg text-[10px]">${nextLabel} →</button>` : ""}
+              ${o.status !== "Delivered" && o.status !== "Cancelled" ? `<button onclick="openCancelModal('${o.docId}')" class="bg-rose-950 border border-rose-700 text-rose-200 font-bold px-2 py-1 rounded-lg text-[10px]">Cancel</button>` : ""}
+              ${riderSel}
+            </div>
+            <div class="flex items-center gap-1 text-[10px]">
+              ${telHref ? `<a href="${telHref}" class="bg-emerald-500/20 text-emerald-200 px-2 py-1 rounded-lg font-bold">Call</a>` : ""}
+              ${waHref ? `<a href="${waHref}" target="_blank" class="bg-green-500/20 text-green-200 px-2 py-1 rounded-lg font-bold">WA</a>` : ""}
+              <button onclick="printKitchenTicket('${o.docId}')" class="bg-stone-800 text-stone-200 px-2 py-1 rounded-lg font-bold">Print</button>
             </div>
           </div>
         </div>`;
-      }).join("") || `<p class="text-center text-stone-500 py-4 text-xs">No orders.</p>`;
+      }).join("") || `<p class="text-center text-stone-500 py-6 text-xs">No orders match.</p>`;
     }
 
     function renderAdmin() {
-      renderStats(); renderOrdersList(); renderStaffCombos(); renderRiderChips();
+      renderStats(); renderOrdersList(); renderStaffCombos(); renderRiderChips(); renderBulkCatStockBar();
       const lowT = shopConfig.lowStockThreshold ?? 3;
       const lowCount = products.filter(p => !isProductAvailable(p) || (isQtyTracked(p) && p.stockQty <= lowT)).length;
-      const navBadge = $("lowStockNavBadge");
-      if (navBadge) { navBadge.textContent = String(lowCount); navBadge.classList.toggle("hidden", lowCount === 0); }
+      const lBadge = $("lowStockNavBadge");
+      if (lBadge) { lBadge.textContent = String(lowCount); lBadge.classList.toggle("hidden", lowCount === 0); }
       $("adminProductList").innerHTML = products.map(p => {
-        const avail = isProductAvailable(p), low = avail && isQtyTracked(p) && p.stockQty <= lowT;
-        return `<div class="bg-stone-950 border ${!avail ? "border-red-900/60" : low ? "border-amber-500/40" : "border-white/10"} rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="min-w-0 flex-1"><p class="font-semibold truncate">${escapeHtml(p.name)} ${low ? `<span class="text-[9px] text-amber-300 font-mono">LOW</span>` : ""}</p><p class="text-[10px] text-stone-400 font-mono">₹${p.price} • ${escapeHtml(p.category || "Special Additions")}</p></div>
-          <div class="flex gap-1 items-center text-[10px]">
-            <label class="flex items-center gap-1 text-stone-400" title="Live stock qty (blank = unlimited)">Qty<input type="number" min="0" value="${isQtyTracked(p) ? p.stockQty : ""}" placeholder="∞" onchange="setProductStockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-white/10 rounded px-1 py-0.5 font-mono text-amber-200" /></label>
-            <label class="flex items-center gap-1 text-stone-400" title="Daily IST auto-restock qty">Auto<input type="number" min="1" value="${hasAutoRestock(p) ? p.autoRestockQty : ""}" placeholder="-" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-white/10 rounded px-1 py-0.5 font-mono text-sky-300" /></label>
-            <button onclick="openPriceModal(${p.id})" class="bg-stone-800 px-2 py-1 rounded-lg">₹</button>
-            <button onclick="toggleStock(${p.id})" class="px-2 py-1 rounded-lg font-bold ${avail ? "bg-emerald-950 text-emerald-300" : "bg-red-950 text-red-300"}">${avail ? "In" : "Out"}</button>
-            <button onclick="deleteProduct(${p.id})" class="bg-stone-800 text-rose-300 px-2 py-1 rounded-lg">✕</button>
+        const qtyVal = isQtyTracked(p) ? p.stockQty : "";
+        const autoVal = hasAutoRestock(p) ? p.autoRestockQty : "";
+        const avail = isProductAvailable(p);
+        return `<div class="flex flex-wrap items-center justify-between gap-2 bg-stone-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs">
+          <div class="min-w-0 flex-1"><p class="font-semibold truncate">${escapeHtml(p.name)} <span class="font-mono text-amber-300">₹${p.price}</span></p></div>
+          <div class="flex items-center gap-1 shrink-0">
+            <input type="number" min="0" value="${qtyVal}" placeholder="∞" title="Live Qty" onchange="setProductStockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-white/10 rounded-lg py-1 font-mono text-[10px] text-amber-200" />
+            <input type="number" min="1" value="${autoVal}" placeholder="Auto" title="Daily IST Auto-Restock Qty" onchange="setProductAutoRestockQty(${p.id}, this.value)" class="w-11 text-center bg-stone-900 border border-sky-500/30 rounded-lg py-1 font-mono text-[10px] text-sky-300" />
+            <button onclick="openPriceModal(${p.id})" class="px-2 py-1 rounded-lg bg-stone-800 text-[10px]">₹</button>
+            <button onclick="toggleStock(${p.id})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${avail ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'}">${avail ? 'In' : 'Out'}</button>
+            <button onclick="deleteProduct(${p.id})" class="px-2 py-1 rounded-lg bg-rose-950 text-rose-300 text-[10px]">Del</button>
           </div>
         </div>`;
       }).join("");
     }
 
     function renderAllCustomer() { syncAllDynamicCopy(); renderBanner(); renderCategories(); renderProducts(); updateCartBadge(); renderCustomerHistory(); }
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    if (customerCoords) $("custLocationStatus").textContent = `Saved pin (${customerCoords.lat.toFixed(4)}, ${customerCoords.lng.toFixed(4)})`;
-    splashTimer = setTimeout(() => dismissSplash(false), 1800);
+    if ("serviceWorker" in navigator && !isNativeApk()) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    syncNetworkBanner(); initCapacitorBridge(); renderAllCustomer(); applySavedProfileToInputs(); updateAccountButtonLabel(); loadShopConfigFromFirestore(); initAuthAndListeners();
     setInterval(syncAllDynamicCopy, 30000);
-    initCapacitorBridge(); syncNetworkBanner(); applySavedProfileToInputs(); toggleUpiRefField(); renderAllCustomer(); loadShopConfigFromFirestore(); initAuthAndListeners();
+    splashTimer = setTimeout(() => dismissSplash(false), 1200);
   </script>
 </body>
 </html>
